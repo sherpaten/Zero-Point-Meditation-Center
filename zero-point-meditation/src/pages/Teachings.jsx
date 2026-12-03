@@ -28,7 +28,7 @@ export default function Teachings() {
     <div className="mx-auto max-w-6xl space-y-12 px-6 py-12">
       <Helmet>
         <title>Our People | Zero Point Meditation Center</title>
-        <meta name="description" content="Meet the teachers, advisors, team and members of Zero Point Meditation Center." />
+        <meta name="description" content="Meet the Board of Directors, Advisory Board, spiritual teachers, and community members of Zero Point Meditation Center." />
         <link rel="canonical" href="https://www.zeropointmeditationcenter.org/teachers" />
         <meta property="og:title" content="Our People | Zero Point Meditation Center" />
         <meta property="og:description" content="Meet the teachers, advisors, team and members of Zero Point Meditation Center." />
@@ -43,18 +43,18 @@ export default function Teachings() {
         <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-buddhist-gold">
           <BookOpen size={15} /> Learn and practice
         </span>
-        <h1 className="font-serif text-4xl font-bold text-buddhist-burgundy sm:text-5xl">Meet Our People</h1>
+        <h1 className="font-serif text-4xl font-bold text-buddhist-burgundy sm:text-5xl">Leadership & Community</h1>
         <p className="leading-relaxed text-stone-600">
           Whether you are new to meditation, seeking greater inner peace, or continuing a spiritual path, you are welcome here. Our teachers share Buddhist wisdom, meditation practices, and opportunities to learn in a supportive community.
         </p>
         <p className="mx-auto max-w-2xl text-sm leading-relaxed text-stone-500">
-          Meet the teachers, advisors, team members, and community members who contribute to the center.
+          Discover the people who provide governance, guidance, spiritual education, and community support.
         </p>
       </motion.header>
 
       <section aria-labelledby="teacher-list-heading" className="space-y-6">
         <div className="border-b border-stone-200 pb-3">
-          <h2 id="teacher-list-heading" className="font-serif text-2xl font-bold text-buddhist-burgundy sm:text-3xl">Our Teachers</h2>
+          <h2 id="teacher-list-heading" className="font-serif text-2xl font-bold text-buddhist-burgundy sm:text-3xl">Spiritual Teachers & Guides</h2>
         </div>
 
         <div className="grid gap-5 lg:grid-cols-3">
@@ -133,10 +133,24 @@ export default function Teachings() {
       </div>
       </section>
 
+      <section aria-labelledby="board-list-heading" className="space-y-6">
+        <div className="border-b border-stone-200 pb-3">
+          <h2 id="board-list-heading" className="font-serif text-2xl font-bold text-buddhist-burgundy sm:text-3xl">Board of Directors</h2>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-stone-600">
+            The Board of Directors provides organizational governance, strategic oversight, and accountability, helping ensure that the center’s work remains aligned with its mission and values.
+          </p>
+        </div>
+        <div className="rounded-2xl border border-amber-100 bg-white p-6 shadow-sm sm:p-8">
+          <p className="text-sm leading-relaxed text-stone-600">
+            Information about the center’s formally appointed directors and their official responsibilities will be published here once the appointments and titles have been confirmed.
+          </p>
+        </div>
+      </section>
+
       <section aria-labelledby="advisor-list-heading" className="space-y-6">
         <div className="border-b border-stone-200 pb-3">
-          <h2 id="advisor-list-heading" className="font-serif text-2xl font-bold text-buddhist-burgundy sm:text-3xl">Our Advisors</h2>
-          <p className="mt-2 text-sm text-stone-600">People who offer guidance and experience to support the center and its community.</p>
+          <h2 id="advisor-list-heading" className="font-serif text-2xl font-bold text-buddhist-burgundy sm:text-3xl">Advisory Board</h2>
+          <p className="mt-2 text-sm text-stone-600">Experienced individuals who offer guidance, perspective, and support for the center’s mission and activities.</p>
         </div>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {[
@@ -168,8 +182,8 @@ export default function Teachings() {
 
       <section aria-labelledby="team-list-heading" className="space-y-6">
         <div className="border-b border-stone-200 pb-3">
-          <h2 id="team-list-heading" className="font-serif text-2xl font-bold text-buddhist-burgundy sm:text-3xl">Our Team</h2>
-          <p className="mt-2 text-sm text-stone-600">The people supporting the center’s day-to-day work.</p>
+          <h2 id="team-list-heading" className="font-serif text-2xl font-bold text-buddhist-burgundy sm:text-3xl">Administration & Operations</h2>
+          <p className="mt-2 text-sm text-stone-600">The people who help coordinate the center’s administration, technology, and daily operations.</p>
         </div>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {[
@@ -192,8 +206,8 @@ export default function Teachings() {
 
       <section aria-labelledby="member-list-heading" className="space-y-6">
         <div className="border-b border-stone-200 pb-3">
-          <h2 id="member-list-heading" className="font-serif text-2xl font-bold text-buddhist-burgundy sm:text-3xl">Our Members</h2>
-          <p className="mt-2 text-sm text-stone-600">Part of our growing community.</p>
+          <h2 id="member-list-heading" className="font-serif text-2xl font-bold text-buddhist-burgundy sm:text-3xl">Members & Community</h2>
+          <p className="mt-2 text-sm text-stone-600">Our community members contribute their time, encouragement, and participation to support the center’s activities.</p>
         </div>
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {[
