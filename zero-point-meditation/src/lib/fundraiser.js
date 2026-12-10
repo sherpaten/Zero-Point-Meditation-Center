@@ -1,10 +1,11 @@
 export const fundraiser = {
   url: 'https://gofund.me/c6fd293db',
   title: '10,000 Lamps. One Shared Prayer.',
+  subtitle: 'Lighting the way for remembrance, compassion and peace.',
   eventDate: 'December 18, 2026',
   eventLocation: 'Boudhanath Stupa, Nepal',
-  description: 'Join a collective offering of 10,000 butter lamps in remembrance of lives lost in the floods in Bhotekoshi, Rasuwa and near the Tibet border. The gathering also includes a Jangchok prayer for Jacky Liang with 20 Sanghas.',
-  donationUse: 'Voluntary donations support the ceremony, offerings, event arrangements and essential Zero Point Meditation Center needs.',
+  description: 'Join a collective offering of 10,000 butter lamps in remembrance of lives lost in the floods in Bhotekoshi, Rasuwa and near the Tibet border. The gathering also includes a sacred Jangchok prayer for Jacky Liang with 20 Sanghas, and prayers and offerings honoring Prof. Bob Thurman and Warren Buffett.',
+  donationUse: 'Your donations support the sacred ceremony, spiritual offerings, event arrangements and essential ZPMC needs. Every contribution carries a light of hope.',
 };
 
 // Hide the event-specific promotion after December 18 in Nepal.
