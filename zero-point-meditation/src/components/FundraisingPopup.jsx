@@ -62,6 +62,7 @@ export default function FundraisingPopup() {
         <div className="space-y-3 px-5 pb-6 pt-5 text-center sm:px-8">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#9c7130]">Zero Point Meditation Center</p>
           <h2 id="zpmc-fundraiser-title" className="font-serif text-3xl font-bold leading-tight text-[#641a29] sm:text-4xl">{fundraiser.title}</h2>
+          <p className="font-serif italic text-[#641a29]">{fundraiser.subtitle}</p>
           <p className="font-semibold text-[#641a29]">{fundraiser.eventDate} · {fundraiser.eventLocation}</p>
           <p id="zpmc-fundraiser-details" className="text-sm leading-relaxed text-stone-700">{fundraiser.description}</p>
           <p className="text-xs leading-relaxed text-stone-600">{fundraiser.donationUse}</p>
