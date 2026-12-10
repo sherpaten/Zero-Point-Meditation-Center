@@ -1,6 +1,7 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useLocation } from 'react-router-dom';
+import FundraisingBanner from '../components/FundraisingBanner.jsx';
 const HomeEventsCalendar = lazy(() => import('./HomeEventsCalendar'));
 
 function DeferredHomeEventsCalendar({ forceLoad = false }) {
@@ -206,6 +207,8 @@ export default function Home() {
         <meta name="twitter:description" content="Explore free meditation sessions, Tibetan Buddhist teachings, community events and compassionate spiritual support at Zero Point Meditation Center."/>
       </Helmet>
       
+      <div className="px-4 pt-5 sm:px-6"><FundraisingBanner compact /></div>
+
       {/* Split Hero: keep the Buddha image and existing introduction text together, with autoplay video alongside */}
       <section className="relative w-full overflow-hidden bg-[#ded4c3]">
         <div className="grid lg:grid-cols-2 min-h-[620px]">
