@@ -16,6 +16,7 @@ if (typeof window !== 'undefined' && window.location.pathname === '/') {
   preload(welcomeHeroImage, { as: 'image', fetchPriority: 'high' });
 }
 
+const FundraisingPopup = lazy(() => import('./components/FundraisingPopup.jsx'));
 const Navbar = lazy(() => import('./components/Navbar.jsx'));
 const FloatingAssistant = lazy(() => import('./components/FloatingAssistant.jsx'));
 
@@ -62,6 +63,12 @@ function SiteLayout() {
           : 'relative z-10 flex min-h-screen flex-col justify-between bg-buddhist-bg font-sans text-buddhist-charcoal selection:bg-buddhist-gold-light selection:text-buddhist-burgundy'
       }
     >
+      {(isWelcome || pathname === '/home') && (
+        <Suspense fallback={null}>
+          <FundraisingPopup />
+        </Suspense>
+      )}
+
       {!isWelcome && !isAdminLogin && (
         <Suspense fallback={null}>
           <Navbar />
