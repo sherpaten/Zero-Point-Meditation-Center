@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import FundraisingBanner from '../components/FundraisingBanner.jsx';
 import { Helmet } from 'react-helmet-async';
 import { Heart, Sparkles, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
@@ -69,6 +70,7 @@ export default function Donation() {
         <meta name="description" content="Support Zero Point Meditation Center's teachings, meditation programs, community events, sangha and future activities." />
         <link rel="canonical" href="https://www.zeropointmeditationcenter.org/donate" />
       </Helmet>
+      <div className="mb-9"><FundraisingBanner /></div>
       <section className="mx-auto w-full max-w-3xl min-w-0 text-center">
         <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-buddhist-gold"><Sparkles size={15}/> Generosity & Compassion</span>
         <h1 className="mt-3 break-words font-serif text-3xl font-bold leading-tight text-buddhist-burgundy sm:text-5xl">Support Our Mission</h1>
