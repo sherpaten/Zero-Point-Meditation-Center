@@ -13,6 +13,7 @@ export default function FundraisingBanner({ compact = false }) {
         <div className="space-y-3 p-5 sm:p-8">
           <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#a4772d]"><HeartHandshake size={16}/> December 18 · Boudhanath Stupa</span>
           <h2 id="fundraising-campaign-heading" className="font-serif text-2xl font-bold text-[#641a29] sm:text-3xl">{fundraiser.title}</h2>
+          <p className="font-serif italic text-[#641a29]">{fundraiser.subtitle}</p>
           <p className="text-sm leading-relaxed text-stone-700">{fundraiser.description}</p>
           <p className="text-xs leading-relaxed text-stone-600">{fundraiser.donationUse}</p>
           <div className="flex flex-wrap items-center gap-4 pt-1">
