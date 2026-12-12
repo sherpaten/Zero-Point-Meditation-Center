@@ -115,7 +115,7 @@ export default function About() {
           <p className="text-stone-600 text-xs">Explore free community classes, weekly discourses, and ritual gatherings.</p>
           <div className="pt-2">
             <a 
-              href="/teachers" 
+              href="/our-people" 
               className="inline-block px-5 py-2.5 bg-buddhist-burgundy text-amber-50 rounded-xl font-bold text-xs uppercase tracking-wider hover:bg-red-900 transition-colors"
             >
               Meet Our People
@@ -192,10 +192,10 @@ export default function About() {
       </section>
 
       {/* Founder Biography & 3-Image Showcase */}
-      <div className="space-y-8">
+      <div id="founder" className="scroll-mt-28 space-y-8">
         <div className="text-center max-w-2xl mx-auto space-y-2">
           <span className="text-buddhist-gold font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-1.5">
-            <Compass size={14} /> Founder & Spiritual Master
+            <Compass size={14} /> Founder, President & Spiritual Master
           </span>
           <h2 className="font-serif text-3xl font-bold text-buddhist-burgundy">
             H.E. Gegye Yongyal Tulku Rinpoche
