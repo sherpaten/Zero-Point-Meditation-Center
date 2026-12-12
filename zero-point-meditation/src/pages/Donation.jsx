@@ -64,17 +64,17 @@ export default function Donation() {
   };
 
   return (
-    <main className="mx-auto w-full max-w-5xl min-w-0 px-4 py-8 sm:px-6 sm:py-12">
+    <div className="mx-auto w-full max-w-5xl min-w-0 px-4 py-8 sm:px-6 sm:py-12">
       <Helmet>
         <title>Donate & Support | Zero Point Meditation Center</title>
         <meta name="description" content="Support Zero Point Meditation Center's teachings, meditation programs, community events, sangha and future activities." />
         <link rel="canonical" href="https://www.zeropointmeditationcenter.org/donate" />
       </Helmet>
       <div className="mb-9"><FundraisingBanner /></div>
-      <section className="mx-auto w-full max-w-3xl min-w-0 text-center">
+      <section className="w-full min-w-0 border-y border-amber-200 bg-buddhist-card px-6 py-9 sm:px-10 sm:py-12">
         <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-buddhist-gold"><Sparkles size={15}/> Generosity & Compassion</span>
         <h1 className="mt-3 break-words font-serif text-3xl font-semibold leading-tight text-buddhist-burgundy sm:text-5xl">Support Our Mission</h1>
-        <p className="mx-auto mt-5 max-w-2xl break-words text-sm leading-relaxed text-stone-600 sm:text-base">Your generosity helps Zero Point Meditation Center share Buddhist teachings, offer free meditation programs, support the sangha, and bring future events and community activities to life.</p>
+        <p className="mt-5 max-w-2xl break-words text-sm leading-relaxed text-stone-600 sm:text-base">Your generosity helps Zero Point Meditation Center share Buddhist teachings, offer free meditation programs, support the sangha, and bring future events and community activities to life.</p>
       </section>
       <div className="mt-8 grid min-w-0 grid-cols-1 gap-5 sm:mt-10 sm:gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         <aside className="min-w-0 rounded-xl border border-amber-200 bg-amber-50 p-5 sm:p-8">
@@ -169,6 +169,6 @@ export default function Donation() {
           )}
         </section>
       </div>
-    </main>
+    </div>
   );
 }
