@@ -54,6 +54,7 @@ function SiteLayout() {
   const { pathname } = useLocation();
   const isWelcome = pathname === '/';
   const isAdminLogin = pathname === '/admin-login';
+  const isPublicPage = !isWelcome && !isAdminLogin && !pathname.includes('-admin') && !pathname.includes('-receipts') && pathname !== '/membership-checkin';
 
   return (
     <div
@@ -75,7 +76,7 @@ function SiteLayout() {
         </Suspense>
       )}
 
-      <main className={isWelcome ? '' : 'grow'}>
+      <main id="main-content" className={isWelcome ? '' : isPublicPage ? 'grow zpmc-public' : 'grow'}>
         <Suspense
           fallback={
             <div
