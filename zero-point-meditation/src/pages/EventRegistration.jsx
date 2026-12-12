@@ -58,7 +58,7 @@ export default function EventRegistration() {
         <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-buddhist-gold">
           <CalendarDays size={15} /> Join a gathering
         </span>
-        <h1 className="font-serif text-4xl font-bold text-buddhist-burgundy sm:text-5xl">Event & Session Registration</h1>
+        <h1 className="font-serif text-4xl font-semibold text-buddhist-burgundy sm:text-5xl">Event & Session Registration</h1>
         <p className="text-sm leading-7 text-stone-600 sm:text-base">
           Find a meditation session, community class, or special teaching and register in one place. Choose an option below to begin.
         </p>
@@ -73,7 +73,7 @@ export default function EventRegistration() {
                 <Icon size={23} />
               </div>
               <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-buddhist-gold">{option.eyebrow}</p>
-              <h2 className="mt-2 font-serif text-2xl font-bold leading-snug text-buddhist-burgundy">{option.title}</h2>
+              <h2 className="mt-2 font-serif text-2xl font-semibold leading-snug text-buddhist-burgundy">{option.title}</h2>
               <p className="mt-3 text-sm leading-6 text-stone-600">{option.description}</p>
               <ul className="mt-5 space-y-2 text-sm text-stone-600">
                 {option.details.map((detail) => (
@@ -106,8 +106,8 @@ export default function EventRegistration() {
         })}
       </section>
 
-      <section className="rounded-2xl border border-amber-200/80 bg-amber-50/70 px-6 py-7 text-center sm:px-9">
-        <h2 className="font-serif text-2xl font-bold text-buddhist-burgundy">Looking for event details first?</h2>
+      <section className="rounded-xl border border-amber-200/80 bg-amber-50/70 px-6 py-7 text-center sm:px-9">
+        <h2 className="font-serif text-2xl font-semibold text-buddhist-burgundy">Looking for event details first?</h2>
         <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-stone-600">
           Browse upcoming announcements, event highlights, photographs, and community news on our Events page.
         </p>
