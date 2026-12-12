@@ -52,19 +52,20 @@ function SiteLayout() {
     <div
       className={'relative z-10 flex min-h-screen flex-col justify-between bg-buddhist-bg font-sans text-buddhist-charcoal selection:bg-buddhist-gold-light selection:text-buddhist-burgundy'}
     >
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[150] focus:bg-white focus:p-3">Skip to main content</a>
       {pathname === '/home' && (
         <Suspense fallback={null}>
           <FundraisingPopup />
         </Suspense>
       )}
 
-      {!isWelcome && !isAdminLogin && (
+      {!isAdminLogin && (
         <Suspense fallback={null}>
           <Navbar />
         </Suspense>
       )}
 
-      <main id="main-content" className={isPublicPage ? 'grow zpmc-public' : 'grow'}>
+      <main tabIndex={-1} id="main-content" className={isPublicPage ? 'grow zpmc-public' : 'grow'}>
         <Suspense
           fallback={
             <div
@@ -104,9 +105,9 @@ function SiteLayout() {
         </Suspense>
       </main>
 
-      {!isWelcome && !isAdminLogin && <Footer />}
+      {!isAdminLogin && <Footer />}
 
-      {!isWelcome && !isAdminLogin && (
+      {!isAdminLogin && (
         <Suspense fallback={null}>
           <FloatingAssistant />
         </Suspense>
