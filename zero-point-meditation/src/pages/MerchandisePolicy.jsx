@@ -97,6 +97,15 @@ export default function MerchandisePolicy() {
         <title>Merchandise Policy | Zero Point Meditation Center</title>
         <meta name="description" content="Read the Zero Point Meditation Center merchandise ordering, payment, cancellation, refund and delivery policy." />
         <link rel="canonical" href="https://www.zeropointmeditationcenter.org/merchandise-policy" />
+      
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Zero Point Meditation Center" />
+        <meta property="og:url" content="https://www.zeropointmeditationcenter.org/merchandise-policy" />
+        <meta property="og:title" content="Merchandise Policy | Zero Point Meditation Center" />
+        <meta property="og:description" content="Read our merchandise ordering, payment, refund and delivery policy." />
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content="Merchandise Policy | Zero Point Meditation Center" />
+        <meta name="twitter:description" content="Read our merchandise ordering, payment, refund and delivery policy." />
       </Helmet>
       <header className="mb-10 border-b border-amber-900/20 pb-8">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-800">Zero Point Meditation Center</p>
