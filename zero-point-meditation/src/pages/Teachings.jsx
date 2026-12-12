@@ -37,6 +37,13 @@ export default function Teachings() {
         <link rel="canonical" href="https://www.zeropointmeditationcenter.org/our-people" />
         <meta property="og:title" content="Our People | Zero Point Meditation Center" />
         <meta property="og:description" content="Meet the teachers, advisors, team and members of Zero Point Meditation Center." />
+      
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Zero Point Meditation Center" />
+        <meta property="og:url" content="https://www.zeropointmeditationcenter.org/our-people" />
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content="Our People | Zero Point Meditation Center" />
+        <meta name="twitter:description" content="Meet the leadership, spiritual teachers and community of Zero Point Meditation Center." />
       </Helmet>
 
       <motion.header
@@ -62,13 +69,13 @@ export default function Teachings() {
       </nav>
       <section id="president" className="scroll-mt-28 overflow-hidden bg-[#f2e9da] p-6 sm:p-12" aria-labelledby="president-heading">
         <div className="grid items-center gap-10 md:grid-cols-[0.85fr_1.15fr]">
-          <img src={gegyeYongyalRinpoche} alt="Gegye Yongyal Rinpoche" className="mx-auto max-h-[460px] w-full object-contain" />
+          <img decoding="async" src={gegyeYongyalRinpoche} alt="Gegye Yongyal Rinpoche" className="mx-auto max-h-[460px] w-full object-contain" />
           <div className="space-y-5"><span className="text-xs font-bold uppercase tracking-[0.25em] text-buddhist-burgundy">Office of the President</span><h2 id="president-heading" className="font-serif text-4xl font-medium text-buddhist-burgundy sm:text-5xl">Gegye Yongyal Rinpoche</h2><p className="font-semibold text-buddhist-burgundy">President · Founder &amp; Spiritual Guide</p><div className="space-y-3 text-sm leading-relaxed text-stone-700 sm:text-base"><p>His Eminence Gegye Yongyal Tulku Rinpoche is a Tibetan Buddhist master and scholar of the Kagyu and Nyingma traditions. The third seat holder of Gegye Tashi Choling Monastery near Mount Kailash, he holds a master’s degree in Buddhist philosophy and has undertaken extensive monastic and meditation training.</p><p>As President and Founder of Zero Point Meditation Center, Rinpoche brings Buddhist wisdom into contemporary life through meditation, compassionate service and interfaith understanding. His wider humanitarian work supports education and environmental stewardship.</p></div><a href="/about#founder" className="font-semibold text-buddhist-burgundy underline underline-offset-4">Read full biography</a></div>
         </div>
       </section>
       <section id="board" aria-labelledby="board-list-heading" className="scroll-mt-28 space-y-6">
         <div className="border-b border-amber-200 pb-5">
-          <h2 id="board-list-heading" className="font-serif text-2xl font-bold text-buddhist-burgundy sm:text-3xl">Board of Directors</h2>
+          <h2 id="board-list-heading" className="font-serif text-2xl font-semibold text-buddhist-burgundy sm:text-3xl">Board of Directors</h2>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-stone-600">
             The Board of Directors provides organizational governance, strategic oversight, and accountability, helping ensure that the center’s work remains aligned with its mission and values.
           </p>
@@ -86,12 +93,12 @@ export default function Teachings() {
       </section>
 
       <section id="officers" className="scroll-mt-28 space-y-6" aria-labelledby="officers-heading">
-        <h2 id="officers-heading" className="border-b border-amber-200 pb-5 font-serif text-3xl font-bold text-buddhist-burgundy">Executive Officers</h2>
+        <h2 id="officers-heading" className="border-b border-amber-200 pb-5 font-serif text-3xl font-semibold text-buddhist-burgundy">Executive Officers</h2>
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {[{name:'Mimi Lama',role:'Secretary',image:mimiLamaPhoto},{name:'Nima Lama',role:'Treasurer'}].map(person => (
             <article key={person.name} className="overflow-hidden border-b border-stone-200 bg-transparent">
               <div className="flex aspect-[5/4] items-center justify-center overflow-hidden bg-[#eee8de]">
-                {person.image ? <img src={person.image} alt={person.name} loading="lazy" className="h-full w-full object-contain" /> : <Users size={40} aria-hidden="true" className="text-buddhist-burgundy/60" />}
+                {person.image ? <img decoding="async" src={person.image} alt={person.name} loading="lazy" className="h-full w-full object-contain" /> : <Users size={40} aria-hidden="true" className="text-buddhist-burgundy/60" />}
               </div>
               <div className="px-1 py-5 text-left"><h3 className="font-serif text-xl font-bold text-buddhist-burgundy">{person.name}</h3><p className="mt-2 text-sm font-semibold text-buddhist-burgundy">{person.role}</p></div>
             </article>
@@ -99,12 +106,12 @@ export default function Teachings() {
         </div>
       </section>
       <section id="technology" className="scroll-mt-28 space-y-6" aria-labelledby="technology-heading">
-        <h2 id="technology-heading" className="border-b border-amber-200 pb-5 font-serif text-3xl font-bold text-buddhist-burgundy">Technology & Marketing</h2>
+        <h2 id="technology-heading" className="border-b border-amber-200 pb-5 font-serif text-3xl font-semibold text-buddhist-burgundy">Technology & Marketing</h2>
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {[{name:'Tenzin Norkay Sherpa',role:'IT Head & Marketing Analytics',image:tenzingNorkaySherpa}].map(person => (
             <article key={person.name} className="overflow-hidden border-b border-stone-200 bg-transparent">
               <div className="flex aspect-[5/4] items-center justify-center overflow-hidden bg-[#eee8de]">
-                {person.image ? <img src={person.image} alt={person.name} loading="lazy" className="h-full w-full object-contain" /> : <Users size={40} aria-hidden="true" className="text-buddhist-burgundy/60" />}
+                {person.image ? <img decoding="async" src={person.image} alt={person.name} loading="lazy" className="h-full w-full object-contain" /> : <Users size={40} aria-hidden="true" className="text-buddhist-burgundy/60" />}
               </div>
               <div className="px-1 py-5 text-left"><h3 className="font-serif text-xl font-bold text-buddhist-burgundy">{person.name}</h3><p className="mt-2 text-sm font-semibold text-buddhist-burgundy">{person.role}</p></div>
             </article>
@@ -112,12 +119,12 @@ export default function Teachings() {
         </div>
       </section>
       <section id="development" className="scroll-mt-28 space-y-6" aria-labelledby="development-heading">
-        <h2 id="development-heading" className="border-b border-amber-200 pb-5 font-serif text-3xl font-bold text-buddhist-burgundy">Development Team</h2>
+        <h2 id="development-heading" className="border-b border-amber-200 pb-5 font-serif text-3xl font-semibold text-buddhist-burgundy">Development Team</h2>
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {[{name:'Sumiran',role:'Development Team'},{name:'Smriti',role:'Development Team',image:smrityPhoto}].map(person => (
             <article key={person.name} className="overflow-hidden border-b border-stone-200 bg-transparent">
               <div className="flex aspect-[5/4] items-center justify-center overflow-hidden bg-[#eee8de]">
-                {person.image ? <img src={person.image} alt={person.name} loading="lazy" className="h-full w-full object-contain" /> : <Users size={40} aria-hidden="true" className="text-buddhist-burgundy/60" />}
+                {person.image ? <img decoding="async" src={person.image} alt={person.name} loading="lazy" className="h-full w-full object-contain" /> : <Users size={40} aria-hidden="true" className="text-buddhist-burgundy/60" />}
               </div>
               <div className="px-1 py-5 text-left"><h3 className="font-serif text-xl font-bold text-buddhist-burgundy">{person.name}</h3><p className="mt-2 text-sm font-semibold text-buddhist-burgundy">{person.role}</p></div>
             </article>
@@ -126,13 +133,13 @@ export default function Teachings() {
       </section>
       <section id="spiritual-teachers" aria-labelledby="teacher-list-heading" className="scroll-mt-28 space-y-6">
         <div className="border-b border-amber-200 pb-5">
-          <h2 id="teacher-list-heading" className="font-serif text-2xl font-bold text-buddhist-burgundy sm:text-3xl">Spiritual Teachers & Guides</h2>
+          <h2 id="teacher-list-heading" className="font-serif text-2xl font-semibold text-buddhist-burgundy sm:text-3xl">Spiritual Teachers & Guides</h2>
         </div>
 
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
           <motion.article initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="flex flex-col overflow-hidden border-b border-stone-200 bg-transparent">
             <div className="aspect-[4/3] overflow-hidden bg-stone-100">
-              <img src={karmaGyatsoPhoto} alt="Venerable Karma Gyatso Lopon La" className="h-full w-full object-cover object-top" loading="lazy" />
+              <img decoding="async" src={karmaGyatsoPhoto} alt="Venerable Karma Gyatso Lopon La" className="h-full w-full object-cover object-top" loading="lazy" />
             </div>
             <div className="flex flex-1 flex-col gap-3 p-5">
               <div className="space-y-1 text-center">
@@ -148,7 +155,7 @@ export default function Teachings() {
 
           <motion.article initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="flex flex-col overflow-hidden border-b border-stone-200 bg-transparent">
             <div className="aspect-[4/3] overflow-hidden bg-stone-100">
-              <img src={gegyeYongyalRinpoche} alt="H.E. Gegye Yongyal Rinpoche" className="h-full w-full object-cover object-top" loading="lazy" />
+              <img decoding="async" src={gegyeYongyalRinpoche} alt="H.E. Gegye Yongyal Rinpoche" className="h-full w-full object-cover object-top" loading="lazy" />
             </div>
             <div className="flex flex-1 flex-col gap-3 p-5">
               <div className="space-y-1 text-center">
@@ -189,7 +196,7 @@ export default function Teachings() {
           ].map((teacher) => (
             <motion.article key={teacher.name} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="flex flex-col overflow-hidden border-b border-stone-200 bg-transparent">
               <div className="aspect-[4/3] overflow-hidden bg-stone-100">
-                <img src={teacher.image} alt={teacher.name} className="h-full w-full object-cover object-top" loading="lazy" />
+                <img decoding="async" src={teacher.image} alt={teacher.name} className="h-full w-full object-cover object-top" loading="lazy" />
               </div>
               <div className="flex flex-1 flex-col gap-3 p-5">
                 <div className="space-y-1 text-center">
@@ -207,7 +214,7 @@ export default function Teachings() {
 
       <section id="advisors" aria-labelledby="advisor-list-heading" className="scroll-mt-28 space-y-6">
         <div className="border-b border-amber-200 pb-5">
-          <h2 id="advisor-list-heading" className="font-serif text-2xl font-bold text-buddhist-burgundy sm:text-3xl">Advisory Board</h2>
+          <h2 id="advisor-list-heading" className="font-serif text-2xl font-semibold text-buddhist-burgundy sm:text-3xl">Advisory Board</h2>
           <p className="mt-2 text-sm text-stone-600">Experienced individuals who offer guidance, perspective, and support for the center’s mission and activities.</p>
         </div>
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -220,7 +227,7 @@ export default function Teachings() {
             <article key={advisor.name} className="overflow-hidden border-b border-stone-200 bg-transparent">
               <div className="flex items-center justify-center overflow-hidden bg-stone-100">
                 {advisor.image ? (
-                  <img src={advisor.image} alt={advisor.name} loading="lazy" className="block h-auto max-h-[420px] w-full object-contain object-center" />
+                  <img decoding="async" src={advisor.image} alt={advisor.name} loading="lazy" className="block h-auto max-h-[420px] w-full object-contain object-center" />
                 ) : (
                   <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-buddhist-burgundy/70">
                     <Users size={36} strokeWidth={1.4} />
@@ -240,7 +247,7 @@ export default function Teachings() {
 
       <section id="community" aria-labelledby="member-list-heading" className="scroll-mt-28 space-y-6">
         <div className="border-b border-amber-200 pb-5">
-          <h2 id="member-list-heading" className="font-serif text-2xl font-bold text-buddhist-burgundy sm:text-3xl">Members & Community</h2>
+          <h2 id="member-list-heading" className="font-serif text-2xl font-semibold text-buddhist-burgundy sm:text-3xl">Members & Community</h2>
           <p className="mt-2 text-sm text-stone-600">Our community members contribute their time, encouragement, and participation to support the center’s activities.</p>
         </div>
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -253,7 +260,7 @@ export default function Teachings() {
             <article key={member.name} className="overflow-hidden border-b border-stone-200 bg-transparent">
               <div className="flex min-h-44 items-center justify-center overflow-hidden bg-stone-100">
                 {member.image ? (
-                  <img src={member.image} alt={member.name} loading="lazy" className="block max-h-[420px] w-full object-contain object-center" />
+                  <img decoding="async" src={member.image} alt={member.name} loading="lazy" className="block max-h-[420px] w-full object-contain object-center" />
                 ) : (
                   <Users size={36} strokeWidth={1.4} className="text-buddhist-burgundy/70" />
                 )}
@@ -275,11 +282,11 @@ export default function Teachings() {
             </button>
             <div className="grid md:grid-cols-[minmax(220px,0.8fr)_1.2fr]">
               <div className="max-h-[320px] min-h-[240px] bg-stone-100 md:max-h-none md:min-h-[440px]">
-                <img src={selectedBio.image} alt={selectedBio.name} className="h-full w-full object-cover object-top" />
+                <img decoding="async" src={selectedBio.image} alt={selectedBio.name} className="h-full w-full object-cover object-top" />
               </div>
               <div className="space-y-4 p-6 sm:p-8">
                 <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-buddhist-gold"><GraduationCap size={15} /> Teacher biography</span>
-                <h2 id="teacher-bio-title" className="pr-8 font-serif text-2xl font-bold text-buddhist-burgundy sm:text-3xl">{selectedBio.name}</h2>
+                <h2 id="teacher-bio-title" className="pr-8 font-serif text-2xl font-semibold text-buddhist-burgundy sm:text-3xl">{selectedBio.name}</h2>
                 <div className="space-y-4 text-sm leading-relaxed text-stone-600">
                   {selectedBio.biography.split('\n\n').map((paragraph, index) => <p key={index}>{paragraph}</p>)}
                 </div>

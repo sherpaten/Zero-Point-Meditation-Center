@@ -43,9 +43,9 @@ const prayerServices = [
 function ServiceSection({ id, eyebrow, title, description, icon, items, onAction }) {
   return (
     <section id={id} className="scroll-mt-32 space-y-6">
-      <div className="mx-auto max-w-3xl space-y-3 text-center">
+      <div className="border-y border-amber-200 bg-buddhist-card px-6 py-10 sm:px-12 sm:py-14 space-y-4 text-left">
         <span className="inline-flex items-center gap-2 text-buddhist-gold font-bold text-xs uppercase tracking-widest">{icon}{eyebrow}</span>
-        <h2 className="font-serif text-3xl sm:text-4xl font-bold text-buddhist-burgundy">{title}</h2>
+        <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-buddhist-burgundy">{title}</h2>
         {description && <p className="text-stone-600 leading-relaxed">{description}</p>}
       </div>
       <motion.div variants={{ hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.06 } } }} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.08 }} className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
@@ -95,7 +95,7 @@ export default function Services() {
   };
 
   return (
-    <div className="max-w-[1600px] mx-auto px-5 sm:px-6 py-12 space-y-16">
+    <div className="max-w-7xl mx-auto px-5 sm:px-8 py-12 space-y-16">
       <Helmet>
         <title>Prayer Services, Buddhist Courses & Retreats | Zero Point</title>
         <meta name="description" content="Explore prayer ceremonies, Buddhist meditation courses, retreats, and workplace programs offered by Zero Point Meditation Center. Explore our services and contact the center to enquire." />
@@ -112,8 +112,8 @@ export default function Services() {
 
       <section aria-label="About our services" className="mx-auto max-w-3xl space-y-3 text-center">
         <span className="text-buddhist-gold text-xs font-bold uppercase tracking-widest">Practice, prayer & spiritual support</span>
-        <h1 className="font-serif text-3xl sm:text-4xl font-bold text-buddhist-burgundy">A Welcoming Space to Learn, Reflect & Connect</h1>
-        <p className="text-sm sm:text-base leading-relaxed text-stone-600">
+        <h1 className="max-w-3xl font-serif text-4xl sm:text-6xl font-semibold text-buddhist-burgundy">A Welcoming Space to Learn, Reflect & Connect</h1>
+        <p className="max-w-3xl text-sm sm:text-base leading-relaxed text-stone-600">
           Explore meditation and Buddhist learning, join a retreat or community program, or enquire about prayer services and spiritual guidance. Whether you are taking a first step or deepening an established practice, we welcome you to find the support and opportunities that are right for you.
         </p>
         <button type="button" onClick={() => openBooking('inquiry', 'General services enquiry')} className="inline-flex items-center justify-center rounded-full bg-buddhist-burgundy px-7 py-3 text-sm font-bold text-amber-50 shadow-md transition-colors hover:bg-red-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-buddhist-gold focus-visible:ring-offset-2">Enquire about a service</button>

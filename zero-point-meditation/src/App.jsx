@@ -6,15 +6,9 @@ import {
   useLocation,
   Navigate,
 } from 'react-router-dom';
-import { HelmetProvider } from 'react-helmet-async';
+import { Helmet, HelmetProvider } from 'react-helmet-async';
 
 import Footer from './components/Footer.jsx'; // Eager render prevents the footer from shifting after initial paint.
-import { preload } from 'react-dom';
-import welcomeHeroImage from './assets/Boudha.jpg?url';
-
-if (typeof window !== 'undefined' && window.location.pathname === '/') {
-  preload(welcomeHeroImage, { as: 'image', fetchPriority: 'high' });
-}
 
 const FundraisingPopup = lazy(() => import('./components/FundraisingPopup.jsx'));
 const Navbar = lazy(() => import('./components/Navbar.jsx'));
@@ -28,7 +22,6 @@ const EventRegistration = lazy(() => import('./pages/EventRegistration.jsx'));
 const Merchandise = lazy(() => import('./pages/Merchandise.jsx'));
 const MerchandisePolicy = lazy(() => import('./pages/MerchandisePolicy.jsx'));
 const Contact = lazy(() => import('./pages/Contact.jsx'));
-const Welcome = lazy(() => import('./pages/Welcome.jsx'));
 const Services = lazy(() => import('./pages/Services.jsx'));
 
 const Donation = lazy(() => import('./pages/Donation.jsx'));
@@ -52,30 +45,28 @@ function ScrollToTop() {
 
 function SiteLayout() {
   const { pathname } = useLocation();
-  const isWelcome = pathname === '/';
   const isAdminLogin = pathname === '/admin-login';
+  const isPublicPage = !isAdminLogin && !pathname.includes('-admin') && !pathname.includes('-receipts') && pathname !== '/membership-checkin';
 
   return (
     <div
-      className={
-        isWelcome
-          ? 'min-h-screen bg-black'
-          : 'relative z-10 flex min-h-screen flex-col justify-between bg-buddhist-bg font-sans text-buddhist-charcoal selection:bg-buddhist-gold-light selection:text-buddhist-burgundy'
-      }
+      className={'relative z-10 flex min-h-screen flex-col justify-between bg-buddhist-bg font-sans text-buddhist-charcoal selection:bg-buddhist-gold-light selection:text-buddhist-burgundy'}
     >
-      {(isWelcome || pathname === '/home') && (
+      {(!isPublicPage || pathname === '/membership' || pathname === '/merchandise-payment') && <Helmet><meta name="robots" content="noindex, nofollow" /></Helmet>}
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[150] focus:bg-white focus:p-3">Skip to main content</a>
+      {pathname === '/home' && (
         <Suspense fallback={null}>
           <FundraisingPopup />
         </Suspense>
       )}
 
-      {!isWelcome && !isAdminLogin && (
+      {!isAdminLogin && (
         <Suspense fallback={null}>
           <Navbar />
         </Suspense>
       )}
 
-      <main className={isWelcome ? '' : 'grow'}>
+      <main tabIndex={-1} id="main-content" className={isPublicPage ? 'grow zpmc-public' : 'grow'}>
         <Suspense
           fallback={
             <div
@@ -87,7 +78,7 @@ function SiteLayout() {
           }
         >
           <Routes>
-            <Route path="/" element={<Welcome />} />
+            <Route path="/" element={<Navigate to="/home" replace />} />
             <Route path="/home" element={<Home />} />
             <Route path="/about" element={<About />} />
             <Route path="/services" element={<Services />} />
@@ -110,14 +101,14 @@ function SiteLayout() {
             <Route path="/merchandise" element={<Merchandise />} />
             <Route path="/merchandise-policy" element={<MerchandisePolicy />} />
             <Route path="/contact" element={<Contact />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<Navigate to="/home" replace />} />
           </Routes>
         </Suspense>
       </main>
 
-      {!isWelcome && !isAdminLogin && <Footer />}
+      {!isAdminLogin && <Footer />}
 
-      {!isWelcome && !isAdminLogin && (
+      {!isAdminLogin && (
         <Suspense fallback={null}>
           <FloatingAssistant />
         </Suspense>

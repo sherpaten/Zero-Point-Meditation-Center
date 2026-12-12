@@ -208,21 +208,21 @@ export default function MembershipPrompt({ open, onClose, initialName = '', init
 
   return (
     <div className="fixed inset-0 z-[120] flex items-center justify-center overflow-y-auto bg-stone-950/75 p-4 backdrop-blur-sm" role="presentation">
-      <section role="dialog" aria-modal="true" aria-labelledby="membership-invite-title" className="relative my-auto max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-amber-200 bg-white p-6 shadow-2xl sm:p-8">
+      <section role="dialog" aria-modal="true" aria-labelledby="membership-invite-title" className="relative my-auto max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-xl border border-amber-200 bg-buddhist-bg p-6 shadow-lg sm:p-8">
         <button type="button" onClick={onClose} aria-label="Close membership invitation" className="absolute right-4 top-4 rounded-full p-2 text-stone-500 hover:bg-stone-100"><X size={20}/></button>
         <div className="text-center">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-50 text-buddhist-gold"><Users size={27}/></div>
           <p className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-amber-700">ZPMC Community</p>
-          <h2 id="membership-invite-title" className="mt-2 font-serif text-2xl font-bold text-buddhist-burgundy">{source === 'booking' ? 'Stay connected with our sangha' : 'Register for ZPMC Membership'}</h2>
+          <h2 id="membership-invite-title" className="mt-2 font-serif text-2xl font-semibold text-buddhist-burgundy">{source === 'booking' ? 'Stay connected with our sangha' : 'Register for ZPMC Membership'}</h2>
           <p className="mt-3 text-sm leading-6 text-stone-600">{source === 'booking' ? 'Your booking has been submitted. Would you like to join the ZPMC community? Membership is optional — you can continue as a guest.' : 'Join the Zero Point Meditation Center community or sign in if you already have a membership account.'}</p>
         </div>
 
         {member ? (
           <div className="mt-6 rounded-2xl border-2 border-amber-200 bg-buddhist-bg p-6 text-center">
             <CheckCircle2 className="mx-auto text-emerald-700" size={30}/>
-            <h3 className="mt-2 font-serif text-xl font-bold text-buddhist-burgundy">Welcome, {member.full_name}</h3>
+            <h3 className="mt-2 font-serif text-xl font-semibold text-buddhist-burgundy">Welcome, {member.full_name}</h3>
             <p className="mt-4 text-xs font-semibold uppercase tracking-widest text-stone-500">Your membership number</p>
-            <p className="mt-1 font-serif text-5xl font-bold text-buddhist-burgundy">{member.member_number ?? 'Pending'}</p>
+            <p className="mt-1 font-serif text-5xl font-semibold text-buddhist-burgundy">{member.member_number ?? 'Pending'}</p>
             <p className="mt-3 text-sm capitalize text-stone-600">Status: {member.status}</p>
             <p className="mt-4 text-xs text-stone-500">You can view your membership card and attendance history any time from the Member Login link in our website footer.</p>
             <button type="button" onClick={onClose} className="mt-5 w-full rounded-xl bg-buddhist-burgundy px-5 py-3 font-semibold text-white hover:bg-red-900">Continue</button>
@@ -235,7 +235,7 @@ export default function MembershipPrompt({ open, onClose, initialName = '', init
           </div>
         ) : mode === 'record-error' ? (
           <div className="mt-6 rounded-2xl border-2 border-red-200 bg-red-50/70 p-6 text-center">
-            <h3 className="mt-2 font-serif text-xl font-bold text-buddhist-burgundy">Payment record not confirmed</h3>
+            <h3 className="mt-2 font-serif text-xl font-semibold text-buddhist-burgundy">Payment record not confirmed</h3>
             <p role="alert" className="mt-3 text-sm leading-6 text-stone-700">{error}</p>
             <p className="mt-3 text-sm leading-6 text-stone-700">Your account may already exist. Please do not submit another registration with a different email until the ZPMC team has checked this application.</p>
             <button type="button" onClick={() => { setMode('signin'); setError(''); setPassword(''); }} className="mt-5 w-full rounded-xl border border-buddhist-burgundy px-5 py-3 font-semibold text-buddhist-burgundy hover:bg-amber-50">Go to Member Sign In</button>
@@ -244,7 +244,7 @@ export default function MembershipPrompt({ open, onClose, initialName = '', init
         ) : mode === 'confirmation' ? (
           <div className="mt-6 rounded-2xl border-2 border-amber-200 bg-amber-50/60 p-6 text-center">
             <CheckCircle2 className="mx-auto text-emerald-700" size={32}/>
-            <h3 className="mt-3 font-serif text-xl font-bold text-buddhist-burgundy">Your membership application has been received!</h3>
+            <h3 className="mt-3 font-serif text-xl font-semibold text-buddhist-burgundy">Your membership application has been received!</h3>
             <p className="mt-3 text-sm leading-6 text-stone-700">Thank you for applying to Zero Point Meditation Center. Your application and payment proof have been submitted successfully.</p>
             <p className="mt-3 text-sm font-semibold leading-6 text-buddhist-burgundy">Your membership is pending payment verification.</p>
             <p className="mt-2 text-sm leading-6 text-stone-700">The ZPMC team will review your payment and approve your membership once it is confirmed.</p>
@@ -309,7 +309,7 @@ export default function MembershipPrompt({ open, onClose, initialName = '', init
       {zelleQrOpen && <div className="fixed inset-0 z-[140] flex items-center justify-center bg-stone-950/80 p-4" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setZelleQrOpen(false); }}>
         <section role="dialog" aria-modal="true" aria-labelledby="zelle-qr-title" className="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-2xl">
           <button type="button" onClick={() => setZelleQrOpen(false)} aria-label="Close Zelle QR" className="float-right rounded-full p-2 text-stone-500 hover:bg-stone-100"><X size={19}/></button>
-          <h3 id="zelle-qr-title" className="font-serif text-xl font-bold text-buddhist-burgundy">Zelle Payment QR</h3>
+          <h3 id="zelle-qr-title" className="font-serif text-xl font-semibold text-buddhist-burgundy">Zelle Payment QR</h3>
           <p className="mt-2 text-sm text-stone-600">Scan to pay Zero Point Meditation Center.</p>
           <div role="alert" className="mt-4 rounded-xl border border-red-300 bg-red-50 p-3 text-left text-sm text-red-900"><p className="font-bold">Important — Verify Before Sending</p><p className="mt-1">Carefully check the recipient name and all payment details before sending money. Confirm the recipient is <strong>ZERO POINT MEDITATION CENTER INC.</strong> before completing your Zelle payment. If anything looks incorrect, do not proceed.</p></div>
           <div className="mx-auto mt-4 flex justify-center rounded-xl border border-stone-200 bg-white p-4"><QRCodeSVG value={zelleQrValue} size={220} level="H" includeMargin /></div>

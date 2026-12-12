@@ -33,3 +33,22 @@ body {
 h1, h2, h3, h4, h5, h6 {
   font-family: 'Cormorant Garamond', serif;
 }
+
+/* Institutional visual system: retain the original ZPMC palette and fonts. */
+@layer base {
+  h1, h2 { text-wrap: balance; letter-spacing: -0.025em; }
+  h3 { letter-spacing: -0.012em; }
+  p { text-wrap: pretty; }
+  img, video { max-inline-size: 100%; }
+  :focus-visible { outline: 2px solid var(--color-buddhist-gold); outline-offset: 4px; }
+}
+.zpmc-public section[id] { scroll-margin-top: 8rem; }
+.zpmc-public :where(input, select, textarea) { accent-color: var(--color-buddhist-burgundy); }
+.zpmc-public :where(a, button) { -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: reduce) {
+  .zpmc-public *, .zpmc-public *::before, .zpmc-public *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

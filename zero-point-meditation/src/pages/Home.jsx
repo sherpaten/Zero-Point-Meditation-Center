@@ -106,7 +106,7 @@ const eventGallery = [
     externalUrl: 'https://shop.thus.org/products/the-three-principle-stages-of-the-buddhist-path-lam-rim',
     description: 'A four-session Lam Rim course exploring renunciation, compassion, and wisdom, offered in person and online.'
   }
-];;
+];
 
 const testimonials = [
   { name: 'Maya Karma Jinpa', quote: "Rinpoche's teachings are deeply inspiring. His explanations of Buddhist philosophy make difficult subjects easy to understand and apply in everyday life." },
@@ -168,9 +168,9 @@ export default function Home() {
 
       {/* Split Hero: keep the Buddha image and existing introduction text together, with featured events alongside */}
       <section className="relative w-full overflow-hidden bg-[#ded4c3]">
-        <div className="grid lg:grid-cols-2 min-h-[620px]">
+        <div className="grid lg:grid-cols-2 lg:min-h-[620px]">
           {/* Buddha image with the original hero copy and calls to action */}
-          <div className="relative flex min-h-[620px] items-center justify-center overflow-hidden">
+          <div className="relative flex min-h-[480px] lg:min-h-[620px] items-center justify-center overflow-hidden">
             <div className="absolute inset-0 z-0">
               <img
                 src={buddhaLotus}
@@ -186,13 +186,13 @@ export default function Home() {
               <div className="absolute inset-y-0 right-0 z-10 hidden w-28 bg-gradient-to-r from-transparent to-[#fbf8f3] lg:block" />
             </div>
 
-            <div className="relative z-20 mx-auto w-full max-w-3xl px-6 py-16 text-center sm:px-10 lg:px-12">
+            <div className="relative z-20 mx-auto w-full max-w-3xl px-5 py-12 sm:py-16 text-center sm:px-10 lg:px-12">
               <div className="space-y-6">
                 <span className="inline-flex items-center justify-center gap-1.5 rounded-full border border-amber-300/80 bg-white/90 px-5 py-2 text-xs font-bold uppercase tracking-widest text-buddhist-gold shadow-md backdrop-blur-md">
                   <Sparkles size={14} /> Pause. Breathe. Find Your Center.
                 </span>
 
-                <h1 className="font-serif text-4xl font-bold leading-tight text-buddhist-burgundy drop-shadow-sm sm:text-6xl">
+                <h1 className="font-serif text-4xl font-semibold leading-tight text-buddhist-burgundy sm:text-6xl">
                   A Place to Pause, Reconnect & Find Peace
                 </h1>
 
@@ -222,9 +222,9 @@ export default function Home() {
             <div className="flex items-center justify-between gap-3"><span className="text-xs font-bold uppercase tracking-widest text-buddhist-gold">Featured Events &amp; Programmes</span><Link to="/events" className="text-sm font-semibold text-buddhist-burgundy">All events →</Link></div>
             <article className="overflow-hidden rounded-xl border border-amber-200 bg-white shadow-sm">
               <img src={featured.image} alt={featured.title} width="800" height="450" className="h-56 w-full bg-stone-100 object-contain sm:h-64" decoding="async"/>
-              <div className="space-y-3 p-5 sm:p-7"><p className="text-xs font-bold uppercase tracking-wider text-buddhist-gold">{featured.date}</p><h2 className="font-serif text-3xl font-bold text-buddhist-burgundy">{featured.title}</h2><p className="text-sm leading-relaxed text-stone-600">{featured.description}</p><p className="flex items-center gap-2 text-sm text-stone-600"><MapPin size={15}/>{featured.location}</p>{featured.url ? <a href={featured.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg bg-buddhist-burgundy px-5 py-3 text-sm font-semibold text-white">{featured.cta}<ArrowRight size={15}/></a> : <Link to="/events" className="inline-flex items-center gap-2 rounded-lg bg-buddhist-burgundy px-5 py-3 text-sm font-semibold text-white">{featured.cta}<ArrowRight size={15}/></Link>}</div>
+              <div className="space-y-3 p-5 sm:p-7"><p className="text-xs font-bold uppercase tracking-wider text-buddhist-gold">{featured.date}</p><h2 className="font-serif text-3xl font-semibold text-buddhist-burgundy">{featured.title}</h2><p className="text-sm leading-relaxed text-stone-600">{featured.description}</p><p className="flex items-center gap-2 text-sm text-stone-600"><MapPin size={15}/>{featured.location}</p>{featured.url ? <a href={featured.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg bg-buddhist-burgundy px-5 py-3 text-sm font-semibold text-white">{featured.cta}<ArrowRight size={15}/></a> : <Link to="/events" className="inline-flex items-center gap-2 rounded-lg bg-buddhist-burgundy px-5 py-3 text-sm font-semibold text-white">{featured.cta}<ArrowRight size={15}/></Link>}</div>
             </article>
-            <div className="flex flex-wrap gap-2" aria-label="Select featured event">{featuredEvents.map((event,index)=><button key={event.title} type="button" aria-pressed={featuredIndex===index} onClick={()=>setFeaturedIndex(index)} className={`rounded-full border px-3 py-2 text-xs font-semibold ${featuredIndex===index?'border-buddhist-burgundy bg-buddhist-burgundy text-white':'border-amber-200 text-buddhist-burgundy'}`}>{event.label}</button>)}</div>
+            <div className="flex flex-wrap gap-2" aria-label="Select featured event">{featuredEvents.map((event,index)=><button key={event.title} type="button" aria-pressed={featured===event} onClick={()=>setFeaturedIndex(index)} className={`rounded-full border px-3 py-2 text-xs font-semibold ${featuredIndex===index?'border-buddhist-burgundy bg-buddhist-burgundy text-white':'border-amber-200 text-buddhist-burgundy'}`}>{event.label}</button>)}</div>
           </div>
         </div>
       </section>
@@ -235,13 +235,13 @@ export default function Home() {
         {/* Featured teaching promotion placed directly below community reflections */}
         <section
           aria-labelledby="bardo-teaching-promo-heading"
-          className="mx-auto grid w-full max-w-5xl gap-4 rounded-2xl border border-amber-200/80 bg-amber-50/70 px-5 py-5 shadow-sm sm:px-7 md:grid-cols-[1fr_auto] md:items-center"
+          className="mx-auto grid w-full max-w-5xl gap-4 rounded-xl border border-amber-200/80 bg-amber-50/70 px-5 py-5 shadow-sm sm:px-7 md:grid-cols-[1fr_auto] md:items-center"
         >
           <div className="space-y-2">
             <span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-buddhist-gold">
               <Calendar size={13} /> Featured Teaching Series
             </span>
-            <h2 id="bardo-teaching-promo-heading" className="font-serif text-xl font-bold text-buddhist-burgundy sm:text-2xl">
+            <h2 id="bardo-teaching-promo-heading" className="font-serif text-xl font-semibold text-buddhist-burgundy sm:text-2xl">
               Bardo: After Life & Reincarnation
             </h2>
             <p className="text-sm leading-relaxed text-stone-600">
@@ -267,7 +267,7 @@ export default function Home() {
             <span className="inline-flex items-center gap-2 text-buddhist-gold text-xs font-bold uppercase tracking-widest">
               <Calendar size={14} /> November–December 2026
             </span>
-            <h2 id="home-bardo-posters-heading" className="font-serif text-3xl font-bold text-buddhist-burgundy sm:text-4xl">
+            <h2 id="home-bardo-posters-heading" className="font-serif text-3xl font-semibold text-buddhist-burgundy sm:text-4xl">
               Bardo Teaching Series — Event Posters
             </h2>
             <p className="text-sm leading-relaxed text-stone-600 sm:text-base">
@@ -287,7 +287,7 @@ export default function Home() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`View tickets for ${poster.title} on ${poster.date}`}
-                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-amber-200/80 bg-white shadow-sm transition-all hover:-translate-y-1 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-buddhist-gold"
+                className="group flex h-full flex-col overflow-hidden rounded-xl border border-amber-200/80 bg-white shadow-sm transition-all hover:-translate-y-1 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-buddhist-gold"
               >
                 <div className="aspect-[3/4] overflow-hidden bg-stone-100">
                   <img
@@ -314,17 +314,17 @@ export default function Home() {
 
 
 
-        <section className="border-y border-amber-200 bg-[#fbf8f3] px-6 py-10 text-center"><h2 className="font-serif text-3xl font-bold text-buddhist-burgundy">Become Part of Our Community</h2><p className="mx-auto mt-3 max-w-xl text-stone-600">Join our community of shared practice, learning and compassionate service.</p><Link to="/membership-registration" className="mt-5 inline-flex rounded-lg bg-buddhist-burgundy px-6 py-3 font-semibold text-white">Become a Member</Link></section>
+        <section className="border-y border-amber-200 bg-[#fbf8f3] px-6 py-10 text-center"><h2 className="font-serif text-3xl font-semibold text-buddhist-burgundy">Become Part of Our Community</h2><p className="mx-auto mt-3 max-w-xl text-stone-600">Join our community of shared practice, learning and compassionate service.</p><Link to="/membership-registration" className="mt-5 inline-flex rounded-lg bg-buddhist-burgundy px-6 py-3 font-semibold text-white">Become a Member</Link></section>
         <section aria-labelledby="discover-center-heading" className="grid items-center gap-8 border-y border-amber-200 py-10 lg:grid-cols-2">
-          <div className="space-y-4"><h2 id="discover-center-heading" className="font-serif text-3xl font-bold text-buddhist-burgundy sm:text-4xl">Discover Our Center</h2><p className="leading-relaxed text-stone-600">Get to know our community, teachings, and vision. Explore how meditation and compassionate service bring us together.</p><Link to="/about" className="inline-flex items-center gap-2 font-semibold text-buddhist-burgundy">About the Center <ArrowRight size={16}/></Link></div>
+          <div className="space-y-4"><h2 id="discover-center-heading" className="font-serif text-3xl font-semibold text-buddhist-burgundy sm:text-4xl">Discover Our Center</h2><p className="leading-relaxed text-stone-600">Get to know our community, teachings, and vision. Explore how meditation and compassionate service bring us together.</p><Link to="/about" className="inline-flex items-center gap-2 font-semibold text-buddhist-burgundy">About the Center <ArrowRight size={16}/></Link></div>
           <video src={introductionVideo} controls playsInline preload="none" aria-label="Introduction to Zero Point Meditation Center" className="aspect-video w-full rounded-xl border border-amber-200 bg-stone-900 object-contain"/>
         </section>
         {/* Focused path from the homepage into the center's services */}
         <section
           aria-labelledby="explore-services-heading"
-          className="rounded-3xl border border-amber-200/70 bg-amber-50/70 px-6 py-8 sm:px-10 sm:py-9 text-center"
+          className="rounded-xl border border-amber-200/70 bg-amber-50/70 px-6 py-8 sm:px-10 sm:py-9 text-center"
         >
-          <h2 id="explore-services-heading" className="font-serif text-2xl sm:text-3xl font-bold text-buddhist-burgundy">
+          <h2 id="explore-services-heading" className="font-serif text-2xl sm:text-3xl font-semibold text-buddhist-burgundy">
             Explore Our Services
           </h2>
           <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-stone-600">
@@ -345,7 +345,7 @@ export default function Home() {
             <span className="inline-flex items-center justify-center gap-2 text-buddhist-gold text-xs font-bold uppercase tracking-widest">
               <HeartHandshake size={15} /> Shared Experiences
             </span>
-            <h2 id="community-reflections-heading" className="font-serif text-3xl font-bold text-buddhist-burgundy sm:text-4xl">
+            <h2 id="community-reflections-heading" className="font-serif text-3xl font-semibold text-buddhist-burgundy sm:text-4xl">
               Words from Our Community
             </h2>
             <p className="text-sm leading-relaxed text-stone-600 sm:text-base">
@@ -357,7 +357,7 @@ export default function Home() {
             {testimonials.map((review) => (
               <article
                 key={review.name}
-                className="flex h-full flex-col rounded-2xl border border-amber-200/70 bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
+                className="flex h-full flex-col rounded-xl border border-amber-200/70 bg-white p-6 shadow-sm transition-shadow hover:shadow-sm"
               >
                 <Quote size={23} aria-hidden="true" className="mb-3 text-buddhist-gold/80" />
                 <p className="flex-1 text-sm leading-relaxed text-stone-700">“{review.quote}”</p>
@@ -377,7 +377,7 @@ export default function Home() {
             <span className="text-buddhist-gold font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-1.5">
               <BookOpen size={14} /> Global Sangha Highlights
             </span>
-            <h2 className="font-serif text-3xl sm:text-4xl font-bold text-buddhist-burgundy">
+            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-buddhist-burgundy">
               Event & Practice Gallery
             </h2>
             <p className="text-stone-600 text-xs sm:text-sm">
@@ -389,7 +389,7 @@ export default function Home() {
             {eventGallery.map((item, index) => (
               <div
                 key={item.id}
-                className="bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-xl transition-all flex flex-col justify-between group"
+                className="bg-white rounded-xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-sm transition-all flex flex-col justify-between group"
               >
                 <div>
                   <div className="relative aspect-[16/10] overflow-hidden bg-stone-100">
@@ -462,13 +462,13 @@ export default function Home() {
         {/* Community partners */}
         <section
           aria-labelledby="community-partners-heading"
-          className="space-y-8 rounded-3xl border border-amber-200/70 bg-amber-50/60 px-6 py-10 sm:px-10 sm:py-12"
+          className="space-y-8 rounded-xl border border-amber-200/70 bg-amber-50/60 px-6 py-10 sm:px-10 sm:py-12"
         >
           <div className="mx-auto max-w-3xl space-y-3 text-center">
             <span className="inline-flex items-center justify-center gap-2 text-buddhist-gold text-xs font-bold uppercase tracking-widest">
               <HeartHandshake size={16} /> Working Together
             </span>
-            <h2 id="community-partners-heading" className="font-serif text-3xl font-bold text-buddhist-burgundy sm:text-4xl">
+            <h2 id="community-partners-heading" className="font-serif text-3xl font-semibold text-buddhist-burgundy sm:text-4xl">
               Our Partners & Community Supporters
             </h2>
             <p className="text-sm leading-relaxed text-stone-600 sm:text-base">
@@ -522,7 +522,7 @@ export default function Home() {
         {/* Donation invitation — final section of the homepage */}
         <section aria-labelledby="home-donate-heading" className="rounded-3xl border border-amber-200 bg-gradient-to-br from-amber-50 to-white px-6 py-10 text-center shadow-sm sm:px-10 sm:py-12">
           <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-buddhist-gold"><HeartHandshake size={16} /> Support Our Mission</span>
-          <h2 id="home-donate-heading" className="mt-3 font-serif text-3xl font-bold text-buddhist-burgundy sm:text-4xl">Help Us Share Peace and Compassion</h2>
+          <h2 id="home-donate-heading" className="mt-3 font-serif text-3xl font-semibold text-buddhist-burgundy sm:text-4xl">Help Us Share Peace and Compassion</h2>
           <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-stone-600 sm:text-base">Your generosity supports meditation programs, Buddhist teachings, community gatherings, and compassionate service. Every contribution helps us make these offerings accessible to more people.</p>
           <Link to="/donate" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-buddhist-burgundy px-7 py-3.5 text-xs font-bold uppercase tracking-wider text-amber-50 shadow-md transition-all hover:scale-105 hover:bg-red-900">Donate / Support Us <ArrowRight size={15} /></Link>
         </section>

@@ -68,7 +68,7 @@ export default function MerchandisePayment() {
 
   return <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
     <Helmet><title>Merchandise Payment | Zero Point Meditation Center</title><meta name="robots" content="noindex,nofollow"/></Helmet>
-    <header className="mb-7 text-center"><ShoppingBag className="mx-auto text-buddhist-gold" size={32}/><h1 className="mt-3 font-serif text-3xl font-bold text-buddhist-burgundy">Your Merchandise Order</h1><p className="mt-2 text-sm text-stone-600">Secure ZPMC order payment and proof submission</p></header>
+    <header className="mb-7 text-center"><ShoppingBag className="mx-auto text-buddhist-gold" size={32}/><h1 className="mt-3 font-serif text-3xl font-semibold text-buddhist-burgundy">Your Merchandise Order</h1><p className="mt-2 text-sm text-stone-600">Secure ZPMC order payment and proof submission</p></header>
     {loading ? <p className="rounded-xl bg-white p-6 text-center">Loading your order…</p> : error && !order ? <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-5 text-red-800">{error}</div> : order && <div className="space-y-5">
       <section className="rounded-2xl border bg-white p-5 shadow-sm">
         <div className="flex flex-wrap justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-widest text-amber-800">Order reference</p><p className="mt-1 break-all text-sm font-semibold">{order.id}</p></div><span className="h-fit rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold capitalize text-amber-900">{order.status.replaceAll('_',' ')}</span></div>

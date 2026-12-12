@@ -52,14 +52,21 @@ export default function EventRegistration() {
         <link rel="canonical" href="https://www.zeropointmeditationcenter.org/event-registration" />
         <meta property="og:title" content="Event & Session Registration | Zero Point Meditation Center" />
         <meta property="og:description" content="Find registration information for meditation sessions, community classes and special teachings." />
+      
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Zero Point Meditation Center" />
+        <meta property="og:url" content="https://www.zeropointmeditationcenter.org/event-registration" />
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content="Event & Session Registration | Zero Point Meditation Center" />
+        <meta name="twitter:description" content="Register for meditation sessions, community classes and Buddhist teachings." />
       </Helmet>
 
-      <header className="mx-auto max-w-3xl space-y-4 text-center">
+      <header className="border-y border-amber-200 bg-buddhist-card px-6 py-10 sm:px-12 sm:py-14 space-y-4">
         <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-buddhist-gold">
           <CalendarDays size={15} /> Join a gathering
         </span>
-        <h1 className="font-serif text-4xl font-bold text-buddhist-burgundy sm:text-5xl">Event & Session Registration</h1>
-        <p className="text-sm leading-7 text-stone-600 sm:text-base">
+        <h1 className="font-serif text-4xl font-semibold text-buddhist-burgundy sm:text-5xl">Event & Session Registration</h1>
+        <p className="max-w-3xl text-sm leading-7 text-stone-600 sm:text-base">
           Find a meditation session, community class, or special teaching and register in one place. Choose an option below to begin.
         </p>
       </header>
@@ -73,9 +80,9 @@ export default function EventRegistration() {
                 <Icon size={23} />
               </div>
               <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-buddhist-gold">{option.eyebrow}</p>
-              <h2 className="mt-2 font-serif text-2xl font-bold leading-snug text-buddhist-burgundy">{option.title}</h2>
+              <h2 className="mt-2 font-serif text-2xl font-semibold leading-snug text-buddhist-burgundy">{option.title}</h2>
               <p className="mt-3 text-sm leading-6 text-stone-600">{option.description}</p>
-              <ul className="mt-5 space-y-2 text-sm text-stone-600">
+              <ul className="mt-5 mb-6 space-y-2 text-sm text-stone-600">
                 {option.details.map((detail) => (
                   <li key={detail} className="flex items-start gap-2">
                     <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-buddhist-gold" />
@@ -106,8 +113,8 @@ export default function EventRegistration() {
         })}
       </section>
 
-      <section className="rounded-2xl border border-amber-200/80 bg-amber-50/70 px-6 py-7 text-center sm:px-9">
-        <h2 className="font-serif text-2xl font-bold text-buddhist-burgundy">Looking for event details first?</h2>
+      <section className="rounded-xl border border-amber-200/80 bg-amber-50/70 px-6 py-7 text-center sm:px-9">
+        <h2 className="font-serif text-2xl font-semibold text-buddhist-burgundy">Looking for event details first?</h2>
         <p className="mx-auto mt-2 max-w-2xl text-sm leading-6 text-stone-600">
           Browse upcoming announcements, event highlights, photographs, and community news on our Events page.
         </p>

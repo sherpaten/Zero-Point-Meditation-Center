@@ -71,7 +71,7 @@ export default function Navbar() {
                 <summary className="cursor-pointer list-none font-semibold text-stone-700 transition-colors hover:text-buddhist-burgundy focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-buddhist-gold">
                   {item.label} <span aria-hidden="true" className="ml-1 text-[10px]">▾</span>
                 </summary>
-                <div className="absolute left-0 top-full z-50 mt-3 min-w-52 rounded-xl border border-stone-200 bg-white p-2 shadow-xl">
+                <div className="absolute left-0 top-full z-50 mt-3 min-w-52 rounded-xl border border-stone-200 bg-white p-2 shadow-sm">
                   {item.children.map((child) => (
                     <NavLink key={child.to} to={child.to} className={({ isActive }) => `block rounded-lg px-3 py-2.5 text-xs font-semibold transition-colors ${isActive ? 'bg-amber-50 text-buddhist-burgundy' : 'text-stone-700 hover:bg-stone-50 hover:text-buddhist-burgundy'}`}>
                       {child.label}
@@ -132,7 +132,7 @@ export default function Navbar() {
         <nav
           id="mobile-primary-navigation"
           aria-label="Mobile navigation"
-          className="border-t border-stone-200 bg-white px-4 pb-4 pt-2 shadow-lg lg:hidden sm:px-6"
+          className="border-t border-stone-200 bg-white px-4 pb-4 pt-2 shadow-sm lg:hidden sm:px-6"
         >
           <ul className="mx-auto max-w-6xl space-y-1">
             {navigation.map((item) => (

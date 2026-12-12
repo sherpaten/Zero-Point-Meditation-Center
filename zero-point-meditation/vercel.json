@@ -24,12 +24,33 @@
           "value": "camera=(self), microphone=(), geolocation=()"
         }
       ]
+    },
+    {
+      "source": "/:route(admin-login|membership-admin|payment-receipts-admin|donation-admin|merchandise-admin|merchandise-payment-receipts|merchandise-payment|membership-checkin|membership)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ],
   "rewrites": [
     {
       "source": "/(.*)",
       "destination": "/index.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/teachers",
+      "destination": "/our-people",
+      "permanent": true
+    },
+    {
+      "source": "/teachings",
+      "destination": "/our-people",
+      "permanent": true
     }
   ]
 }

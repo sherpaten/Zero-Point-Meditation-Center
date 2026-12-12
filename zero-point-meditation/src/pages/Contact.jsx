@@ -42,11 +42,11 @@ export default function Contact() {
         <meta name="twitter:description" content="Contact Zero Point Meditation Center with questions about meditation sessions, Buddhist teachings, events, spiritual support and community activities."/>
       </Helmet>
       {/* Header */}
-      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="text-center max-w-2xl mx-auto space-y-3">
-        <span className="text-buddhist-gold font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-1.5">
+      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="border-b border-amber-200 pb-8 space-y-3">
+        <span className="text-buddhist-gold font-bold text-xs uppercase tracking-widest flex items-center gap-1.5">
           <Sparkles size={14} /> Connect With Our Sangha
         </span>
-        <h1 className="font-serif text-4xl font-bold text-buddhist-burgundy">Get in Touch</h1>
+        <h1 className="font-serif text-4xl sm:text-6xl font-semibold text-buddhist-burgundy">Get in Touch</h1>
         <p className="text-stone-600 text-xs sm:text-sm leading-relaxed">
           Have questions about our meditation retreats, weekly prayer sessions, or teachings? We welcome your message.
         </p>
@@ -54,22 +54,22 @@ export default function Contact() {
 
       <AssistantChat />
 
-      <div className="grid md:grid-cols-12 gap-10">
+      <div className="grid md:grid-cols-12 gap-5 lg:gap-10">
         {/* Left Column: Contact Info */}
-        <div className="md:col-span-5 bg-stone-900 text-amber-50 p-8 rounded-3xl border border-stone-800 space-y-8 flex flex-col justify-between">
+        <div className="md:col-span-5 min-w-0 bg-buddhist-burgundy text-amber-50 p-5 sm:p-8 rounded-xl border border-buddhist-burgundy space-y-8 flex flex-col justify-between">
           <div className="space-y-6">
-            <h2 className="font-serif text-2xl font-bold text-amber-50">Sanctuary Information</h2>
+            <h2 className="font-serif text-2xl font-semibold text-amber-50">Sanctuary Information</h2>
             <div className="space-y-4 text-xs text-stone-300">
               <div className="flex items-start gap-3">
                 <MapPin className="text-buddhist-gold shrink-0 mt-0.5" size={18} />
                 <div>
-                  <p className="font-bold text-amber-50">Zero Point meditation Center</p>
+                  <p className="font-bold text-amber-50">Zero Point Meditation Center</p>
                   <p>New York, United States</p>
                 </div>
               </div>
               <div className="flex items-center gap-3">
                 <Mail className="text-buddhist-gold shrink-0" size={18} />
-                <a href="mailto:info@zeropointmeditationcenter.org" className="hover:text-buddhist-gold transition-colors">
+                <a href="mailto:info@zeropointmeditationcenter.org" className="break-all hover:underline transition-colors">
                   info@zeropointmeditationcenter.org
                 </a>
               </div>
@@ -105,13 +105,13 @@ export default function Contact() {
         </div>
 
         {/* Right Column: Interactive Form */}
-        <div className="md:col-span-7 bg-white p-8 rounded-3xl border border-stone-200 shadow-sm">
+        <div className="md:col-span-7 min-w-0 bg-white p-5 sm:p-8 rounded-xl border border-stone-200 shadow-sm">
           {submitted ? (
             <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-12">
               <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
                 <Sparkles size={28} />
               </div>
-              <h3 className="font-serif text-2xl font-bold text-stone-900">Message sent successfully</h3>
+              <h3 className="font-serif text-2xl font-semibold text-stone-900">Your message is ready</h3>
               <p className="text-stone-600 text-xs max-w-sm">
                 Thank you for contacting Zero Point Meditation Center. WhatsApp has opened with your message prepared. Please review it and tap Send in WhatsApp to deliver it to our team.
               </p>
@@ -132,7 +132,7 @@ export default function Contact() {
                     placeholder="Full Name"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-xs focus:ring-2 focus:ring-buddhist-gold focus:outline-none"
+                    className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-base focus:ring-2 focus:ring-buddhist-gold focus:outline-none"
                   />
                 </div>
                 <div className="space-y-1.5">
