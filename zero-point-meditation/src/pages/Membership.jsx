@@ -619,16 +619,16 @@ export default function Membership() {
 
   return (
     <section className="min-h-screen bg-buddhist-bg px-4 py-14 sm:py-20">
-      <div className="mx-auto max-w-2xl">
+      <div className="mx-auto max-w-5xl">
 
         {/* PAGE INTRODUCTION */}
 
-        <div className="mb-10 text-center">
+        <div className="mb-10 border-y border-amber-200 bg-buddhist-card px-6 py-10 sm:px-12 sm:py-14 text-center">
           <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-buddhist-gold">
             ZPMC Community
           </p>
 
-          <h1 className="font-serif text-3xl font-semibold text-buddhist-burgundy sm:text-4xl">
+          <h1 className="font-serif text-4xl font-semibold text-buddhist-burgundy sm:text-6xl">
             Community Membership
           </h1>
 
@@ -650,8 +650,8 @@ export default function Membership() {
             </h2>
           </div>
 
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
-            <div className="rounded-xl border border-amber-300 bg-amber-50/70 p-5 text-center">
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            <div className="rounded-xl border border-buddhist-gold bg-buddhist-card p-6 text-center">
               <h3 className="font-semibold text-buddhist-burgundy">Yearly Membership</h3>
               <p className="mt-3 font-serif text-3xl font-semibold text-buddhist-burgundy">$25</p>
               <p className="mt-1 text-xs text-stone-600">Per year</p>
