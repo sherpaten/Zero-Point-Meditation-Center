@@ -488,18 +488,18 @@ export default function Events() {
       </Helmet>
       <motion.header
         initial={{ opacity: 0, y: -16 }} animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }} className="text-center max-w-3xl mx-auto space-y-3"
+        transition={{ duration: 0.5 }} className="border-y border-amber-200 bg-buddhist-card px-6 py-10 sm:px-12 sm:py-14 space-y-4"
       >
-        <span className="text-buddhist-gold font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-1.5">
+        <span className="text-buddhist-gold font-bold text-xs uppercase tracking-widest flex items-center gap-1.5">
           <Handshake size={14} /> Community, Peace & Cultural Gatherings
         </span>
         <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-buddhist-burgundy">
           Events, News & Partnerships
         </h1>
-        <p className="text-stone-600 text-sm leading-relaxed">
+        <p className="max-w-3xl text-stone-600 text-sm leading-relaxed">
           Our gatherings bring people together through meditation, Buddhist prayer, learning, and shared moments of community. You are welcome whether you are joining for the first time or returning to a familiar practice.
         </p>
-        <p className="text-stone-500 text-xs sm:text-sm leading-relaxed">
+        <p className="max-w-3xl text-stone-500 text-xs sm:text-sm leading-relaxed">
           Browse the Zero Point Meditation Center archive by year or collection to explore photographs, event records, posters, and news.
         </p>
       </motion.header>
