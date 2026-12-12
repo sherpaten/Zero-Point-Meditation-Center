@@ -9,12 +9,6 @@ import {
 import { HelmetProvider } from 'react-helmet-async';
 
 import Footer from './components/Footer.jsx'; // Eager render prevents the footer from shifting after initial paint.
-import { preload } from 'react-dom';
-import welcomeHeroImage from './assets/Boudha.jpg?url';
-
-if (typeof window !== 'undefined' && window.location.pathname === '/') {
-  preload(welcomeHeroImage, { as: 'image', fetchPriority: 'high' });
-}
 
 const FundraisingPopup = lazy(() => import('./components/FundraisingPopup.jsx'));
 const Navbar = lazy(() => import('./components/Navbar.jsx'));
@@ -28,7 +22,6 @@ const EventRegistration = lazy(() => import('./pages/EventRegistration.jsx'));
 const Merchandise = lazy(() => import('./pages/Merchandise.jsx'));
 const MerchandisePolicy = lazy(() => import('./pages/MerchandisePolicy.jsx'));
 const Contact = lazy(() => import('./pages/Contact.jsx'));
-const Welcome = lazy(() => import('./pages/Welcome.jsx'));
 const Services = lazy(() => import('./pages/Services.jsx'));
 
 const Donation = lazy(() => import('./pages/Donation.jsx'));
@@ -52,7 +45,7 @@ function ScrollToTop() {
 
 function SiteLayout() {
   const { pathname } = useLocation();
-  const isWelcome = pathname === '/';
+  const isWelcome = false;
   const isAdminLogin = pathname === '/admin-login';
   const isPublicPage = !isWelcome && !isAdminLogin && !pathname.includes('-admin') && !pathname.includes('-receipts') && pathname !== '/membership-checkin';
 
@@ -88,7 +81,7 @@ function SiteLayout() {
           }
         >
           <Routes>
-            <Route path="/" element={<Welcome />} />
+            <Route path="/" element={<Navigate to="/home" replace />} />
             <Route path="/home" element={<Home />} />
             <Route path="/about" element={<About />} />
             <Route path="/services" element={<Services />} />
@@ -111,7 +104,7 @@ function SiteLayout() {
             <Route path="/merchandise" element={<Merchandise />} />
             <Route path="/merchandise-policy" element={<MerchandisePolicy />} />
             <Route path="/contact" element={<Contact />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<Navigate to="/home" replace />} />
           </Routes>
         </Suspense>
       </main>
