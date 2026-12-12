@@ -106,7 +106,7 @@ const eventGallery = [
     externalUrl: 'https://shop.thus.org/products/the-three-principle-stages-of-the-buddhist-path-lam-rim',
     description: 'A four-session Lam Rim course exploring renunciation, compassion, and wisdom, offered in person and online.'
   }
-];;
+];
 
 const testimonials = [
   { name: 'Maya Karma Jinpa', quote: "Rinpoche's teachings are deeply inspiring. His explanations of Buddhist philosophy make difficult subjects easy to understand and apply in everyday life." },
@@ -168,9 +168,9 @@ export default function Home() {
 
       {/* Split Hero: keep the Buddha image and existing introduction text together, with featured events alongside */}
       <section className="relative w-full overflow-hidden bg-[#ded4c3]">
-        <div className="grid lg:grid-cols-2 min-h-[620px]">
+        <div className="grid lg:grid-cols-2 lg:min-h-[620px]">
           {/* Buddha image with the original hero copy and calls to action */}
-          <div className="relative flex min-h-[620px] items-center justify-center overflow-hidden">
+          <div className="relative flex min-h-[480px] lg:min-h-[620px] items-center justify-center overflow-hidden">
             <div className="absolute inset-0 z-0">
               <img
                 src={buddhaLotus}
@@ -186,7 +186,7 @@ export default function Home() {
               <div className="absolute inset-y-0 right-0 z-10 hidden w-28 bg-gradient-to-r from-transparent to-[#fbf8f3] lg:block" />
             </div>
 
-            <div className="relative z-20 mx-auto w-full max-w-3xl px-6 py-16 text-center sm:px-10 lg:px-12">
+            <div className="relative z-20 mx-auto w-full max-w-3xl px-5 py-12 sm:py-16 text-center sm:px-10 lg:px-12">
               <div className="space-y-6">
                 <span className="inline-flex items-center justify-center gap-1.5 rounded-full border border-amber-300/80 bg-white/90 px-5 py-2 text-xs font-bold uppercase tracking-widest text-buddhist-gold shadow-md backdrop-blur-md">
                   <Sparkles size={14} /> Pause. Breathe. Find Your Center.
@@ -224,7 +224,7 @@ export default function Home() {
               <img src={featured.image} alt={featured.title} width="800" height="450" className="h-56 w-full bg-stone-100 object-contain sm:h-64" decoding="async"/>
               <div className="space-y-3 p-5 sm:p-7"><p className="text-xs font-bold uppercase tracking-wider text-buddhist-gold">{featured.date}</p><h2 className="font-serif text-3xl font-semibold text-buddhist-burgundy">{featured.title}</h2><p className="text-sm leading-relaxed text-stone-600">{featured.description}</p><p className="flex items-center gap-2 text-sm text-stone-600"><MapPin size={15}/>{featured.location}</p>{featured.url ? <a href={featured.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg bg-buddhist-burgundy px-5 py-3 text-sm font-semibold text-white">{featured.cta}<ArrowRight size={15}/></a> : <Link to="/events" className="inline-flex items-center gap-2 rounded-lg bg-buddhist-burgundy px-5 py-3 text-sm font-semibold text-white">{featured.cta}<ArrowRight size={15}/></Link>}</div>
             </article>
-            <div className="flex flex-wrap gap-2" aria-label="Select featured event">{featuredEvents.map((event,index)=><button key={event.title} type="button" aria-pressed={featuredIndex===index} onClick={()=>setFeaturedIndex(index)} className={`rounded-full border px-3 py-2 text-xs font-semibold ${featuredIndex===index?'border-buddhist-burgundy bg-buddhist-burgundy text-white':'border-amber-200 text-buddhist-burgundy'}`}>{event.label}</button>)}</div>
+            <div className="flex flex-wrap gap-2" aria-label="Select featured event">{featuredEvents.map((event,index)=><button key={event.title} type="button" aria-pressed={featured===event} onClick={()=>setFeaturedIndex(index)} className={`rounded-full border px-3 py-2 text-xs font-semibold ${featuredIndex===index?'border-buddhist-burgundy bg-buddhist-burgundy text-white':'border-amber-200 text-buddhist-burgundy'}`}>{event.label}</button>)}</div>
           </div>
         </div>
       </section>
