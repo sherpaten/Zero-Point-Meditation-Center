@@ -69,6 +69,15 @@ export default function Donation() {
         <title>Donate & Support | Zero Point Meditation Center</title>
         <meta name="description" content="Support Zero Point Meditation Center's teachings, meditation programs, community events, sangha and future activities." />
         <link rel="canonical" href="https://www.zeropointmeditationcenter.org/donate" />
+      
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Zero Point Meditation Center" />
+        <meta property="og:url" content="https://www.zeropointmeditationcenter.org/donate" />
+        <meta property="og:title" content="Donate & Support | Zero Point Meditation Center" />
+        <meta property="og:description" content="Support Buddhist teachings, meditation programs and community activities at Zero Point Meditation Center." />
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content="Donate & Support | Zero Point Meditation Center" />
+        <meta name="twitter:description" content="Support Buddhist teachings, meditation programs and community activities at Zero Point Meditation Center." />
       </Helmet>
       <div className="mb-9"><FundraisingBanner /></div>
       <section className="w-full min-w-0 border-y border-amber-200 bg-buddhist-card px-6 py-9 sm:px-10 sm:py-12">
