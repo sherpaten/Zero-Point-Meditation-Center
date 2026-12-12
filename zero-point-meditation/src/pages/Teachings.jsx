@@ -29,7 +29,7 @@ export default function Teachings() {
       <Helmet>
         <title>Our People | Zero Point Meditation Center</title>
         <meta name="description" content="Meet the Board of Directors, Advisory Board, spiritual teachers, and community members of Zero Point Meditation Center." />
-        <link rel="canonical" href="https://www.zeropointmeditationcenter.org/teachers" />
+        <link rel="canonical" href="https://www.zeropointmeditationcenter.org/our-people" />
         <meta property="og:title" content="Our People | Zero Point Meditation Center" />
         <meta property="og:description" content="Meet the teachers, advisors, team and members of Zero Point Meditation Center." />
       </Helmet>
@@ -41,9 +41,9 @@ export default function Teachings() {
         className="mx-auto max-w-3xl space-y-4 text-center"
       >
         <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-buddhist-gold">
-          <BookOpen size={15} /> Learn and practice
+          <BookOpen size={15} /> Leadership & community
         </span>
-        <h1 className="font-serif text-4xl font-bold text-buddhist-burgundy sm:text-5xl">Leadership & Community</h1>
+        <h1 className="font-serif text-4xl font-bold text-buddhist-burgundy sm:text-5xl">Our People</h1>
         <p className="leading-relaxed text-stone-600">
           Whether you are new to meditation, seeking greater inner peace, or continuing a spiritual path, you are welcome here. Our teachers share Buddhist wisdom, meditation practices, and opportunities to learn in a supportive community.
         </p>
@@ -52,7 +52,69 @@ export default function Teachings() {
         </p>
       </motion.header>
 
-      <section aria-labelledby="teacher-list-heading" className="space-y-6">
+      <nav aria-label="People sections" className="flex flex-wrap justify-center gap-2">
+        {[['president','President'],['board','Board of Directors'],['officers','Executive Officers'],['technology','Technology & Marketing'],['development','Development Team'],['spiritual-teachers','Teachers'],['advisors','Advisory Board'],['community','Community']].map(([id,label]) => <a key={id} href={'#'+id} className="rounded-full border border-amber-200 bg-white px-4 py-2 text-sm font-semibold text-buddhist-burgundy hover:bg-amber-50">{label}</a>)}
+      </nav>
+      <section id="president" className="scroll-mt-28 rounded-3xl border border-amber-200 bg-amber-50/60 p-6 sm:p-10" aria-labelledby="president-heading">
+        <div className="grid items-center gap-8 md:grid-cols-2">
+          <img src={gegyeYongyalRinpoche} alt="Gegye Yongyal Rinpoche" className="mx-auto max-h-80 w-full rounded-2xl object-contain" />
+          <div className="space-y-4"><h2 id="president-heading" className="font-serif text-3xl font-bold text-buddhist-burgundy">Gegye Yongyal Rinpoche</h2><p className="font-semibold text-buddhist-burgundy">President · Founder &amp; Spiritual Guide</p><a href="/about#founder" className="font-semibold text-buddhist-burgundy underline underline-offset-4">Read full biography</a></div>
+        </div>
+      </section>
+      <section id="board" aria-labelledby="board-list-heading" className="scroll-mt-28 space-y-6">
+        <div className="border-b border-stone-200 pb-3">
+          <h2 id="board-list-heading" className="font-serif text-2xl font-bold text-buddhist-burgundy sm:text-3xl">Board of Directors</h2>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-stone-600">
+            The Board of Directors provides organizational governance, strategic oversight, and accountability, helping ensure that the center’s work remains aligned with its mission and values.
+          </p>
+        </div>
+        <div className="rounded-2xl border border-amber-100 bg-white p-6 shadow-sm sm:p-8">
+          <p className="text-sm leading-relaxed text-stone-600">
+            The Board of Directors comprises eight members. Individual profiles will be published once their details and photographs are confirmed.
+          </p>
+        </div>
+      </section>
+
+      <section id="officers" className="scroll-mt-28 space-y-6" aria-labelledby="officers-heading">
+        <h2 id="officers-heading" className="border-b border-stone-200 pb-3 font-serif text-3xl font-bold text-buddhist-burgundy">Executive Officers</h2>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {[{name:'Mimi Lama',role:'Secretary',image:mimiLamaPhoto},{name:'Nima Lama',role:'Treasurer'}].map(person => (
+            <article key={person.name} className="overflow-hidden rounded-2xl border border-amber-100 bg-white shadow-sm">
+              <div className="flex aspect-[4/3] items-center justify-center overflow-hidden bg-stone-100">
+                {person.image ? <img src={person.image} alt={person.name} loading="lazy" className="h-full w-full object-contain" /> : <Users size={40} aria-hidden="true" className="text-buddhist-burgundy/60" />}
+              </div>
+              <div className="p-5 text-center"><h3 className="font-serif text-xl font-bold text-buddhist-burgundy">{person.name}</h3><p className="mt-2 text-sm font-semibold text-buddhist-burgundy">{person.role}</p></div>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section id="technology" className="scroll-mt-28 space-y-6" aria-labelledby="technology-heading">
+        <h2 id="technology-heading" className="border-b border-stone-200 pb-3 font-serif text-3xl font-bold text-buddhist-burgundy">Technology & Marketing</h2>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {[{name:'Tenzin Norkay Sherpa',role:'IT Head & Marketing Analytics',image:tenzingNorkaySherpa}].map(person => (
+            <article key={person.name} className="overflow-hidden rounded-2xl border border-amber-100 bg-white shadow-sm">
+              <div className="flex aspect-[4/3] items-center justify-center overflow-hidden bg-stone-100">
+                {person.image ? <img src={person.image} alt={person.name} loading="lazy" className="h-full w-full object-contain" /> : <Users size={40} aria-hidden="true" className="text-buddhist-burgundy/60" />}
+              </div>
+              <div className="p-5 text-center"><h3 className="font-serif text-xl font-bold text-buddhist-burgundy">{person.name}</h3><p className="mt-2 text-sm font-semibold text-buddhist-burgundy">{person.role}</p></div>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section id="development" className="scroll-mt-28 space-y-6" aria-labelledby="development-heading">
+        <h2 id="development-heading" className="border-b border-stone-200 pb-3 font-serif text-3xl font-bold text-buddhist-burgundy">Development Team</h2>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {[{name:'Sumiran',role:'Development Team'},{name:'Smriti',role:'Development Team',image:smrityPhoto}].map(person => (
+            <article key={person.name} className="overflow-hidden rounded-2xl border border-amber-100 bg-white shadow-sm">
+              <div className="flex aspect-[4/3] items-center justify-center overflow-hidden bg-stone-100">
+                {person.image ? <img src={person.image} alt={person.name} loading="lazy" className="h-full w-full object-contain" /> : <Users size={40} aria-hidden="true" className="text-buddhist-burgundy/60" />}
+              </div>
+              <div className="p-5 text-center"><h3 className="font-serif text-xl font-bold text-buddhist-burgundy">{person.name}</h3><p className="mt-2 text-sm font-semibold text-buddhist-burgundy">{person.role}</p></div>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section id="spiritual-teachers" aria-labelledby="teacher-list-heading" className="scroll-mt-28 space-y-6">
         <div className="border-b border-stone-200 pb-3">
           <h2 id="teacher-list-heading" className="font-serif text-2xl font-bold text-buddhist-burgundy sm:text-3xl">Spiritual Teachers & Guides</h2>
         </div>
@@ -133,21 +195,7 @@ export default function Teachings() {
       </div>
       </section>
 
-      <section aria-labelledby="board-list-heading" className="space-y-6">
-        <div className="border-b border-stone-200 pb-3">
-          <h2 id="board-list-heading" className="font-serif text-2xl font-bold text-buddhist-burgundy sm:text-3xl">Board of Directors</h2>
-          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-stone-600">
-            The Board of Directors provides organizational governance, strategic oversight, and accountability, helping ensure that the center’s work remains aligned with its mission and values.
-          </p>
-        </div>
-        <div className="rounded-2xl border border-amber-100 bg-white p-6 shadow-sm sm:p-8">
-          <p className="text-sm leading-relaxed text-stone-600">
-            Information about the center’s formally appointed directors and their official responsibilities will be published here once the appointments and titles have been confirmed.
-          </p>
-        </div>
-      </section>
-
-      <section aria-labelledby="advisor-list-heading" className="space-y-6">
+      <section id="advisors" aria-labelledby="advisor-list-heading" className="scroll-mt-28 space-y-6">
         <div className="border-b border-stone-200 pb-3">
           <h2 id="advisor-list-heading" className="font-serif text-2xl font-bold text-buddhist-burgundy sm:text-3xl">Advisory Board</h2>
           <p className="mt-2 text-sm text-stone-600">Experienced individuals who offer guidance, perspective, and support for the center’s mission and activities.</p>
@@ -180,31 +228,7 @@ export default function Teachings() {
       </section>
 
 
-      <section aria-labelledby="team-list-heading" className="space-y-6">
-        <div className="border-b border-stone-200 pb-3">
-          <h2 id="team-list-heading" className="font-serif text-2xl font-bold text-buddhist-burgundy sm:text-3xl">Administration & Operations</h2>
-          <p className="mt-2 text-sm text-stone-600">The people who help coordinate the center’s administration, technology, and daily operations.</p>
-        </div>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {[
-            { name: 'Tenzing Norkay Sherpa', role: 'IT Head', image: tenzingNorkaySherpa },
-            { name: 'Smirti Pradhan', role: 'Analytics and Development Manager', image: smrityPhoto },
-            { name: 'Mimi Lama', role: 'Secretary of ZPMC', image: mimiLamaPhoto },
-          ].map((person) => (
-            <article key={person.name} className="overflow-hidden rounded-2xl border border-amber-100 bg-white shadow-sm">
-              <div className={`aspect-[4/3] overflow-hidden bg-stone-100 ${person.name === 'Smirti Pradhan' ? 'flex items-center justify-center' : ''}`}>
-                <img src={person.image} alt={person.name} loading="lazy" className={`h-full w-full ${person.name === 'Smirti Pradhan' ? 'object-contain' : 'object-cover object-top'}`} />
-              </div>
-              <div className="p-5 text-center">
-                <h3 className="font-serif text-lg font-bold text-buddhist-burgundy">{person.name}</h3>
-                <span className="mt-1 block text-xs font-bold uppercase tracking-widest text-buddhist-gold">{person.role}</span>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <section aria-labelledby="member-list-heading" className="space-y-6">
+      <section id="community" aria-labelledby="member-list-heading" className="scroll-mt-28 space-y-6">
         <div className="border-b border-stone-200 pb-3">
           <h2 id="member-list-heading" className="font-serif text-2xl font-bold text-buddhist-burgundy sm:text-3xl">Members & Community</h2>
           <p className="mt-2 text-sm text-stone-600">Our community members contribute their time, encouragement, and participation to support the center’s activities.</p>
