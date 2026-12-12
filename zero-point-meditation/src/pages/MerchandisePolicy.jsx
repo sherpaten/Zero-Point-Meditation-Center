@@ -100,7 +100,7 @@ export default function MerchandisePolicy() {
       </Helmet>
       <header className="mb-10 border-b border-amber-900/20 pb-8">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-amber-800">Zero Point Meditation Center</p>
-        <h1 className="mt-3 font-serif text-3xl font-bold text-buddhist-burgundy sm:text-4xl">Merchandise Sales, Payment, Refund &amp; Delivery Policy</h1>
+        <h1 className="mt-3 font-serif text-3xl font-semibold text-buddhist-burgundy sm:text-4xl">Merchandise Sales, Payment, Refund &amp; Delivery Policy</h1>
         <p className="mt-4 text-sm text-stone-600">Effective date: November 20, 2026</p>
         <p className="mt-5 leading-relaxed text-stone-700">Thank you for your interest in supporting Zero Point Meditation Center (ZPMC) through our merchandise. This policy explains how merchandise enquiries, orders, payments, cancellations, refunds and deliveries are handled. Please read it before proceeding with a purchase.</p>
       </header>
@@ -114,7 +114,7 @@ export default function MerchandisePolicy() {
         <section className="space-y-3">
           <h2 className="font-serif text-xl font-bold text-buddhist-burgundy">12. Contact Information</h2>
           <p className="text-sm leading-7 text-stone-700">For merchandise enquiries, order cancellations, payment questions, delivery issues or refund requests, please contact Zero Point Meditation Center through our official channels.</p>
-          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-7 text-stone-800">
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm leading-7 text-stone-800">
             <p><strong>Website:</strong> <a className="text-buddhist-burgundy underline" href="https://www.zeropointmeditationcenter.org">zeropointmeditationcenter.org</a></p>
             <p><strong>WhatsApp:</strong> <a className="text-buddhist-burgundy underline" href="https://wa.me/16464560843">+1 (646) 456-0843</a></p>
             <p><strong>Email:</strong> <a className="text-buddhist-burgundy underline" href="mailto:info@zeropointmeditationcenter.org">info@zeropointmeditationcenter.org</a></p>
