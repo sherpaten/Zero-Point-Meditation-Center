@@ -13,9 +13,9 @@ const actionNavigation = [
 const navigation = [
   { to: '/home', label: 'Home', end: true },
   { to: '/about', label: 'About' },
+  { to: '/our-people', label: 'Our People' },
   { to: '/services', label: 'Services' },
   { to: '/events', label: 'Events' },
-  { to: '/teachers', label: 'Our People' },
   { to: '/merchandise', label: 'Merchandise' },
 ];
 
