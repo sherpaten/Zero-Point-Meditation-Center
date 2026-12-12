@@ -1,6 +1,8 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useLocation } from 'react-router-dom';
+import { fundraiser, isFundraiserActive } from '../lib/fundraiser.js';
+import butterLamp from '../assets/Merchandise/Butter lamp.jpg';
 import FundraisingBanner from '../components/FundraisingBanner.jsx';
 const HomeEventsCalendar = lazy(() => import('./HomeEventsCalendar'));
 
@@ -48,7 +50,7 @@ function DeferredHomeEventsCalendar({ forceLoad = false }) {
     </div>
   );
 }
-import { Calendar, MapPin, ArrowRight, Sparkles, Compass, HeartHandshake, ShieldCheck, Flame, Users, BookOpen, Award, Volume2, VolumeX, Play, Pause, Quote } from 'lucide-react';
+import { Calendar, MapPin, ArrowRight, Sparkles, Compass, HeartHandshake, ShieldCheck, Flame, Users, BookOpen, Award, Quote } from 'lucide-react';
 
 // Assets (Convert heavy images to .webp in src/assets for maximum speed on Vercel)
 import buddhaLotus from "../assets/buddha-lotus-optimized.webp";
@@ -132,57 +134,12 @@ const features = [
 
 export default function Home() {
   const location = useLocation();
-  const introVideoRef = useRef(null);
-  const [videoMuted, setVideoMuted] = useState(true);
-  const [videoPlaying, setVideoPlaying] = useState(false);
-  const [videoSourceReady, setVideoSourceReady] = useState(false);
-
-  // Load the introduction video only when it approaches the viewport.
-  // On mobile, this keeps the below-the-fold video out of the initial page request.
-  // Once visible, it still autoplays muted and loops as before.
-  useEffect(() => {
-    const video = introVideoRef.current;
-    if (!video) return undefined;
-
-    if (!('IntersectionObserver' in window)) {
-      setVideoSourceReady(true);
-      return undefined;
-    }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVideoSourceReady(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: '0px 0px -120px 0px', threshold: 0.1 }
-    );
-
-    observer.observe(video);
-    return () => observer.disconnect();
-  }, []);
-
-  const toggleVideoPlayback = async () => {
-    const video = introVideoRef.current;
-    if (!video) return;
-    if (!video.getAttribute('src')) {
-      setVideoSourceReady(true);
-      setVideoPlaying(true);
-      return;
-    }
-    if (video.paused) {
-      try {
-        await video.play();
-        setVideoPlaying(true);
-      } catch {
-        setVideoPlaying(false);
-      }
-    } else {
-      video.pause();
-      setVideoPlaying(false);
-    }
-  };
+  const [featuredIndex,setFeaturedIndex] = useState(0);
+  const featuredEvents = [
+    ...(isFundraiserActive() ? [{label:'World Peace Prayer',title:'7th World Peace Prayer',date:fundraiser.eventDate,image:butterLamp,description:'Lighting 10,000 butter lamps for remembrance, compassion and world peace.',location:fundraiser.eventLocation,url:fundraiser.url,cta:'Discover & Support'},{label:'Bardo Teaching',title:'Bardo: Butterlamp Offering',date:'December 18, 2026',image:bardoPoster4,description:'The final session of the four-part Bardo teaching series with Gegye Yongyal Rinpoche.',location:'Tibet House US & Online',url:eventGallery[0].externalUrl,cta:'View Details & Tickets'}] : []),
+    {label:'Morning Meditation',title:'Weekly Morning Meditation',date:'Launching January 2027',image:weeklyMeditationMorning,description:eventGallery[1].description,location:'Online',cta:'Explore Programmes'}
+  ];
+  const featured = featuredEvents[featuredIndex] || featuredEvents[0];
   useEffect(() => {
     if (location.hash === '#home-calendar-heading') {
       requestAnimationFrame(() => {
@@ -209,7 +166,7 @@ export default function Home() {
       
       <div className="px-4 pt-5 sm:px-6"><FundraisingBanner compact /></div>
 
-      {/* Split Hero: keep the Buddha image and existing introduction text together, with autoplay video alongside */}
+      {/* Split Hero: keep the Buddha image and existing introduction text together, with featured events alongside */}
       <section className="relative w-full overflow-hidden bg-[#ded4c3]">
         <div className="grid lg:grid-cols-2 min-h-[620px]">
           {/* Buddha image with the original hero copy and calls to action */}
@@ -248,63 +205,26 @@ export default function Home() {
                     to="/home#home-calendar-heading"
                     className="flex items-center gap-2 rounded-xl bg-buddhist-burgundy px-8 py-3.5 text-xs font-bold uppercase tracking-wider text-amber-50 shadow-xl transition-all hover:scale-105 hover:bg-red-900"
                   >
-                    Find Your Next Gathering <ArrowRight size={14} />
+                    Explore Our Events <ArrowRight size={14} />
                   </Link>
                   <Link
-                    to="/about"
+                    to="/membership-registration"
                     className="rounded-xl border border-amber-300/80 bg-white px-8 py-3.5 text-xs font-bold uppercase tracking-wider text-buddhist-burgundy shadow-md transition-all hover:scale-105 hover:bg-amber-50"
                   >
-                    About the Center
+                    Become a Member
                   </Link>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Introduction video: muted autoplay is permitted by most browsers */}
-          <div className="relative flex min-h-[320px] flex-col items-center justify-center gap-5 bg-[#fbf8f3] px-4 py-10 sm:px-8 lg:min-h-[620px] lg:py-12">
-            <div className="w-full max-w-3xl space-y-1 text-center">
-              <h2 className="font-serif text-3xl font-bold text-buddhist-burgundy sm:text-4xl">
-                Discover Our Center
-              </h2>
-              <p className="text-sm leading-relaxed text-stone-600 sm:text-base">
-                Get to know our community, teachings, and vision.
-              </p>
-            </div>
-            <div className="relative aspect-video w-full max-w-3xl overflow-hidden rounded-2xl border border-amber-200/80 bg-[#fbf8f3] shadow-xl">
-              <video
-                ref={introVideoRef}
-                src={videoSourceReady ? introductionVideo : undefined}
-                autoPlay
-                muted={videoMuted}
-                loop
-                playsInline
-                preload="none"
-                onPlay={() => setVideoPlaying(true)}
-                onPause={() => setVideoPlaying(false)}
-                aria-label="Introduction to Zero Point Meditation Center"
-                className="absolute inset-0 h-full w-full object-contain"
-              />
-              <div className="absolute right-3 top-3 z-20 flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setVideoMuted((muted) => !muted)}
-                  aria-label={videoMuted ? "Unmute introduction video" : "Mute introduction video"}
-                  aria-pressed={!videoMuted}
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-stone-950/75 text-white shadow-lg backdrop-blur transition-colors hover:bg-buddhist-burgundy focus:outline-none focus:ring-2 focus:ring-amber-300"
-                >
-                  {videoMuted ? <VolumeX size={19} /> : <Volume2 size={19} />}
-                </button>
-                <button
-                  type="button"
-                  onClick={toggleVideoPlayback}
-                  aria-label={videoPlaying ? "Pause introduction video" : "Play introduction video"}
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/30 bg-stone-950/75 text-white shadow-lg backdrop-blur transition-colors hover:bg-buddhist-burgundy focus:outline-none focus:ring-2 focus:ring-amber-300"
-                >
-                  {videoPlaying ? <Pause size={19} /> : <Play size={19} />}
-                </button>
-              </div>
-            </div>
+          <div className="flex flex-col justify-center gap-5 bg-[#fbf8f3] px-5 py-10 sm:px-10">
+            <div className="flex items-center justify-between gap-3"><span className="text-xs font-bold uppercase tracking-widest text-buddhist-gold">Featured Events &amp; Programmes</span><Link to="/events" className="text-sm font-semibold text-buddhist-burgundy">All events →</Link></div>
+            <article className="overflow-hidden rounded-xl border border-amber-200 bg-white shadow-sm">
+              <img src={featured.image} alt={featured.title} width="800" height="450" className="h-56 w-full bg-stone-100 object-contain sm:h-64" decoding="async"/>
+              <div className="space-y-3 p-5 sm:p-7"><p className="text-xs font-bold uppercase tracking-wider text-buddhist-gold">{featured.date}</p><h2 className="font-serif text-3xl font-bold text-buddhist-burgundy">{featured.title}</h2><p className="text-sm leading-relaxed text-stone-600">{featured.description}</p><p className="flex items-center gap-2 text-sm text-stone-600"><MapPin size={15}/>{featured.location}</p>{featured.url ? <a href={featured.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg bg-buddhist-burgundy px-5 py-3 text-sm font-semibold text-white">{featured.cta}<ArrowRight size={15}/></a> : <Link to="/events" className="inline-flex items-center gap-2 rounded-lg bg-buddhist-burgundy px-5 py-3 text-sm font-semibold text-white">{featured.cta}<ArrowRight size={15}/></Link>}</div>
+            </article>
+            <div className="flex flex-wrap gap-2" aria-label="Select featured event">{featuredEvents.map((event,index)=><button key={event.title} type="button" aria-pressed={featuredIndex===index} onClick={()=>setFeaturedIndex(index)} className={`rounded-full border px-3 py-2 text-xs font-semibold ${featuredIndex===index?'border-buddhist-burgundy bg-buddhist-burgundy text-white':'border-amber-200 text-buddhist-burgundy'}`}>{event.label}</button>)}</div>
           </div>
         </div>
       </section>
@@ -312,58 +232,6 @@ export default function Home() {
       {/* Main Content Body */}
       <div className="max-w-6xl mx-auto px-6 space-y-20">
         
-        {/* Focused path from the homepage into the center's services */}
-        <section
-          aria-labelledby="explore-services-heading"
-          className="rounded-3xl border border-amber-200/70 bg-amber-50/70 px-6 py-8 sm:px-10 sm:py-9 text-center"
-        >
-          <h2 id="explore-services-heading" className="font-serif text-2xl sm:text-3xl font-bold text-buddhist-burgundy">
-            Explore Our Services
-          </h2>
-          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-stone-600">
-            Discover meditation, Buddhist learning, retreats, prayer services, and remote teacher-led programmes.
-          </p>
-          <Link to="/services" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-buddhist-burgundy px-6 py-3 text-xs font-bold uppercase tracking-wider text-amber-50 shadow-md transition-colors hover:bg-red-900">
-            Explore Services <ArrowRight size={14} />
-          </Link>
-        </section>
-
-
-        {/* Community reflections */}
-        <section
-          aria-labelledby="community-reflections-heading"
-          className="space-y-8"
-        >
-          <div className="mx-auto max-w-3xl space-y-3 text-center">
-            <span className="inline-flex items-center justify-center gap-2 text-buddhist-gold text-xs font-bold uppercase tracking-widest">
-              <HeartHandshake size={15} /> Shared Experiences
-            </span>
-            <h2 id="community-reflections-heading" className="font-serif text-3xl font-bold text-buddhist-burgundy sm:text-4xl">
-              Words from Our Community
-            </h2>
-            <p className="text-sm leading-relaxed text-stone-600 sm:text-base">
-              Reflections shared by people who have joined our teachings, meditation sessions, and community gatherings.
-            </p>
-          </div>
-
-          <div id="community-testimonials-grid" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {testimonials.map((review) => (
-              <article
-                key={review.name}
-                className="flex h-full flex-col rounded-2xl border border-amber-200/70 bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
-              >
-                <Quote size={23} aria-hidden="true" className="mb-3 text-buddhist-gold/80" />
-                <p className="flex-1 text-sm leading-relaxed text-stone-700">“{review.quote}”</p>
-                <div className="mt-5 border-t border-stone-100 pt-4">
-                  <p className="font-serif text-base font-bold text-buddhist-burgundy">{review.name}</p>
-                  <p className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-stone-500">Community reflection</p>
-                </div>
-              </article>
-            ))}
-          </div>
-
-        </section>
-
         {/* Featured teaching promotion placed directly below community reflections */}
         <section
           aria-labelledby="bardo-teaching-promo-heading"
@@ -445,6 +313,63 @@ export default function Home() {
         <DeferredHomeEventsCalendar forceLoad={location.hash === '#home-calendar-heading'} />
 
 
+
+        <section className="border-y border-amber-200 bg-[#fbf8f3] px-6 py-10 text-center"><h2 className="font-serif text-3xl font-bold text-buddhist-burgundy">Become Part of Our Community</h2><p className="mx-auto mt-3 max-w-xl text-stone-600">Join our community of shared practice, learning and compassionate service.</p><Link to="/membership-registration" className="mt-5 inline-flex rounded-lg bg-buddhist-burgundy px-6 py-3 font-semibold text-white">Become a Member</Link></section>
+        <section aria-labelledby="discover-center-heading" className="grid items-center gap-8 border-y border-amber-200 py-10 lg:grid-cols-2">
+          <div className="space-y-4"><h2 id="discover-center-heading" className="font-serif text-3xl font-bold text-buddhist-burgundy sm:text-4xl">Discover Our Center</h2><p className="leading-relaxed text-stone-600">Get to know our community, teachings, and vision. Explore how meditation and compassionate service bring us together.</p><Link to="/about" className="inline-flex items-center gap-2 font-semibold text-buddhist-burgundy">About the Center <ArrowRight size={16}/></Link></div>
+          <video src={introductionVideo} controls playsInline preload="none" aria-label="Introduction to Zero Point Meditation Center" className="aspect-video w-full rounded-xl border border-amber-200 bg-stone-900 object-contain"/>
+        </section>
+        {/* Focused path from the homepage into the center's services */}
+        <section
+          aria-labelledby="explore-services-heading"
+          className="rounded-3xl border border-amber-200/70 bg-amber-50/70 px-6 py-8 sm:px-10 sm:py-9 text-center"
+        >
+          <h2 id="explore-services-heading" className="font-serif text-2xl sm:text-3xl font-bold text-buddhist-burgundy">
+            Explore Our Services
+          </h2>
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-relaxed text-stone-600">
+            Discover meditation, Buddhist learning, retreats, prayer services, and remote teacher-led programmes.
+          </p>
+          <Link to="/services" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-buddhist-burgundy px-6 py-3 text-xs font-bold uppercase tracking-wider text-amber-50 shadow-md transition-colors hover:bg-red-900">
+            Explore Services <ArrowRight size={14} />
+          </Link>
+        </section>
+
+
+        {/* Community reflections */}
+        <section
+          aria-labelledby="community-reflections-heading"
+          className="space-y-8"
+        >
+          <div className="mx-auto max-w-3xl space-y-3 text-center">
+            <span className="inline-flex items-center justify-center gap-2 text-buddhist-gold text-xs font-bold uppercase tracking-widest">
+              <HeartHandshake size={15} /> Shared Experiences
+            </span>
+            <h2 id="community-reflections-heading" className="font-serif text-3xl font-bold text-buddhist-burgundy sm:text-4xl">
+              Words from Our Community
+            </h2>
+            <p className="text-sm leading-relaxed text-stone-600 sm:text-base">
+              Reflections shared by people who have joined our teachings, meditation sessions, and community gatherings.
+            </p>
+          </div>
+
+          <div id="community-testimonials-grid" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {testimonials.map((review) => (
+              <article
+                key={review.name}
+                className="flex h-full flex-col rounded-2xl border border-amber-200/70 bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
+              >
+                <Quote size={23} aria-hidden="true" className="mb-3 text-buddhist-gold/80" />
+                <p className="flex-1 text-sm leading-relaxed text-stone-700">“{review.quote}”</p>
+                <div className="mt-5 border-t border-stone-100 pt-4">
+                  <p className="font-serif text-base font-bold text-buddhist-burgundy">{review.name}</p>
+                  <p className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-stone-500">Community reflection</p>
+                </div>
+              </article>
+            ))}
+          </div>
+
+        </section>
 
         {/* Event & Practice Gallery */}
         <div className="space-y-8">
