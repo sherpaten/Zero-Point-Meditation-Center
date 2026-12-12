@@ -42,11 +42,11 @@ export default function Contact() {
         <meta name="twitter:description" content="Contact Zero Point Meditation Center with questions about meditation sessions, Buddhist teachings, events, spiritual support and community activities."/>
       </Helmet>
       {/* Header */}
-      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="text-center max-w-2xl mx-auto space-y-3">
-        <span className="text-buddhist-gold font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-1.5">
+      <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="border-b border-amber-200 pb-8 space-y-3">
+        <span className="text-buddhist-gold font-bold text-xs uppercase tracking-widest flex items-center gap-1.5">
           <Sparkles size={14} /> Connect With Our Sangha
         </span>
-        <h1 className="font-serif text-4xl font-semibold text-buddhist-burgundy">Get in Touch</h1>
+        <h1 className="font-serif text-4xl sm:text-6xl font-semibold text-buddhist-burgundy">Get in Touch</h1>
         <p className="text-stone-600 text-xs sm:text-sm leading-relaxed">
           Have questions about our meditation retreats, weekly prayer sessions, or teachings? We welcome your message.
         </p>
@@ -54,7 +54,7 @@ export default function Contact() {
 
       <AssistantChat />
 
-      <div className="grid md:grid-cols-12 gap-10">
+      <div className="grid md:grid-cols-12 gap-5 lg:gap-10">
         {/* Left Column: Contact Info */}
         <div className="md:col-span-5 min-w-0 bg-buddhist-burgundy text-amber-50 p-5 sm:p-8 rounded-xl border border-buddhist-burgundy space-y-8 flex flex-col justify-between">
           <div className="space-y-6">
