@@ -1,3 +1,8 @@
+import boardPortrait0 from '../assets/Teams/Aerin.jpeg';
+import boardPortrait1 from '../assets/Teams/Dorji Sherpa.jpeg';
+import boardPortrait2 from '../assets/Teams/Ellie.jpeg';
+import boardPortrait3 from '../assets/Teams/Lodoe Lama.jpeg';
+import boardPortrait4 from '../assets/Teams/Subodh Rijal.jpeg';
 import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
@@ -68,10 +73,15 @@ export default function Teachings() {
             The Board of Directors provides organizational governance, strategic oversight, and accountability, helping ensure that the center’s work remains aligned with its mission and values.
           </p>
         </div>
-        <div className="border-l-2 border-buddhist-gold bg-[#f6f0e6] p-6 sm:p-8">
-          <p className="text-sm leading-relaxed text-stone-600">
-            The Board of Directors comprises eight members. Individual profiles will be published once their details and photographs are confirmed.
-          </p>
+        <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
+          {[{name:'Aerin',image:boardPortrait0},{name:'Dorji Sherpa',image:boardPortrait1},{name:'Ellie',image:boardPortrait2,profession:'Mental Health Counselor & Psychiatrist'},{name:'Lodoe Lama',image:boardPortrait3},{name:'Subodh Rijal',image:boardPortrait4}].map(person => (
+            <article key={person.name} className="overflow-hidden border-b border-stone-200">
+              <div className="aspect-[4/5] overflow-hidden bg-[#eee8de]">
+                <img src={person.image} alt={person.name} loading="lazy" decoding="async" className="h-full w-full object-contain" style={{ filter: "contrast(1.035) saturate(1.025)" }} />
+              </div>
+              <div className="px-1 py-4"><h3 className="font-serif text-lg font-semibold text-buddhist-burgundy">{person.name}</h3><p className="mt-1 text-xs uppercase tracking-wider text-stone-600">Board Member</p>{person.profession && <p className="mt-2 text-sm leading-relaxed text-stone-600">{person.profession}</p>}</div>
+            </article>
+          ))}
         </div>
       </section>
 
