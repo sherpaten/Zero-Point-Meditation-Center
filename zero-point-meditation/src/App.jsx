@@ -6,7 +6,7 @@ import {
   useLocation,
   Navigate,
 } from 'react-router-dom';
-import { HelmetProvider } from 'react-helmet-async';
+import { Helmet, HelmetProvider } from 'react-helmet-async';
 
 import Footer from './components/Footer.jsx'; // Eager render prevents the footer from shifting after initial paint.
 
@@ -52,6 +52,7 @@ function SiteLayout() {
     <div
       className={'relative z-10 flex min-h-screen flex-col justify-between bg-buddhist-bg font-sans text-buddhist-charcoal selection:bg-buddhist-gold-light selection:text-buddhist-burgundy'}
     >
+      {(!isPublicPage || pathname === '/membership' || pathname === '/merchandise-payment') && <Helmet><meta name="robots" content="noindex, nofollow" /></Helmet>}
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[150] focus:bg-white focus:p-3">Skip to main content</a>
       {pathname === '/home' && (
         <Suspense fallback={null}>
