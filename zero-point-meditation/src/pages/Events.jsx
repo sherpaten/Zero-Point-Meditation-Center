@@ -398,7 +398,7 @@ function EventPhotoSlider({ item, className = '' }) {
       >
         {photos.map((src, photoIndex) => (
           <div key={src + '-' + photoIndex} className="relative h-full min-w-full w-full flex-none overflow-hidden">
-            <img
+            <img decoding="async"
               src={src}
               alt={`${item.title} — photo ${photoIndex + 1} of ${photos.length}`}
               loading="lazy"
