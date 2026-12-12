@@ -184,15 +184,15 @@ export default function Merchandise() {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="text-center max-w-3xl mx-auto space-y-4"
+        className="border-y border-amber-200 bg-buddhist-card px-6 py-10 sm:px-12 sm:py-14 space-y-4"
       >
-        <span className="text-buddhist-gold font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-1.5">
+        <span className="text-buddhist-gold font-bold text-xs uppercase tracking-widest flex items-center gap-1.5">
           <ShoppingBag size={14} /> Sacred Items & Spiritual Store
         </span>
         <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-buddhist-burgundy">
           Tibetan Buddhist Merchandise & Altar Supplies
         </h1>
-        <p className="text-stone-600 text-sm sm:text-base leading-relaxed">
+        <p className="max-w-3xl text-stone-600 text-sm sm:text-base leading-relaxed">
           Welcome to the Zero Point Meditation Center Store, your trusted source for authentic Tibetan Buddhist ritual items, sacred shrine offerings, and daily meditation supplies. Every item—from our hand-strung 108-bead Bodhi seed malas to classic bronze butter lamps—is ethically sourced according to Himalayan traditions and consecrated through Sangha blessings. 100% of store proceeds directly support our free community mindfulness classes, interfaith peace assemblies, and spiritual outreach.
         </p>
         <div className="flex flex-wrap justify-center gap-4 pt-2 text-xs font-semibold text-stone-700">
