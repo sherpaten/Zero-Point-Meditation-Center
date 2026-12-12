@@ -17,8 +17,8 @@ const socialLinks = [
 export default function Footer() {
   return (
     <footer className="bg-buddhist-card text-buddhist-charcoal border-t border-amber-900/20 pt-6 pb-3">
-      <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-5 mb-5">
-        <div className="space-y-2 md:col-span-1">
+      <div className="max-w-6xl mx-auto px-6 grid grid-cols-2 lg:grid-cols-4 gap-5 mb-5">
+        <div className="space-y-2 col-span-2 lg:col-span-1">
           <div className="flex items-center gap-2.5">
             <img src={logo} alt="Zero Point Meditation Center Logo" width="40" height="40" loading="lazy" decoding="async" className="w-8 h-8 object-contain" />
             <h3 className="font-serif font-bold text-base text-buddhist-burgundy leading-tight">
@@ -36,8 +36,8 @@ export default function Footer() {
             <li><Link to="/home" className="hover:text-buddhist-gold transition-colors">Home</Link></li>
             <li><Link to="/about" className="hover:text-buddhist-gold transition-colors">About Us</Link></li>
             <li><Link to="/services" className="hover:text-buddhist-gold transition-colors">Services</Link></li>
-            <li><Link to="/teachers" className="hover:text-buddhist-gold transition-colors">Teachers & Advisors</Link></li>
-            <li><Link to="/about#members" className="hover:text-buddhist-gold transition-colors">Our Members</Link></li>
+            <li><Link to="/our-people" className="hover:text-buddhist-gold transition-colors">Our People</Link></li>
+            <li><Link to="/our-people#community" className="hover:text-buddhist-gold transition-colors">Our Community</Link></li>
             <li><Link to="/events" className="hover:text-buddhist-gold transition-colors">Events & Programs</Link></li>
             <li><Link to="/donate" className="font-bold text-buddhist-burgundy hover:text-buddhist-gold transition-colors">Donate / Support Us</Link></li>
             <li><Link to="/merchandise" className="hover:text-buddhist-gold transition-colors">Merchandise</Link></li>
@@ -45,12 +45,12 @@ export default function Footer() {
           </ul>
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-2 min-w-0">
           <h4 className="font-serif font-bold text-sm text-buddhist-burgundy">Location & Contact</h4>
           <div className="text-xs text-stone-800 space-y-1.5 leading-relaxed font-medium">
             <p className="flex items-start gap-2"><span>📍</span><span>New York, United States</span></p>
             <p className="flex items-center gap-2"><span>📞</span><a href="tel:+16464560843" className="hover:text-buddhist-gold transition-colors">+1 (646) 456-0843</a></p>
-            <p className="flex items-center gap-2"><span>✉️</span><a href="mailto:info@zeropointmeditationcenter.org" className="hover:text-buddhist-gold transition-colors break-all">info@zeropointmeditationcenter.org</a></p>
+            <p className="flex items-center gap-2"><span>✉️</span><a href="mailto:info@zeropointmeditationcenter.org" className="hover:text-buddhist-gold transition-colors break-words">info@zeropointmeditationcenter.org</a></p>
           </div>
         </div>
 
