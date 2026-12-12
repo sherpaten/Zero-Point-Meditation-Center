@@ -68,7 +68,7 @@ export default function Teachings() {
       </section>
       <section id="board" aria-labelledby="board-list-heading" className="scroll-mt-28 space-y-6">
         <div className="border-b border-amber-200 pb-5">
-          <h2 id="board-list-heading" className="font-serif text-2xl font-bold text-buddhist-burgundy sm:text-3xl">Board of Directors</h2>
+          <h2 id="board-list-heading" className="font-serif text-2xl font-semibold text-buddhist-burgundy sm:text-3xl">Board of Directors</h2>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-stone-600">
             The Board of Directors provides organizational governance, strategic oversight, and accountability, helping ensure that the center’s work remains aligned with its mission and values.
           </p>
@@ -86,7 +86,7 @@ export default function Teachings() {
       </section>
 
       <section id="officers" className="scroll-mt-28 space-y-6" aria-labelledby="officers-heading">
-        <h2 id="officers-heading" className="border-b border-amber-200 pb-5 font-serif text-3xl font-bold text-buddhist-burgundy">Executive Officers</h2>
+        <h2 id="officers-heading" className="border-b border-amber-200 pb-5 font-serif text-3xl font-semibold text-buddhist-burgundy">Executive Officers</h2>
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {[{name:'Mimi Lama',role:'Secretary',image:mimiLamaPhoto},{name:'Nima Lama',role:'Treasurer'}].map(person => (
             <article key={person.name} className="overflow-hidden border-b border-stone-200 bg-transparent">
@@ -99,7 +99,7 @@ export default function Teachings() {
         </div>
       </section>
       <section id="technology" className="scroll-mt-28 space-y-6" aria-labelledby="technology-heading">
-        <h2 id="technology-heading" className="border-b border-amber-200 pb-5 font-serif text-3xl font-bold text-buddhist-burgundy">Technology & Marketing</h2>
+        <h2 id="technology-heading" className="border-b border-amber-200 pb-5 font-serif text-3xl font-semibold text-buddhist-burgundy">Technology & Marketing</h2>
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {[{name:'Tenzin Norkay Sherpa',role:'IT Head & Marketing Analytics',image:tenzingNorkaySherpa}].map(person => (
             <article key={person.name} className="overflow-hidden border-b border-stone-200 bg-transparent">
@@ -112,7 +112,7 @@ export default function Teachings() {
         </div>
       </section>
       <section id="development" className="scroll-mt-28 space-y-6" aria-labelledby="development-heading">
-        <h2 id="development-heading" className="border-b border-amber-200 pb-5 font-serif text-3xl font-bold text-buddhist-burgundy">Development Team</h2>
+        <h2 id="development-heading" className="border-b border-amber-200 pb-5 font-serif text-3xl font-semibold text-buddhist-burgundy">Development Team</h2>
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {[{name:'Sumiran',role:'Development Team'},{name:'Smriti',role:'Development Team',image:smrityPhoto}].map(person => (
             <article key={person.name} className="overflow-hidden border-b border-stone-200 bg-transparent">
@@ -126,7 +126,7 @@ export default function Teachings() {
       </section>
       <section id="spiritual-teachers" aria-labelledby="teacher-list-heading" className="scroll-mt-28 space-y-6">
         <div className="border-b border-amber-200 pb-5">
-          <h2 id="teacher-list-heading" className="font-serif text-2xl font-bold text-buddhist-burgundy sm:text-3xl">Spiritual Teachers & Guides</h2>
+          <h2 id="teacher-list-heading" className="font-serif text-2xl font-semibold text-buddhist-burgundy sm:text-3xl">Spiritual Teachers & Guides</h2>
         </div>
 
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
@@ -207,7 +207,7 @@ export default function Teachings() {
 
       <section id="advisors" aria-labelledby="advisor-list-heading" className="scroll-mt-28 space-y-6">
         <div className="border-b border-amber-200 pb-5">
-          <h2 id="advisor-list-heading" className="font-serif text-2xl font-bold text-buddhist-burgundy sm:text-3xl">Advisory Board</h2>
+          <h2 id="advisor-list-heading" className="font-serif text-2xl font-semibold text-buddhist-burgundy sm:text-3xl">Advisory Board</h2>
           <p className="mt-2 text-sm text-stone-600">Experienced individuals who offer guidance, perspective, and support for the center’s mission and activities.</p>
         </div>
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -240,7 +240,7 @@ export default function Teachings() {
 
       <section id="community" aria-labelledby="member-list-heading" className="scroll-mt-28 space-y-6">
         <div className="border-b border-amber-200 pb-5">
-          <h2 id="member-list-heading" className="font-serif text-2xl font-bold text-buddhist-burgundy sm:text-3xl">Members & Community</h2>
+          <h2 id="member-list-heading" className="font-serif text-2xl font-semibold text-buddhist-burgundy sm:text-3xl">Members & Community</h2>
           <p className="mt-2 text-sm text-stone-600">Our community members contribute their time, encouragement, and participation to support the center’s activities.</p>
         </div>
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -279,7 +279,7 @@ export default function Teachings() {
               </div>
               <div className="space-y-4 p-6 sm:p-8">
                 <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-buddhist-gold"><GraduationCap size={15} /> Teacher biography</span>
-                <h2 id="teacher-bio-title" className="pr-8 font-serif text-2xl font-bold text-buddhist-burgundy sm:text-3xl">{selectedBio.name}</h2>
+                <h2 id="teacher-bio-title" className="pr-8 font-serif text-2xl font-semibold text-buddhist-burgundy sm:text-3xl">{selectedBio.name}</h2>
                 <div className="space-y-4 text-sm leading-relaxed text-stone-600">
                   {selectedBio.biography.split('\n\n').map((paragraph, index) => <p key={index}>{paragraph}</p>)}
                 </div>
