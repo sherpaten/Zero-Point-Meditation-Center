@@ -164,7 +164,7 @@ export default function About() {
         <div className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
           <div className="grid md:grid-cols-2">
             <div className="relative min-h-[260px] md:min-h-[390px] bg-stone-100">
-              <img src={currentJourney.image} alt={currentJourney.alt} className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+              <img decoding="async" src={currentJourney.image} alt={currentJourney.alt} className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-stone-950/80 to-transparent p-6">
                 <span className="inline-flex rounded-full bg-amber-100 px-3 py-1 text-xs font-bold tracking-wide text-buddhist-burgundy">{currentJourney.year}</span>
               </div>
@@ -215,7 +215,7 @@ export default function About() {
           >
             {/* Main Featured Image: profile.jpg */}
             <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-stone-200 aspect-[4/5] bg-stone-100">
-              <img 
+              <img decoding="async" 
                 src={profileMain} 
                 alt="H.E. Gegye Yongyal Tulku Rinpoche - Founder of Zero Point Meditation Center"
                 className="w-full h-full object-cover"
@@ -235,7 +235,7 @@ export default function About() {
             {/* Secondary Thumbnail Images: profile 1.jpg & profile 2.jpg */}
             <div className="grid grid-cols-2 gap-4">
               <div className="relative rounded-2xl overflow-hidden shadow-md border border-stone-200 aspect-[4/3] bg-stone-100">
-                <img 
+                <img decoding="async" 
                   src={profile1} 
                   alt="Rinpoche conducting sacred Tibetan ceremonies"
                   className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
@@ -245,7 +245,7 @@ export default function About() {
                 </div>
               </div>
               <div className="relative rounded-2xl overflow-hidden shadow-md border border-stone-200 aspect-[4/3] bg-stone-100">
-                <img 
+                <img decoding="async" 
                   src={profile2} 
                   alt="Rinpoche at Global Interfaith Peace Assembly"
                   className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
