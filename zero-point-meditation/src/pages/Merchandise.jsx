@@ -189,7 +189,7 @@ export default function Merchandise() {
         <span className="text-buddhist-gold font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-1.5">
           <ShoppingBag size={14} /> Sacred Items & Spiritual Store
         </span>
-        <h1 className="font-serif text-4xl sm:text-5xl font-bold text-buddhist-burgundy">
+        <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-buddhist-burgundy">
           Tibetan Buddhist Merchandise & Altar Supplies
         </h1>
         <p className="text-stone-600 text-sm sm:text-base leading-relaxed">
@@ -211,7 +211,7 @@ export default function Merchandise() {
       {/* Main Categories Grid */}
       <div className="space-y-6">
         <div className="flex justify-between items-end border-b border-stone-200 pb-3">
-          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-buddhist-burgundy">
+          <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-buddhist-burgundy">
             Browse Shrine & Meditation Categories
           </h2>
           <span className="text-xs text-stone-500 font-medium hidden sm:inline-block">
@@ -293,7 +293,7 @@ export default function Merchandise() {
             <span className="text-buddhist-gold text-xs font-bold uppercase tracking-widest">
               {featuredProduct.category}
             </span>
-            <h3 className="font-serif text-3xl font-bold">{featuredProduct.title}</h3>
+            <h3 className="font-serif text-3xl font-semibold">{featuredProduct.title}</h3>
             <p className="text-2xl font-bold text-buddhist-gold pt-1">{featuredProduct.price}</p>
           </div>
           <p className="text-stone-300 text-xs sm:text-sm leading-relaxed">
@@ -311,12 +311,12 @@ export default function Merchandise() {
       </motion.div>
 
       {/* Altar Guide & FAQ Section (SEO Content Block) */}
-      <div className="grid md:grid-cols-2 gap-8 bg-amber-50/60 p-8 sm:p-10 rounded-3xl border border-amber-200/60">
+      <div className="grid md:grid-cols-2 gap-8 bg-amber-50/60 p-8 sm:p-10 rounded-xl border border-amber-200/60">
         <div className="space-y-3">
           <div className="flex items-center gap-2 text-buddhist-burgundy font-bold text-xs uppercase tracking-wider">
             <Compass size={16} /> Spiritual Practice Guide
           </div>
-          <h3 className="font-serif text-2xl font-bold text-stone-900">
+          <h3 className="font-serif text-2xl font-semibold text-stone-900">
             How to Choose Your Meditation Mala
           </h3>
           <p className="text-stone-700 text-xs sm:text-sm leading-relaxed">
@@ -328,7 +328,7 @@ export default function Merchandise() {
           <div className="flex items-center gap-2 text-buddhist-burgundy font-bold text-xs uppercase tracking-wider">
             <HelpCircle size={16} /> Authentic Sacred Goods
           </div>
-          <h3 className="font-serif text-2xl font-bold text-stone-900">
+          <h3 className="font-serif text-2xl font-semibold text-stone-900">
             Why Support Zero Point Meditation Center?
           </h3>
           <p className="text-stone-700 text-xs sm:text-sm leading-relaxed">
@@ -340,7 +340,7 @@ export default function Merchandise() {
       {/* Reviews Section */}
       <div className="space-y-8 pt-2">
         <div className="text-center max-w-xl mx-auto space-y-2">
-          <h2 className="font-serif text-3xl font-bold text-buddhist-burgundy">
+          <h2 className="font-serif text-3xl font-semibold text-buddhist-burgundy">
             Community Reviews
           </h2>
           <p className="text-stone-600 text-xs sm:text-sm">
@@ -353,7 +353,7 @@ export default function Merchandise() {
             <motion.div
               key={rev.id}
               whileHover={{ y: -4 }}
-              className="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm flex flex-col justify-between space-y-4"
+              className="bg-white p-6 rounded-xl border border-stone-200 shadow-sm flex flex-col justify-between space-y-4"
             >
               <div className="space-y-3">
                 <div className="flex text-amber-500 gap-1">
@@ -401,7 +401,7 @@ export default function Merchandise() {
                       <img src={selectedItem.image} alt={selectedItem.name} className="w-full h-36 sm:h-40 object-contain"/>
                     </div>
                     <div className="space-y-2 pr-8 sm:pr-10">
-                      <h3 id="merch-order-title" className="font-serif text-2xl sm:text-3xl font-bold leading-tight text-buddhist-burgundy">{selectedItem.name}</h3>
+                      <h3 id="merch-order-title" className="font-serif text-2xl sm:text-3xl font-semibold leading-tight text-buddhist-burgundy">{selectedItem.name}</h3>
                       <p className="text-sm text-stone-600 leading-relaxed">{selectedItem.description}</p>
                       <div className="inline-flex items-center rounded-full bg-amber-50 border border-amber-200 px-3 py-1.5 text-sm font-bold text-buddhist-burgundy">{selectedItem.price}</div>
                     </div>
@@ -425,7 +425,7 @@ export default function Merchandise() {
                   <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
                     <div>
                       <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-buddhist-gold mb-1">Delivery information</p>
-                      <h4 className="font-serif text-xl sm:text-2xl font-bold text-stone-900">Your details & delivery address</h4>
+                      <h4 className="font-serif text-xl sm:text-2xl font-semibold text-stone-900">Your details & delivery address</h4>
                     </div>
                     <label className="block text-xs font-semibold text-stone-700 sm:w-32">Quantity<input required type="number" min="1" max="99" value={orderQuantity} onChange={e=>setOrderQuantity(e.target.value)} className="mt-1.5 w-full p-2.5 rounded-xl border border-stone-200 bg-white text-sm font-medium text-stone-900 outline-none transition focus:border-buddhist-gold focus:ring-2 focus:ring-amber-100"/></label>
                   </div>
@@ -460,7 +460,7 @@ export default function Merchandise() {
                 </form>
               </> : <div className="py-10 text-center space-y-4">
                 <CheckCircle size={42} className="mx-auto text-emerald-600"/>
-                <h3 className="font-serif text-2xl font-bold text-stone-900">Order request received</h3>
+                <h3 className="font-serif text-2xl font-semibold text-stone-900">Order request received</h3>
                 {orderNotice && <p role="alert" className="mx-auto max-w-md rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">{orderNotice}</p>}
                 {orderPaymentLink && orderNotice && <a href={orderPaymentLink} className="inline-block text-sm font-semibold text-amber-800 underline">Open your private order link</a>}
                 <p className="text-stone-600 text-sm max-w-md mx-auto">Thank you. The centre has received your order details. We’ll confirm availability, final item price and shipping, then email you a private payment link with the official ZPMC Zelle QR code. Please do not pay until you receive that confirmation.</p>
