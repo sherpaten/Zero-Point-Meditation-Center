@@ -45,7 +45,7 @@ function ServiceSection({ id, eyebrow, title, description, icon, items, onAction
     <section id={id} className="scroll-mt-32 space-y-6">
       <div className="mx-auto max-w-3xl space-y-3 text-center">
         <span className="inline-flex items-center gap-2 text-buddhist-gold font-bold text-xs uppercase tracking-widest">{icon}{eyebrow}</span>
-        <h2 className="font-serif text-3xl sm:text-4xl font-bold text-buddhist-burgundy">{title}</h2>
+        <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-buddhist-burgundy">{title}</h2>
         {description && <p className="text-stone-600 leading-relaxed">{description}</p>}
       </div>
       <motion.div variants={{ hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.06 } } }} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.08 }} className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
@@ -112,7 +112,7 @@ export default function Services() {
 
       <section aria-label="About our services" className="mx-auto max-w-3xl space-y-3 text-center">
         <span className="text-buddhist-gold text-xs font-bold uppercase tracking-widest">Practice, prayer & spiritual support</span>
-        <h1 className="font-serif text-3xl sm:text-4xl font-bold text-buddhist-burgundy">A Welcoming Space to Learn, Reflect & Connect</h1>
+        <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-buddhist-burgundy">A Welcoming Space to Learn, Reflect & Connect</h1>
         <p className="text-sm sm:text-base leading-relaxed text-stone-600">
           Explore meditation and Buddhist learning, join a retreat or community program, or enquire about prayer services and spiritual guidance. Whether you are taking a first step or deepening an established practice, we welcome you to find the support and opportunities that are right for you.
         </p>
