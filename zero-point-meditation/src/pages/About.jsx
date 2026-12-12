@@ -83,7 +83,7 @@ export default function About() {
               <span className="inline-flex items-center justify-center gap-1.5 rounded-full border border-amber-300/80 bg-white/90 px-5 py-2 text-xs font-bold uppercase tracking-widest text-buddhist-gold shadow-md">
                 <Building2 size={14} /> Tibetan Buddhist Sanctuary & Meditation Center
               </span>
-              <h1 className="font-serif text-4xl font-bold leading-tight text-buddhist-burgundy sm:text-5xl xl:text-6xl">
+              <h1 className="font-serif text-4xl font-semibold leading-tight text-buddhist-burgundy sm:text-5xl xl:text-6xl">
                 About Zero Point Meditation Center
               </h1>
               <p className="text-sm font-medium leading-relaxed text-stone-700 sm:text-base">
@@ -95,12 +95,12 @@ export default function About() {
       </motion.section>
 
       {/* About Zero Point Center Banner (SEO Block) */}
-      <div className="bg-amber-50/70 p-8 sm:p-10 rounded-3xl border border-amber-200/70 grid md:grid-cols-3 gap-6 items-center">
+      <div className="bg-amber-50/70 p-8 sm:p-10 rounded-xl border border-amber-200/70 grid md:grid-cols-3 gap-6 items-center">
         <div className="md:col-span-2 space-y-3">
           <span className="text-buddhist-gold font-bold text-xs uppercase tracking-wider flex items-center gap-1.5">
             <Sparkles size={14} /> Our Spiritual Vision
           </span>
-          <h2 className="font-serif text-2xl sm:text-3xl font-bold text-stone-900">
+          <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-stone-900">
             A Peaceful Refuge for Mind-Training & Awareness
           </h2>
           <p className="text-stone-700 text-xs sm:text-sm leading-relaxed">
@@ -110,7 +110,7 @@ export default function About() {
             Through meditation, Buddhist teachings, and community gatherings, we invite people to slow down, breathe, and reconnect with awareness, compassion, and the peaceful Buddha-nature within. Buddhist practice is at the heart of our work, while kindness, respect, and interfaith understanding shape how we welcome the wider community.
           </p>
         </div>
-        <div className="bg-white p-6 rounded-2xl border border-stone-200 shadow-sm space-y-2 text-center">
+        <div className="bg-white p-6 rounded-xl border border-stone-200 shadow-sm space-y-2 text-center">
           <h3 className="font-serif font-bold text-buddhist-burgundy text-lg">Join Our Sangha</h3>
           <p className="text-stone-600 text-xs">Explore free community classes, weekly discourses, and ritual gatherings.</p>
           <div className="pt-2">
@@ -130,18 +130,18 @@ export default function About() {
         <div className="relative mx-auto max-w-4xl space-y-8">
           <div className="text-center space-y-3">
             <span className="text-buddhist-gold font-bold text-xs uppercase tracking-[0.2em]">Our purpose</span>
-            <h2 id="vision-mission-heading" className="font-serif text-3xl sm:text-4xl font-bold">Our Vision & Mission</h2>
+            <h2 id="vision-mission-heading" className="font-serif text-3xl sm:text-4xl font-semibold">Our Vision & Mission</h2>
             <p className="mx-auto max-w-2xl text-stone-300 text-sm sm:text-base leading-relaxed">A shared commitment to inner wellbeing, compassionate action, and peace across communities and traditions.</p>
           </div>
           <div className="grid md:grid-cols-2 gap-5">
-            <article className="rounded-2xl border border-amber-200/20 bg-white/5 p-6 sm:p-8 space-y-3">
+            <article className="rounded-xl border border-amber-200/20 bg-white/5 p-6 sm:p-8 space-y-3">
               <span className="text-buddhist-gold text-xs font-bold uppercase tracking-widest">Our Vision</span>
-              <h3 className="font-serif text-2xl font-bold">A more peaceful and mindful world</h3>
+              <h3 className="font-serif text-2xl font-semibold">A more peaceful and mindful world</h3>
               <p className="text-stone-200 text-sm leading-relaxed">We envision a world where people from all backgrounds can access practices that nurture awareness, emotional balance, compassion, and mutual respect. We aspire to be a welcoming refuge where Himalayan Buddhist wisdom supports individual wellbeing and interfaith understanding.</p>
             </article>
-            <article className="rounded-2xl border border-amber-200/20 bg-white/5 p-6 sm:p-8 space-y-3">
+            <article className="rounded-xl border border-amber-200/20 bg-white/5 p-6 sm:p-8 space-y-3">
               <span className="text-buddhist-gold text-xs font-bold uppercase tracking-widest">Our Mission</span>
-              <h3 className="font-serif text-2xl font-bold">Making care, practice, and connection accessible</h3>
+              <h3 className="font-serif text-2xl font-semibold">Making care, practice, and connection accessible</h3>
               <p className="text-stone-200 text-sm leading-relaxed">Our mission is to share meditation and compassionate practice, encourage respectful relationships across religious and cultural traditions, and connect healthcare workers, life coaches, and community members so experience and care can be shared for the benefit of all.</p>
             </article>
           </div>
@@ -154,14 +154,14 @@ export default function About() {
           <span className="text-buddhist-gold font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-1.5">
             <BookOpen size={14} /> Our Journey
           </span>
-          <h2 id="our-story-heading" className="font-serif text-3xl sm:text-4xl font-bold text-buddhist-burgundy">
+          <h2 id="our-story-heading" className="font-serif text-3xl sm:text-4xl font-semibold text-buddhist-burgundy">
             A Story of Wellbeing, Connection, and Peace
           </h2>
           <p className="text-stone-600 text-sm sm:text-base leading-relaxed">
             From 2024 to 2026, our story has been shaped by a simple belief: people and communities can thrive when they have space to reflect, care for their mental wellbeing, and meet one another with compassion.
           </p>
         </div>
-        <div className="overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-lg">
+        <div className="overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
           <div className="grid md:grid-cols-2">
             <div className="relative min-h-[260px] md:min-h-[390px] bg-stone-100">
               <img src={currentJourney.image} alt={currentJourney.alt} className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
@@ -172,7 +172,7 @@ export default function About() {
             <div className="flex flex-col justify-center p-7 sm:p-10 space-y-5">
               <div className="space-y-3">
                 <span className="text-buddhist-gold text-xs font-bold uppercase tracking-[0.18em]">Our story, year by year</span>
-                <h3 className="font-serif text-2xl sm:text-3xl font-bold text-buddhist-burgundy">{currentJourney.title}</h3>
+                <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-buddhist-burgundy">{currentJourney.title}</h3>
                 <p className="text-stone-600 text-sm sm:text-base leading-relaxed">{currentJourney.detail}</p>
               </div>
               <div className="flex items-center justify-between gap-3 pt-2">
@@ -197,7 +197,7 @@ export default function About() {
           <span className="text-buddhist-gold font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-1.5">
             <Compass size={14} /> Founder, President & Spiritual Master
           </span>
-          <h2 className="font-serif text-3xl font-bold text-buddhist-burgundy">
+          <h2 className="font-serif text-3xl font-semibold text-buddhist-burgundy">
             H.E. Gegye Yongyal Tulku Rinpoche
           </h2>
           <p className="text-stone-600 text-xs sm:text-sm">
@@ -316,7 +316,7 @@ export default function About() {
           <span className="text-buddhist-gold font-bold text-xs uppercase tracking-widest flex items-center gap-1.5">
             <HeartHandshake size={15} /> Global Network & Affiliations
           </span>
-          <h2 className="font-serif text-3xl font-bold">
+          <h2 className="font-serif text-3xl font-semibold">
             Affiliated Centers & Humanitarian Initiatives
           </h2>
           <p className="text-stone-300 text-xs sm:text-sm leading-relaxed">
@@ -346,7 +346,7 @@ export default function About() {
       <section id="join-sangha" aria-labelledby="join-sangha-heading" className="relative overflow-hidden rounded-[2rem] bg-amber-50 border border-amber-200 p-8 sm:p-12 text-center">
         <div className="mx-auto max-w-3xl space-y-4">
           <span className="text-buddhist-gold font-bold text-xs uppercase tracking-[0.2em]">You are welcome here</span>
-          <h2 id="join-sangha-heading" className="font-serif text-3xl sm:text-4xl font-bold text-buddhist-burgundy">Join Our Sangha</h2>
+          <h2 id="join-sangha-heading" className="font-serif text-3xl sm:text-4xl font-semibold text-buddhist-burgundy">Join Our Sangha</h2>
           <p className="text-stone-700 text-sm sm:text-base leading-relaxed">Whether you are beginning a meditation practice, exploring Buddhist teachings, or looking for a supportive community, we welcome you. Take part in our community classes, teachings, and gatherings, and grow together through kindness and awareness.</p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             <a href="/contact" className="inline-flex items-center justify-center rounded-xl bg-buddhist-burgundy px-6 py-3 text-sm font-bold text-amber-50 hover:bg-red-900 transition-colors">Get in touch</a>
