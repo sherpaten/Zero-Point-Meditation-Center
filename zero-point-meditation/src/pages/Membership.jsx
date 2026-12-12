@@ -628,7 +628,7 @@ export default function Membership() {
             ZPMC Community
           </p>
 
-          <h1 className="font-serif text-3xl font-bold text-buddhist-burgundy sm:text-4xl">
+          <h1 className="font-serif text-3xl font-semibold text-buddhist-burgundy sm:text-4xl">
             Community Membership
           </h1>
 
@@ -640,12 +640,12 @@ export default function Membership() {
 
         {/* MEMBERSHIP OPTIONS */}
 
-        <section className="mb-8 rounded-2xl border border-amber-200 bg-white p-6 shadow-sm sm:p-8">
+        <section className="mb-8 rounded-xl border border-amber-200 bg-white p-6 shadow-sm sm:p-8">
           <div className="text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-buddhist-gold">
               Membership Options
             </p>
-            <h2 className="mt-2 font-serif text-2xl font-bold text-buddhist-burgundy">
+            <h2 className="mt-2 font-serif text-2xl font-semibold text-buddhist-burgundy">
               Choose Your Membership
             </h2>
           </div>
@@ -653,7 +653,7 @@ export default function Membership() {
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
             <div className="rounded-xl border border-amber-300 bg-amber-50/70 p-5 text-center">
               <h3 className="font-semibold text-buddhist-burgundy">Yearly Membership</h3>
-              <p className="mt-3 font-serif text-3xl font-bold text-buddhist-burgundy">$25</p>
+              <p className="mt-3 font-serif text-3xl font-semibold text-buddhist-burgundy">$25</p>
               <p className="mt-1 text-xs text-stone-600">Per year</p>
               <p className="mt-3 text-sm font-semibold text-amber-800">
                 New-member offer: 2 years for $25
@@ -665,13 +665,13 @@ export default function Membership() {
 
             <div className="rounded-xl border border-stone-200 p-5 text-center">
               <h3 className="font-semibold text-buddhist-burgundy">Benefactor Membership</h3>
-              <p className="mt-3 font-serif text-3xl font-bold text-buddhist-burgundy">$500</p>
+              <p className="mt-3 font-serif text-3xl font-semibold text-buddhist-burgundy">$500</p>
               <p className="mt-1 text-xs text-stone-600">Per year</p>
             </div>
 
             <div className="rounded-xl border border-stone-200 p-5 text-center">
               <h3 className="font-semibold text-buddhist-burgundy">Lifetime Membership</h3>
-              <p className="mt-3 font-serif text-3xl font-bold text-buddhist-burgundy">$3,000</p>
+              <p className="mt-3 font-serif text-3xl font-semibold text-buddhist-burgundy">$3,000</p>
               <p className="mt-1 text-xs text-stone-600">One-time membership</p>
             </div>
           </div>
@@ -721,7 +721,7 @@ export default function Membership() {
           </div>
         </div>
 
-        <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
+        <div className="rounded-xl border border-stone-200 bg-white p-6 shadow-sm sm:p-8">
 
           {/* SIGNED-IN MEMBER DASHBOARD */}
 
@@ -733,7 +733,7 @@ export default function Membership() {
                   ZPMC Community
                 </p>
 
-                <h2 className="mt-2 font-serif text-2xl font-bold text-buddhist-burgundy">
+                <h2 className="mt-2 font-serif text-2xl font-semibold text-buddhist-burgundy">
                   Welcome, {memberProfile?.full_name || user.email}
                 </h2>
 
@@ -765,9 +765,9 @@ export default function Membership() {
                   </p>
                 </div>
               ) : memberProfile.status === 'pending' ? (
-                <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-center">
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-6 text-center">
                   <p className="text-sm font-semibold uppercase tracking-widest text-amber-800">Application received</p>
-                  <h3 className="mt-2 font-serif text-2xl font-bold text-buddhist-burgundy">Payment verification pending</h3>
+                  <h3 className="mt-2 font-serif text-2xl font-semibold text-buddhist-burgundy">Payment verification pending</h3>
                   <p className="mt-3 text-sm leading-6 text-stone-700">
                     Thank you for submitting your membership application and payment proof. The ZPMC team will review your payment independently. Your membership card, benefits, and class check-in access will become available only after approval.
                   </p>
@@ -810,7 +810,7 @@ export default function Membership() {
                         Membership Number
                       </p>
 
-                      <p className="mt-2 font-serif text-5xl font-bold tracking-wider text-buddhist-burgundy">
+                      <p className="mt-2 font-serif text-5xl font-semibold tracking-wider text-buddhist-burgundy">
                         {memberProfile.display_member_number ?? 'Pending'}
                       </p>
 
@@ -1066,7 +1066,7 @@ export default function Membership() {
 
               {mode === 'signup' && (
                 <>
-                  <h2 className="mb-6 font-serif text-2xl font-bold text-buddhist-burgundy">
+                  <h2 className="mb-6 font-serif text-2xl font-semibold text-buddhist-burgundy">
                     Membership Registration
                   </h2>
 
@@ -1241,7 +1241,7 @@ export default function Membership() {
 
               {mode === 'signin' && (
                 <>
-                  <h2 className="mb-6 font-serif text-2xl font-bold text-buddhist-burgundy">
+                  <h2 className="mb-6 font-serif text-2xl font-semibold text-buddhist-burgundy">
                     Member Sign In
                   </h2>
 
@@ -1346,7 +1346,7 @@ export default function Membership() {
 
               {mode === 'otp' && (
                 <>
-                  <h2 className="mb-3 font-serif text-2xl font-bold text-buddhist-burgundy">
+                  <h2 className="mb-3 font-serif text-2xl font-semibold text-buddhist-burgundy">
                     Sign In with One-Time Code
                   </h2>
 
@@ -1429,7 +1429,7 @@ export default function Membership() {
 
               {mode === 'forgot' && (
                 <>
-                  <h2 className="mb-3 font-serif text-2xl font-bold text-buddhist-burgundy">
+                  <h2 className="mb-3 font-serif text-2xl font-semibold text-buddhist-burgundy">
                     Reset Your Password
                   </h2>
 
@@ -1484,7 +1484,7 @@ export default function Membership() {
 
               {mode === 'reset' && (
                 <>
-                  <h2 className="mb-3 font-serif text-2xl font-bold text-buddhist-burgundy">
+                  <h2 className="mb-3 font-serif text-2xl font-semibold text-buddhist-burgundy">
                     Set a New Password
                   </h2>
 
