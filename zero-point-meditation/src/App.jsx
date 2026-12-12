@@ -45,19 +45,14 @@ function ScrollToTop() {
 
 function SiteLayout() {
   const { pathname } = useLocation();
-  const isWelcome = false;
   const isAdminLogin = pathname === '/admin-login';
-  const isPublicPage = !isWelcome && !isAdminLogin && !pathname.includes('-admin') && !pathname.includes('-receipts') && pathname !== '/membership-checkin';
+  const isPublicPage = !isAdminLogin && !pathname.includes('-admin') && !pathname.includes('-receipts') && pathname !== '/membership-checkin';
 
   return (
     <div
-      className={
-        isWelcome
-          ? 'min-h-screen bg-black'
-          : 'relative z-10 flex min-h-screen flex-col justify-between bg-buddhist-bg font-sans text-buddhist-charcoal selection:bg-buddhist-gold-light selection:text-buddhist-burgundy'
-      }
+      className={'relative z-10 flex min-h-screen flex-col justify-between bg-buddhist-bg font-sans text-buddhist-charcoal selection:bg-buddhist-gold-light selection:text-buddhist-burgundy'}
     >
-      {(isWelcome || pathname === '/home') && (
+      {pathname === '/home' && (
         <Suspense fallback={null}>
           <FundraisingPopup />
         </Suspense>
@@ -69,7 +64,7 @@ function SiteLayout() {
         </Suspense>
       )}
 
-      <main id="main-content" className={isWelcome ? '' : isPublicPage ? 'grow zpmc-public' : 'grow'}>
+      <main id="main-content" className={isPublicPage ? 'grow zpmc-public' : 'grow'}>
         <Suspense
           fallback={
             <div
