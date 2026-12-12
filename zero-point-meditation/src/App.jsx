@@ -43,10 +43,10 @@ const MerchandisePayment = lazy(() => import('./pages/MerchandisePayment.jsx'));
 const AdminLogin = lazy(() => import('./pages/AdminLogin.jsx'));
 
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    if (!hash) window.scrollTo(0, 0);
+  }, [pathname, hash]);
   return null;
 }
 
@@ -102,8 +102,9 @@ function SiteLayout() {
             <Route path="/merchandise-admin" element={<MerchandiseAdmin />} />
             <Route path="/merchandise-payment-receipts" element={<PaymentReceiptsAdmin paymentType="merchandise" />} />
             <Route path="/merchandise-payment" element={<MerchandisePayment />} />
-            <Route path="/teachers" element={<Teachings />} />
-            <Route path="/teachings" element={<Navigate to="/teachers" replace />} />
+            <Route path="/our-people" element={<Teachings />} />
+            <Route path="/teachers" element={<Navigate to="/our-people" replace />} />
+            <Route path="/teachings" element={<Navigate to="/our-people" replace />} />
             <Route path="/events" element={<Events />} />
             <Route path="/event-registration" element={<EventRegistration />} />
             <Route path="/merchandise" element={<Merchandise />} />
