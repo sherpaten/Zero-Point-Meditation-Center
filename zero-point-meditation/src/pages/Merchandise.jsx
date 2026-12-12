@@ -279,7 +279,7 @@ export default function Merchandise() {
         className="bg-stone-900 text-amber-50 rounded-3xl overflow-hidden border border-stone-800 shadow-2xl grid md:grid-cols-2 items-center"
       >
         <div className="relative h-72 md:h-full bg-black">
-          <img
+          <img decoding="async"
             src={featuredProduct.image}
             alt={featuredProduct.title}
             className="w-full h-full object-cover opacity-90"
@@ -398,7 +398,7 @@ export default function Merchandise() {
                   </div>
                   <div className="grid sm:grid-cols-[190px_1fr] gap-4 sm:gap-6 items-center">
                     <div className="rounded-2xl bg-[#F6F1E8] border border-stone-100 p-3">
-                      <img src={selectedItem.image} alt={selectedItem.name} className="w-full h-36 sm:h-40 object-contain"/>
+                      <img decoding="async" src={selectedItem.image} alt={selectedItem.name} className="w-full h-36 sm:h-40 object-contain"/>
                     </div>
                     <div className="space-y-2 pr-8 sm:pr-10">
                       <h3 id="merch-order-title" className="font-serif text-2xl sm:text-3xl font-semibold leading-tight text-buddhist-burgundy">{selectedItem.name}</h3>
