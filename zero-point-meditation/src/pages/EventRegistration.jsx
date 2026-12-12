@@ -52,6 +52,13 @@ export default function EventRegistration() {
         <link rel="canonical" href="https://www.zeropointmeditationcenter.org/event-registration" />
         <meta property="og:title" content="Event & Session Registration | Zero Point Meditation Center" />
         <meta property="og:description" content="Find registration information for meditation sessions, community classes and special teachings." />
+      
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Zero Point Meditation Center" />
+        <meta property="og:url" content="https://www.zeropointmeditationcenter.org/event-registration" />
+        <meta name="twitter:card" content="summary" />
+        <meta name="twitter:title" content="Event & Session Registration | Zero Point Meditation Center" />
+        <meta name="twitter:description" content="Register for meditation sessions, community classes and Buddhist teachings." />
       </Helmet>
 
       <header className="border-y border-amber-200 bg-buddhist-card px-6 py-10 sm:px-12 sm:py-14 space-y-4">
