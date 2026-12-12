@@ -46,7 +46,7 @@ export default function Contact() {
         <span className="text-buddhist-gold font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-1.5">
           <Sparkles size={14} /> Connect With Our Sangha
         </span>
-        <h1 className="font-serif text-4xl font-bold text-buddhist-burgundy">Get in Touch</h1>
+        <h1 className="font-serif text-4xl font-semibold text-buddhist-burgundy">Get in Touch</h1>
         <p className="text-stone-600 text-xs sm:text-sm leading-relaxed">
           Have questions about our meditation retreats, weekly prayer sessions, or teachings? We welcome your message.
         </p>
@@ -58,7 +58,7 @@ export default function Contact() {
         {/* Left Column: Contact Info */}
         <div className="md:col-span-5 bg-stone-900 text-amber-50 p-8 rounded-3xl border border-stone-800 space-y-8 flex flex-col justify-between">
           <div className="space-y-6">
-            <h2 className="font-serif text-2xl font-bold text-amber-50">Sanctuary Information</h2>
+            <h2 className="font-serif text-2xl font-semibold text-amber-50">Sanctuary Information</h2>
             <div className="space-y-4 text-xs text-stone-300">
               <div className="flex items-start gap-3">
                 <MapPin className="text-buddhist-gold shrink-0 mt-0.5" size={18} />
@@ -105,13 +105,13 @@ export default function Contact() {
         </div>
 
         {/* Right Column: Interactive Form */}
-        <div className="md:col-span-7 bg-white p-8 rounded-3xl border border-stone-200 shadow-sm">
+        <div className="md:col-span-7 bg-white p-8 rounded-xl border border-stone-200 shadow-sm">
           {submitted ? (
             <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-12">
               <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
                 <Sparkles size={28} />
               </div>
-              <h3 className="font-serif text-2xl font-bold text-stone-900">Message sent successfully</h3>
+              <h3 className="font-serif text-2xl font-semibold text-stone-900">Message sent successfully</h3>
               <p className="text-stone-600 text-xs max-w-sm">
                 Thank you for contacting Zero Point Meditation Center. WhatsApp has opened with your message prepared. Please review it and tap Send in WhatsApp to deliver it to our team.
               </p>
