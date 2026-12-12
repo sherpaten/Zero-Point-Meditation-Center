@@ -98,7 +98,7 @@ export default function Services() {
     <div className="max-w-7xl mx-auto px-5 sm:px-8 py-12 space-y-16">
       <Helmet>
         <title>Prayer Services, Buddhist Courses & Retreats | Zero Point</title>
-        <meta name="description" content="Explore prayer ceremonies, Buddhist meditation courses, retreats, and workplace programs offered by Zero Point Meditation Center. Explore our services and contact the center to enquire." />
+        <meta name="description" content="Discover prayer ceremonies, Buddhist meditation courses, retreats and workplace programs at Zero Point Meditation Center. Enquire about our services." />
         <link rel="canonical" href="https://www.zeropointmeditationcenter.org/services" />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="Zero Point Meditation Center" />
