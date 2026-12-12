@@ -49,7 +49,7 @@ export default function About() {
       <div className="max-w-6xl mx-auto px-6 py-12 space-y-16">
       <Helmet>
         <title>About Our Center & Spiritual Guide | Zero Point Meditation Center</title>
-        <meta name="description" content="Learn about Zero Point Meditation Center, its mission, H.E. Gegye Yongyal Tulku Rinpoche, and its mission, spiritual guidance, and community initiatives."/>
+        <meta name="description" content="Learn about Zero Point Meditation Center, its mission, H.E. Gegye Yongyal Tulku Rinpoche, spiritual guidance and community initiatives."/>
         <link rel="canonical" href="https://www.zeropointmeditationcenter.org/about"/>
         <meta property="og:type" content="website"/>
         <meta property="og:site_name" content="Zero Point Meditation Center"/>
