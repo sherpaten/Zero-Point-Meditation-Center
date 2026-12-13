@@ -57,10 +57,7 @@ export default function Teachings() {
         </span>
         <h1 className="font-serif text-5xl font-medium tracking-tight text-buddhist-burgundy sm:text-7xl">Our People</h1>
         <p className="mx-auto max-w-2xl leading-relaxed text-stone-600">
-          Meet the people who steward our mission, guide our spiritual practice and serve our community.
-        </p>
-        <p className="mx-auto max-w-2xl text-sm leading-relaxed text-stone-500">
-          Discover the people who provide governance, guidance, spiritual education, and community support.
+          Meet the people who steward our mission through governance, spiritual education, guidance and community service.
         </p>
       </motion.header>
 
