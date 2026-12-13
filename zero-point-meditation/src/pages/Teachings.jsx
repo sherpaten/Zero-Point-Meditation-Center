@@ -3,7 +3,7 @@ import boardPortrait1 from '../assets/Teams/Dorji Sherpa.jpeg';
 import boardPortrait2 from '../assets/Teams/Ellie.jpeg';
 import boardPortrait3 from '../assets/Teams/Lodoe Lama.jpeg';
 import boardPortrait4 from '../assets/Teams/Subodh Rijal.jpeg';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
 import { BookOpen, GraduationCap, CalendarDays, ArrowRight, X, Users } from 'lucide-react';
@@ -28,6 +28,41 @@ export default function Teachings() {
   const [bookingOpen, setBookingOpen] = useState(false);
   const [selectedTeacher, setSelectedTeacher] = useState('');
   const [selectedBio, setSelectedBio] = useState(null);
+
+  const bioDialogRef = useRef(null);
+
+  useEffect(() => {
+    if (!selectedBio) return;
+    const dialog = bioDialogRef.current;
+    if (!dialog) return;
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const buttons = dialog.querySelectorAll('button:not([disabled])');
+    buttons[0]?.focus();
+
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setSelectedBio(null);
+      } else if (event.key === 'Tab' && buttons.length) {
+        const first = buttons[0];
+        const last = buttons[buttons.length - 1];
+        if (!dialog.contains(document.activeElement) ||
+            (event.shiftKey && document.activeElement === first) ||
+            (!event.shiftKey && document.activeElement === last)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        }
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+    };
+  }, [selectedBio]);
 
   return (
     <div className="mx-auto max-w-7xl space-y-20 px-5 py-12 sm:px-10 sm:py-16">
@@ -273,7 +308,7 @@ export default function Teachings() {
 
       {selectedBio && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-950/70 p-4 sm:p-6" onClick={() => setSelectedBio(null)}>
-          <section role="dialog" aria-modal="true" aria-labelledby="teacher-bio-title" className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white shadow-2xl" onClick={(event) => event.stopPropagation()}>
+          <section ref={bioDialogRef} role="dialog" aria-modal="true" aria-labelledby="teacher-bio-title" className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl bg-white shadow-2xl" onClick={(event) => event.stopPropagation()}>
             <button type="button" onClick={() => setSelectedBio(null)} aria-label="Close biography" className="absolute right-4 top-4 z-10 rounded-full bg-white/95 p-2 text-stone-700 shadow hover:bg-amber-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">
               <X size={20} />
             </button>
