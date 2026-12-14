@@ -3,7 +3,7 @@ import { zelleQrValue, venmoQrValue, venmoProfile } from '../lib/paymentConfig';
 
 import React, { useEffect, useState } from 'react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
-import { QRCodeSVG } from 'qrcode.react';
+import PaymentQr from '../components/PaymentQr';
 
 // ========================================
 // DATE HELPERS
@@ -1216,7 +1216,7 @@ export default function Membership() {
                     <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4">
                       <h3 className="font-semibold text-buddhist-burgundy">Upload Payment Proof *</h3>
                       <p className="mt-1 text-sm text-stone-600">Upload a screenshot, receipt photo, or bank statement. Accepted: JPG, PNG, WebP, or PDF. Maximum size: 10 MB.</p>
-                      <input id="membership-payment-proof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={handlePaymentProofSelection} className="mt-3 block w-full text-sm text-stone-700 file:mr-3 file:rounded-lg file:border-0 file:bg-white file:px-4 file:py-2 file:font-semibold file:text-buddhist-burgundy" required />
+                      <input id="membership-payment-proof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={handlePaymentProofSelection} className="block w-full rounded-xl border border-dashed border-stone-400 bg-buddhist-bg p-4 text-sm text-stone-700 file:mr-3 file:rounded-lg file:border-0 file:bg-buddhist-burgundy file:px-4 file:py-2 file:font-semibold file:text-white" required />
                       {paymentProof && <p className="mt-2 break-all text-xs text-stone-600">Selected: {paymentProof.name}</p>}
                       <button type="button" onClick={handleUploadPaymentProof} disabled={!paymentProof || proofUploading || Boolean(paymentProofPath)} className="mt-3 rounded-lg border border-buddhist-burgundy px-4 py-2.5 text-sm font-semibold text-buddhist-burgundy disabled:cursor-not-allowed disabled:opacity-50">
                         {proofUploading ? 'Uploading Receipt…' : paymentProofPath ? 'Payment Proof Uploaded' : 'Upload Payment Proof'}
@@ -1560,7 +1560,7 @@ export default function Membership() {
             <h2 id="membership-zelle-title" className="font-serif text-xl font-bold text-buddhist-burgundy">ZPMC {paymentMethod} Payment</h2>
             <p className="mt-2 text-sm text-stone-600">{paymentMethod==='Venmo'?'@Mimilama':'ZERO POINT MEDITATION CENTER INC.'}</p>
             <div className="my-5 flex justify-center rounded-xl bg-white p-3">
-              <QRCodeSVG value={paymentMethod==='Venmo'?venmoQrValue:zelleQrValue} size={260} level="H" bgColor="#ffffff" fgColor="#000000" includeMargin />
+              <PaymentQr value={paymentMethod==='Venmo'?venmoQrValue:zelleQrValue}/>
             </div>
             <p className="text-xs text-stone-500">Scan this QR code with your selected payment app to make your membership payment.</p>
             {paymentMethod==='Venmo' && <a href={venmoProfile} target="_blank" rel="noopener noreferrer" className="mt-3 block font-semibold text-blue-700 underline">Open Venmo</a>}<button type="button" onClick={() => setZelleQrOpen(false)} className="mt-5 w-full rounded-lg bg-buddhist-burgundy px-5 py-3 font-semibold text-white">Close</button>
