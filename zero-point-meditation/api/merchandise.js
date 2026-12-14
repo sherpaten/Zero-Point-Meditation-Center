@@ -56,7 +56,15 @@ export default async function handler(req, res) {
     const action = clean(body.action,30);
     if (clean(body.website,200)) return res.status(200).json({ok:true});
 
-    if (action === 'create_order') {
+    if (action === 'create_order' || action === 'create_basket') {
+      if(action==='create_basket'){
+        const catalog=Object.fromEntries([['108-bead-malas',[550,423,575,423,400,575,470,510,423],'108-Bead Mala'],['modern-art',[2700,2200,750,700,1500,699,1200],'Modern Art']].flatMap(([prefix,prices,name])=>prices.map((price,i)=>[prefix+'-'+(i+1),{price,name:name+' #'+(i+1)}])));
+        if(!Array.isArray(body.items)||!body.items.length||body.items.length>16||new Set(body.items.map(x=>x?.id)).size!==body.items.length||body.items.some(x=>!x||!Object.hasOwn(catalog,x.id)||!Number.isInteger(x.quantity)||x.quantity<1||x.quantity>99))return res.status(400).json({error:'Invalid basket items.'});
+        const lines=body.items.map(x=>({...catalog[x.id],quantity:x.quantity}));
+        const summary=lines.map(x=>x.name+' × '+x.quantity).join('; ');
+        if(summary.length>160)return res.status(400).json({error:'Please split this basket into smaller orders.'});
+        body.product=summary;body.price='USD '+lines.reduce((sum,x)=>sum+x.price*x.quantity,0).toFixed(2);body.quantity=1;
+      }
       const product = clean(body.product,160), listedPrice = clean(body.price,80);
       const name = clean(body.name,120), emailAddress = clean(body.email,254).toLowerCase();
       const phone = clean(body.phone,40), address = clean(body.address,180), city = clean(body.city,100);
