@@ -37,7 +37,7 @@ export default function Footer() {
             <li><Link to="/about" className="hover:text-buddhist-gold transition-colors">About Us</Link></li>
             <li><Link to="/services" className="hover:text-buddhist-gold transition-colors">Services</Link></li>
             <li><Link to="/our-people" className="hover:text-buddhist-gold transition-colors">Our People</Link></li>
-            <li><Link to="/our-people#community" className="hover:text-buddhist-gold transition-colors">Our Community</Link></li>
+            <li><Link to="/our-people#board" className="hover:text-buddhist-gold transition-colors">Our Community</Link></li>
             <li><Link to="/events" className="hover:text-buddhist-gold transition-colors">Events & Programs</Link></li>
             <li><Link to="/donate" className="font-bold text-buddhist-burgundy hover:text-buddhist-gold transition-colors">Donate / Support Us</Link></li>
             <li><Link to="/merchandise" className="hover:text-buddhist-gold transition-colors">Merchandise</Link></li>
