@@ -5,6 +5,8 @@ import { Heart, Sparkles, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { supabase } from '../lib/supabase';
 
+const venmoQrValue = 'https://www.paypal.com/qrcodes/venmocs/8d15965a-442d-4d19-92bf-18bf625dc2a5?created=1797184252.416623';
+const venmoProfile = 'https://account.venmo.com/u/Mimilama';
 const purposes = [
   'General support for ZPMC',
   'Support an upcoming event',
@@ -20,6 +22,9 @@ export default function Donation() {
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
   const [zelleQrOpen, setZelleQrOpen] = useState(false);
+  const isVenmo = form.paymentMethod === 'venmo';
+  const isDirect = form.paymentMethod !== 'bank_transfer';
+  const methodLabel = isVenmo ? 'Venmo' : 'Zelle';
   const [proofFile, setProofFile] = useState(null);
   const [proofPath, setProofPath] = useState('');
   const [proofStatus, setProofStatus] = useState('idle');
@@ -100,7 +105,7 @@ export default function Donation() {
             <div className="flex min-h-80 flex-col items-center justify-center text-center">
               <CheckCircle2 size={48} className="text-emerald-600"/>
               <h2 className="mt-4 font-serif text-2xl font-semibold text-buddhist-burgundy">Thank you for your generosity</h2>
-              <p className="mt-3 max-w-sm text-sm leading-relaxed text-stone-600">{form.paymentMethod === 'zelle' ? 'Thank you for your generosity. Your donation submission has been received. We are grateful for your support of Zero Point Meditation Center.' : 'Your donation request has been received. We will email the bank transfer instructions so you can complete your contribution.'}</p>
+              <p className="mt-3 max-w-sm text-sm leading-relaxed text-stone-600">{isDirect ? 'Thank you for your generosity. Your donation submission has been received. We are grateful for your support of Zero Point Meditation Center.' : 'Your donation request has been received. We will email the bank transfer instructions so you can complete your contribution.'}</p>
             </div>
           ) : (
             <form onSubmit={submit} className="min-w-0 space-y-5">
@@ -125,37 +130,39 @@ export default function Donation() {
               <div className="space-y-3 border-t border-stone-200 pt-5">
                 <h3 className="text-lg font-bold text-buddhist-burgundy">Choose how you would like to donate</h3>
                 <label htmlFor="donation-method" className="mb-2 block text-sm font-semibold text-stone-700">Payment method</label>
-                <select id="donation-method" value={form.paymentMethod} onChange={(e)=>setForm({...form,paymentMethod:e.target.value})} className="w-full rounded-xl border border-stone-300 px-4 py-3 text-sm">
+                <select id="donation-method" value={form.paymentMethod} onChange={(e)=>{setForm({...form,paymentMethod:e.target.value});setProofFile(null);setProofPath('');setProofStatus('idle');setProofError('');}} disabled={proofStatus === 'uploading'} className="w-full rounded-xl border border-stone-300 px-4 py-3 text-sm">
                   <option value="zelle">Zelle (recommended)</option>
+                  <option value="venmo">Venmo</option>
                   <option value="bank_transfer">Bank transfer (ACH)</option>
                 </select>
-                {form.paymentMethod === 'zelle' && (
+                {isDirect && (
                   <div className="rounded-2xl border border-purple-200 bg-purple-50 p-4 text-center">
-                    <p className="text-sm text-stone-700">Pay securely using Zelle. Open the QR code only when you are ready to scan.</p>
-                    <button type="button" onClick={() => setZelleQrOpen(true)} className="mt-3 inline-flex items-center justify-center rounded-xl border border-purple-300 bg-white px-5 py-3 text-sm font-bold text-purple-900 shadow-sm transition hover:bg-purple-100 focus:outline-none focus:ring-2 focus:ring-purple-500">Pay Using Zelle QR</button>
+                    <p className="text-sm text-stone-700">Pay using {methodLabel}. Open the QR code when you are ready to scan.</p>
+                    <button type="button" onClick={() => setZelleQrOpen(true)} className="mt-3 inline-flex items-center justify-center rounded-xl border border-purple-300 bg-white px-5 py-3 text-sm font-bold text-purple-900 shadow-sm transition hover:bg-purple-100 focus:outline-none focus:ring-2 focus:ring-purple-500">Pay Using {methodLabel} QR</button>
                   </div>
                 )}
                 {zelleQrOpen && (
                   <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4" role="presentation" onClick={() => setZelleQrOpen(false)}>
                     <div role="dialog" aria-modal="true" aria-labelledby="zelle-qr-title" className="relative w-full max-w-md rounded-2xl bg-white p-5 text-center shadow-2xl sm:p-7" onClick={(event) => event.stopPropagation()}>
-                      <button type="button" onClick={() => setZelleQrOpen(false)} aria-label="Close Zelle QR popup" className="absolute right-3 top-3 inline-flex h-10 w-10 items-center justify-center rounded-full text-2xl text-stone-600 hover:bg-stone-100 focus:outline-none focus:ring-2 focus:ring-purple-500">&times;</button>
-                      <h3 id="zelle-qr-title" className="pr-8 text-lg font-bold text-stone-900">Donate with Zelle</h3>
-                      <p className="mt-2 text-sm text-stone-600">Scan this QR code using your banking app.</p>
+                      <button type="button" onClick={() => setZelleQrOpen(false)} aria-label="Close payment QR popup" className="absolute right-3 top-3 inline-flex h-10 w-10 items-center justify-center rounded-full text-2xl text-stone-600 hover:bg-stone-100 focus:outline-none focus:ring-2 focus:ring-purple-500">&times;</button>
+                      <h3 id="zelle-qr-title" className="pr-8 text-lg font-bold text-stone-900">Donate with {methodLabel}</h3>
+                      <p className="mt-2 text-sm text-stone-600">{isVenmo ? 'Scan this QR code with your phone or open Venmo directly.' : 'Scan this QR code using your banking app.'}</p>
                       <div role="alert" className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-left text-sm leading-relaxed text-amber-950">
                         <p className="font-bold">Important — Verify Before Sending</p>
-                        <p className="mt-1">Carefully check the recipient name and all payment details before sending money. Confirm the recipient is <strong>ZERO POINT MEDITATION CENTER INC.</strong> before completing your Zelle payment. If anything looks incorrect, do not proceed.</p>
+                        <p className="mt-1">Carefully check the recipient name and all payment details before sending money. Confirm the recipient is <strong>{isVenmo ? '@Mimilama' : 'ZERO POINT MEDITATION CENTER INC.'}</strong> before completing your {methodLabel} payment. If anything looks incorrect, do not proceed.</p>
                       </div>
-                      <div className="mx-auto mt-4 inline-flex max-w-full items-center justify-center rounded-xl bg-white p-3"><QRCodeSVG value={zelleQrValue} size={260} level="H" bgColor="#ffffff" fgColor="#000000" includeMargin /></div>
-                      <p className="mt-3 text-sm font-semibold text-stone-800">Recipient: ZERO POINT MEDITATION CENTER INC.</p>
+                      <div className="mx-auto mt-4 inline-flex max-w-full items-center justify-center rounded-xl bg-white p-3"><QRCodeSVG value={isVenmo ? venmoQrValue : zelleQrValue} size={260} level="H" bgColor="#ffffff" fgColor="#000000" includeMargin /></div>
+                      {isVenmo && <a href={venmoProfile} target="_blank" rel="noopener noreferrer" className="mt-3 block font-bold text-blue-700 underline">Open Venmo</a>}
+                      <p className="mt-3 text-sm font-semibold text-stone-800">Recipient: {isVenmo ? '@Mimilama' : 'ZERO POINT MEDITATION CENTER INC.'}</p>
                       <div role="alert" className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-left text-sm leading-relaxed text-amber-950">
                         <p className="font-bold">Important — Verify Before Sending</p>
-                        <p className="mt-1">Carefully check the recipient name and all payment details before sending money. Confirm the recipient is <strong>ZERO POINT MEDITATION CENTER INC.</strong> before completing your Zelle payment. If anything looks incorrect, do not proceed.</p>
+                        <p className="mt-1">Carefully check the recipient name and all payment details before sending money. Confirm the recipient is <strong>{isVenmo ? '@Mimilama' : 'ZERO POINT MEDITATION CENTER INC.'}</strong> before completing your {methodLabel} payment. If anything looks incorrect, do not proceed.</p>
                       </div>
                     </div>
                   </div>
                 )}
               </div>
-              {form.paymentMethod === 'zelle' && (
+              {isDirect && (
                 <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-4">
                   <label htmlFor="donation-proof" className="block text-sm font-semibold text-stone-800">Upload payment proof (JPG, PNG, WebP, or PDF · max 10 MB)</label>
                   <input id="donation-proof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={(e) => uploadDonationProof(e.target.files?.[0])} className="block w-full text-sm text-stone-700" />
@@ -163,14 +170,14 @@ export default function Donation() {
                   {proofStatus === 'uploading' && <p role="status" className="text-sm text-stone-600">Uploading securely…</p>}
                   {proofStatus === 'success' && <p role="status" className="text-sm font-semibold text-emerald-700">Payment proof uploaded successfully.</p>}
                   {proofError && <p role="alert" className="text-sm text-red-700">{proofError}</p>}
-                  <p className="text-xs leading-relaxed text-stone-600">Complete your Zelle payment and upload the receipt before submitting your donation.</p>
+                  <p className="text-xs leading-relaxed text-stone-600">Complete your {methodLabel} payment and upload the receipt before submitting your donation.</p>
                 </div>
               )}
               <input tabIndex="-1" autoComplete="off" aria-hidden="true" className="absolute -left-[9999px]" value={form.website} onChange={(e)=>setForm({...form,website:e.target.value})}/>
               {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-              <button disabled={status==='sending' || (form.paymentMethod==='zelle' && proofStatus!=='success')} type="submit" className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-buddhist-burgundy px-5 py-3.5 text-sm font-bold text-white transition hover:bg-red-900 disabled:cursor-wait disabled:opacity-60">{status==='sending'?'Submitting…':form.paymentMethod==='bank_transfer'?'Request bank transfer instructions':"I've paid with Zelle — Submit donation"} <ArrowRight size={16}/></button>
-              {form.paymentMethod === 'zelle' ? (
-                <p className="break-words text-center text-xs leading-relaxed text-stone-600">Please scan the QR code, complete your Zelle payment, upload your receipt, and then submit your donation.</p>
+              <button disabled={status==='sending' || (isDirect && proofStatus!=='success')} type="submit" className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-buddhist-burgundy px-5 py-3.5 text-sm font-bold text-white transition hover:bg-red-900 disabled:cursor-wait disabled:opacity-60">{status==='sending'?'Submitting…':form.paymentMethod==='bank_transfer'?'Request bank transfer instructions':`I've paid with ${methodLabel} — Submit donation`} <ArrowRight size={16}/></button>
+              {isDirect ? (
+                <p className="break-words text-center text-xs leading-relaxed text-stone-600">Please scan the QR code, complete your {methodLabel} payment, upload your receipt, and then submit your donation.</p>
               ) : (
                 <p className="break-words text-center text-xs leading-relaxed text-stone-600">Click above to request the bank transfer instructions. We will email the ACH details so you can complete your donation.</p>
               )}
