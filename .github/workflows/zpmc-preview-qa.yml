@@ -41,8 +41,13 @@ jobs:
                 try {
                   const response = await page.goto(base+route);
                   if (!response?.ok()) throw Error('HTTP '+response?.status());
+                  if (route === '/') await page.waitForURL('**/home');
                   await page.locator('main').waitFor();
                   await page.getByRole('status').filter({hasText:'Loading page'}).waitFor({state:'hidden'});
+                  await page.waitForFunction(() => {
+                    const main = document.querySelector('main');
+                    return !!main?.innerText?.trim() && !main.querySelector('[role="status"]')?.textContent?.includes('Loading page');
+                  });
                   const metrics = await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,title:document.title,main:document.querySelector('main')?.innerText?.trim().length||0}));
                   console.log(viewport.width,route,JSON.stringify(metrics));
                   await page.screenshot({path:'qa-evidence/'+viewport.width+'-'+(route.slice(1)||'home')+'.png',fullPage:true});
