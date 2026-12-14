@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ShoppingBag, Star, CheckCircle, Tag, X, ShieldCheck, Sparkles, HelpCircle, Heart, Compass } from 'lucide-react';
@@ -154,14 +154,27 @@ const reviews = [
 ];
 
 export default function Merchandise() {
-  const [selectedItem, setSelectedItem] = useState(null);
-  const [orderSent, setOrderSent] = useState(false);
-  const [orderQuantity, setOrderQuantity] = useState('1');
-  const [orderNotice, setOrderNotice] = useState('');
-  const [orderPaymentLink, setOrderPaymentLink] = useState('');
-  const [orderSubmitting, setOrderSubmitting] = useState(false);
-  const [orderError, setOrderError] = useState('');
-  const [orderForm, setOrderForm] = useState({ name: '', email: '', phone: '', address: '', city: '', region: '', postalCode: '', country: '' });
+  const [basket,setBasket] = useState(()=>{try{const saved=JSON.parse(sessionStorage.getItem('zpmc-basket')||'{}');return Object.fromEntries(displayCategories.filter(x=>/^\$[\d,]+$/.test(x.price)&&Number.isInteger(saved[x.id])&&saved[x.id]>0&&saved[x.id]<=99).map(x=>[x.id,saved[x.id]]));}catch{return {};}});
+  useEffect(()=>{try{sessionStorage.setItem('zpmc-basket',JSON.stringify(basket));}catch{}},[basket]);
+  const [open,setOpen] = useState(false);
+  const [busy,setBusy] = useState(false);
+  const [error,setError] = useState('');
+  const [details,setDetails] = useState({name:'',email:'',phone:'',address:'',city:'',region:'',postalCode:'',country:''});
+  const fixedPrice = item => /^\$[\d,]+$/.test(item.price) ? Number(item.price.replace(/[^\d]/g,'')) : null;
+  const lines = displayCategories.filter(item=>basket[item.id]).map(item=>({...item,quantity:basket[item.id],unit:fixedPrice(item)}));
+  const total = lines.reduce((sum,item)=>sum+item.unit*item.quantity,0);
+  const count = lines.reduce((sum,item)=>sum+item.quantity,0);
+  const change = (id,quantity)=>setBasket(current=>{const next={...current};if(quantity<=0)delete next[id];else next[id]=Math.min(99,quantity);return next;});
+  const checkout = async event => {
+    event.preventDefault();setBusy(true);setError('');
+    try {
+      const response=await fetch('/api/merchandise',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'create_basket',items:lines.map(({id,quantity})=>({id,quantity})),...details})});
+      const result=await response.json();
+      if(!response.ok || !result.orderId || !result.token)throw new Error(result.error||'Unable to create order.');
+      try{sessionStorage.removeItem('zpmc-basket');}catch{}
+      window.location.assign('/merchandise-payment?orderId='+encodeURIComponent(result.orderId)+'&token='+encodeURIComponent(result.token));
+    }catch(err){setError(err.message);}finally{setBusy(false);}
+  };
 
   return (
     
@@ -208,6 +221,14 @@ export default function Merchandise() {
         </div>
       </motion.div>
 
+      <div className="sticky top-24 z-20 flex justify-end"><button type="button" onClick={()=>setOpen(!open)} className="flex gap-2 rounded-xl bg-buddhist-burgundy px-5 py-3 text-white"><ShoppingBag size={20}/> Basket ({count}) · ${total.toFixed(2)}</button></div>
+      {open && <section aria-label="Shopping basket" className="space-y-4 rounded-xl border border-amber-200 bg-white p-5">
+      <div className="flex justify-between"><h2 className="font-serif text-2xl text-buddhist-burgundy">Your basket</h2><button onClick={()=>setOpen(false)} aria-label="Close basket"><X/></button></div>
+      {!lines.length && <p>Your basket is empty.</p>}
+      {lines.map(item=><div key={item.id} className="flex flex-wrap items-center gap-3 border-b pb-3"><img src={item.image} alt={item.name} className="h-16 w-16 object-contain"/><div className="flex-1"><strong>{item.name}</strong><p>${item.unit.toFixed(2)} each</p></div><button aria-label={'Decrease '+item.name} onClick={()=>change(item.id,item.quantity-1)}>−</button><span>{item.quantity}</span><button aria-label={'Increase '+item.name} onClick={()=>change(item.id,item.quantity+1)}>+</button><strong>${(item.unit*item.quantity).toFixed(2)}</strong><button onClick={()=>change(item.id,0)} className="underline">Remove</button></div>)}
+      <p className="text-lg font-bold">Items subtotal: USD {total.toFixed(2)}</p><p className="text-sm">Shipping and availability must be confirmed before payment. No payment is collected at this step.</p>
+      {lines.length>0 && <form onSubmit={checkout} className="grid gap-3 sm:grid-cols-2">{Object.entries(details).map(([key,value])=><label key={key} className="text-sm capitalize">{key}<input required={!['region','postalCode'].includes(key)} type={key==='email'?'email':'text'} value={value} onChange={e=>setDetails(v=>({...v,[key]:e.target.value}))} className="block w-full rounded-lg border p-2"/></label>)}<label className="sm:col-span-2 flex gap-2"><input type="checkbox" required/><span>I agree to the <a href="/merchandise-policy" target="_blank" rel="noopener noreferrer" className="underline">merchandise policy</a>.</span></label>{error&&<p role="alert">{error}</p>}<button disabled={busy} className="rounded-lg bg-buddhist-burgundy p-3 text-white sm:col-span-2">{busy?'Processing…':'Place order · confirm shipping'}</button></form>}
+      </section>}
       {/* Main Categories Grid */}
       <div className="space-y-6">
         <div className="flex justify-between items-end border-b border-stone-200 pb-3">
@@ -227,7 +248,7 @@ export default function Merchandise() {
               transition={{ duration: 0.4, delay: index * 0.08 }}
               whileHover={{ y: -6 }}
               key={item.id}
-              onClick={() => { setSelectedItem(item); setOrderSent(false); setOrderError(''); setOrderNotice(''); setOrderPaymentLink(''); }}
+              
               className={`bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-xl transition-all group flex flex-col cursor-pointer`}
             >
 
@@ -261,7 +282,7 @@ export default function Merchandise() {
                 </div>
                 <div className="pt-3 border-t border-stone-100 flex items-center justify-between text-xs">
                   <span className="font-bold text-buddhist-burgundy group-hover:underline flex items-center gap-1">
-                    Order / enquire →
+                    {fixedPrice(item)!==null ? <button type="button" onClick={()=>{change(item.id,(basket[item.id]||0)+1);setOpen(true);}} className="rounded-lg bg-buddhist-burgundy px-4 py-2 text-white">Add to basket</button> : <span>Price confirmation required</span>}
                   </span>
                 </div>
               </div>
@@ -379,99 +400,6 @@ export default function Merchandise() {
         </div>
       </div>
 
-      {/* Merchandise order and Zelle enquiry modal */}
-      <AnimatePresence>
-        {selectedItem && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            onClick={() => { if (!orderSubmitting) setSelectedItem(null); }}
-            className="fixed inset-0 z-[100] bg-stone-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
-            <motion.section role="dialog" aria-modal="true" aria-labelledby="merch-order-title"
-              initial={{ scale: 0.96, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.96, opacity: 0 }}
-              onClick={e => e.stopPropagation()}
-              className="bg-[#FFFEFC] rounded-[28px] max-w-3xl w-full max-h-[94vh] overflow-y-auto p-4 sm:p-7 shadow-2xl relative border border-amber-100">
-              <button type="button" onClick={() => setSelectedItem(null)} aria-label="Close order form"
-                className="absolute top-4 right-4 bg-stone-100 hover:bg-stone-200 p-2 rounded-full text-stone-600"><X size={18}/></button>
-              {!orderSent ? <>
-                <div className="mb-6 border-b border-stone-200 pb-5">
-                  <div className="flex items-center gap-2 text-[10px] sm:text-xs font-bold uppercase tracking-[0.16em] text-buddhist-gold mb-4">
-                    <ShoppingBag size={14}/> Zero Point Meditation Center <span className="text-stone-300">/</span> Order enquiry
-                  </div>
-                  <div className="grid sm:grid-cols-[190px_1fr] gap-4 sm:gap-6 items-center">
-                    <div className="rounded-2xl bg-[#F6F1E8] border border-stone-100 p-3">
-                      <img decoding="async" src={selectedItem.image} alt={selectedItem.name} className="w-full h-36 sm:h-40 object-contain"/>
-                    </div>
-                    <div className="space-y-2 pr-8 sm:pr-10">
-                      <h3 id="merch-order-title" className="font-serif text-2xl sm:text-3xl font-semibold leading-tight text-buddhist-burgundy">{selectedItem.name}</h3>
-                      <p className="text-sm text-stone-600 leading-relaxed">{selectedItem.description}</p>
-                      <div className="inline-flex items-center rounded-full bg-amber-50 border border-amber-200 px-3 py-1.5 text-sm font-bold text-buddhist-burgundy">{selectedItem.price}</div>
-                    </div>
-                  </div>
-                </div>
-                <form className="space-y-4" onSubmit={async e => {
-                  e.preventDefault(); setOrderSubmitting(true); setOrderError('');
-                  try {
-                    const response = await fetch('/api/merchandise', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({ action: 'create_order', product: selectedItem.name, price: selectedItem.price, quantity: Number(orderQuantity), name: orderForm.name, email: orderForm.email, phone: orderForm.phone, address: orderForm.address, city: orderForm.city, region: orderForm.region, postalCode: orderForm.postalCode, country: orderForm.country, paymentMethod: 'zelle' }) });
-                    const result = await response.json().catch(() => ({}));
-                    if (!response.ok) throw new Error(result.error || 'We could not send your order enquiry. Please try again.');
-                    setOrderSent(true);
-                    setOrderNotice(result.warning || '');
-                    setOrderPaymentLink(result.orderId && result.token ? '/merchandise-payment?orderId=' + encodeURIComponent(result.orderId) + '&token=' + encodeURIComponent(result.token) : '');
-                    setOrderQuantity('1');
-                    setOrderForm({ name: '', email: '', phone: '', address: '', city: '', region: '', postalCode: '', country: '' });
-                  } catch (err) { setOrderError(err.message || 'Unable to submit your order. Please try again.'); }
-                  finally { setOrderSubmitting(false); }
-                }}>
-                  <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
-                    <div>
-                      <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-buddhist-gold mb-1">Delivery information</p>
-                      <h4 className="font-serif text-xl sm:text-2xl font-semibold text-stone-900">Your details & delivery address</h4>
-                    </div>
-                    <label className="block text-xs font-semibold text-stone-700 sm:w-32">Quantity<input required type="number" min="1" max="99" value={orderQuantity} onChange={e=>setOrderQuantity(e.target.value)} className="mt-1.5 w-full p-2.5 rounded-xl border border-stone-200 bg-white text-sm font-medium text-stone-900 outline-none transition focus:border-buddhist-gold focus:ring-2 focus:ring-amber-100"/></label>
-                  </div>
-                  <div className="grid sm:grid-cols-2 gap-x-4 gap-y-3.5">
-                    <label className="block text-xs font-semibold text-stone-700">Full name *<input required maxLength="120" autoComplete="name" value={orderForm.name} onChange={e=>setOrderForm(v=>({...v,name:e.target.value}))} className="mt-1.5 w-full p-3 rounded-xl border border-stone-200 bg-white text-sm font-normal text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-buddhist-gold focus:ring-2 focus:ring-amber-100"/></label>
-                    <label className="block text-xs font-semibold text-stone-700">Email address *<input required type="email" maxLength="254" autoComplete="email" value={orderForm.email} onChange={e=>setOrderForm(v=>({...v,email:e.target.value}))} className="mt-1.5 w-full p-3 rounded-xl border border-stone-200 bg-white text-sm font-normal text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-buddhist-gold focus:ring-2 focus:ring-amber-100"/></label>
-                    <label className="block text-xs font-semibold text-stone-700">Phone number *<input required type="tel" maxLength="40" autoComplete="tel" value={orderForm.phone} onChange={e=>setOrderForm(v=>({...v,phone:e.target.value}))} className="mt-1.5 w-full p-3 rounded-xl border border-stone-200 bg-white text-sm font-normal text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-buddhist-gold focus:ring-2 focus:ring-amber-100"/></label>
-                    <label className="block text-xs font-semibold text-stone-700 sm:col-span-2">Street address *<input required maxLength="180" autoComplete="street-address" value={orderForm.address} onChange={e=>setOrderForm(v=>({...v,address:e.target.value}))} className="mt-1.5 w-full p-3 rounded-xl border border-stone-200 bg-white text-sm font-normal text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-buddhist-gold focus:ring-2 focus:ring-amber-100"/></label>
-                    <label className="block text-xs font-semibold text-stone-700">City *<input required maxLength="100" autoComplete="address-level2" value={orderForm.city} onChange={e=>setOrderForm(v=>({...v,city:e.target.value}))} className="mt-1.5 w-full p-3 rounded-xl border border-stone-200 bg-white text-sm font-normal text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-buddhist-gold focus:ring-2 focus:ring-amber-100"/></label>
-                    <label className="block text-xs font-semibold text-stone-700">State / Province<input maxLength="100" autoComplete="address-level1" value={orderForm.region} onChange={e=>setOrderForm(v=>({...v,region:e.target.value}))} className="mt-1.5 w-full p-3 rounded-xl border border-stone-200 bg-white text-sm font-normal text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-buddhist-gold focus:ring-2 focus:ring-amber-100"/></label>
-                    <label className="block text-xs font-semibold text-stone-700">Postal code<input maxLength="30" autoComplete="postal-code" value={orderForm.postalCode} onChange={e=>setOrderForm(v=>({...v,postalCode:e.target.value}))} className="mt-1.5 w-full p-3 rounded-xl border border-stone-200 bg-white text-sm font-normal text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-buddhist-gold focus:ring-2 focus:ring-amber-100"/></label>
-                    <label className="block text-xs font-semibold text-stone-700">Country *<input required maxLength="100" autoComplete="country-name" value={orderForm.country} onChange={e=>setOrderForm(v=>({...v,country:e.target.value}))} className="mt-1.5 w-full p-3 rounded-xl border border-stone-200 bg-white text-sm font-normal text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-buddhist-gold focus:ring-2 focus:ring-amber-100"/></label>
-                  </div>
-                  <div className="rounded-2xl border border-amber-200/90 bg-gradient-to-br from-amber-50 to-[#FFFDF8] p-4 sm:p-5">
-                    <div className="flex items-start gap-3">
-                      <div className="shrink-0 rounded-xl bg-white border border-amber-200 p-2 text-buddhist-burgundy"><ShieldCheck size={19}/></div>
-                      <div className="space-y-1.5">
-                        <h5 className="font-serif text-lg font-bold text-buddhist-burgundy">Payment is requested only after confirmation</h5>
-                        <p className="text-xs sm:text-sm text-stone-700 leading-relaxed">We’ll first confirm availability, the final item price and shipping. If you accept the total, we’ll email you a private Zelle payment link with the official payment QR code. <strong className="text-stone-900">No payment is due today.</strong></p>
-                      </div>
-                    </div>
-                  </div>
-                  {orderError && <p role="alert" className="rounded-xl bg-red-50 border border-red-200 p-3 text-sm text-red-800">{orderError}</p>}
-                  <div className="rounded-xl border border-stone-200 bg-stone-50/80 p-3.5">
-                    <label className="flex items-start gap-2.5 text-xs leading-relaxed text-stone-600">
-                      <input required type="checkbox" className="mt-0.5 h-4 w-4 shrink-0 accent-buddhist-burgundy" />
-                      <span>I have read and agree to the <a href="/merchandise-policy" target="_blank" rel="noopener noreferrer" className="font-semibold text-buddhist-burgundy underline underline-offset-2">ZPMC Merchandise Sales, Payment, Refund &amp; Delivery Policy</a>.</span>
-                    </label>
-                  </div>
-                  <button type="submit" disabled={orderSubmitting} className="w-full py-3.5 bg-buddhist-burgundy hover:bg-[#53151B] disabled:opacity-60 text-white font-bold rounded-xl text-sm sm:text-base shadow-md shadow-burgundy-900/10 transition-colors">{orderSubmitting ? 'Sending order…' : 'Submit order enquiry'}</button>
-                  <p className="text-[11px] text-stone-500 text-center leading-relaxed">This is an order request only. You will not be charged when submitting this form.</p>
-                </form>
-              </> : <div className="py-10 text-center space-y-4">
-                <CheckCircle size={42} className="mx-auto text-emerald-600"/>
-                <h3 className="font-serif text-2xl font-semibold text-stone-900">Order request received</h3>
-                {orderNotice && <p role="alert" className="mx-auto max-w-md rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">{orderNotice}</p>}
-                {orderPaymentLink && orderNotice && <a href={orderPaymentLink} className="inline-block text-sm font-semibold text-amber-800 underline">Open your private order link</a>}
-                <p className="text-stone-600 text-sm max-w-md mx-auto">Thank you. The centre has received your order details. We’ll confirm availability, final item price and shipping, then email you a private payment link with the official ZPMC Zelle QR code. Please do not pay until you receive that confirmation.</p>
-                <p className="text-stone-600 text-sm">You can also contact the centre on WhatsApp if you have questions about your order.</p>
-                <a href="https://wa.me/16464560843" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl border border-emerald-600 text-emerald-800 hover:bg-emerald-50 font-semibold">Contact us on WhatsApp</a>
-                <button type="button" onClick={()=>{setSelectedItem(null);setOrderSent(false);}} className="px-6 py-3 rounded-xl bg-buddhist-burgundy text-white font-semibold">Close</button>
-              </div>}
-            </motion.section>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }

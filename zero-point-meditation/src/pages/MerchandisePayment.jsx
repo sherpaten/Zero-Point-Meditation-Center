@@ -5,6 +5,7 @@ import { CheckCircle, ShieldCheck, ShoppingBag } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
 const zelleQrValue = 'https://enroll.zellepay.com/qr-codes?data=eyJuYW1lIjoiWkVSTyBQT0lOVCBNRURJVEFUSU9OIENFTlRFUiBJTkMuIiwiYWN0aW9uIjoicGF5bWVudCIsInRva2VuIjoiNjQ2NDU2MDg0MyJ9';
+const venmoQrValue = 'https://www.paypal.com/qrcodes/venmocs/8d15965a-442d-4d19-92bf-18bf625dc2a5?created=1797184252.416623';
 const formatMoney = (amount,currency='USD') => currency+' '+Number(amount || 0).toFixed(2);
 
 export default function MerchandisePayment() {
@@ -13,6 +14,7 @@ export default function MerchandisePayment() {
   const token = params.get('token') || '';
   const [order,setOrder] = useState(null);
   const [loading,setLoading] = useState(true);
+  const [method,setMethod] = useState('Zelle');
   const [file,setFile] = useState(null);
   const [proofPath,setProofPath] = useState('');
   const [uploading,setUploading] = useState(false);
@@ -57,7 +59,7 @@ export default function MerchandisePayment() {
   async function submitProof(event) {
     event.preventDefault(); setSubmitting(true); setError('');
     try {
-      const response = await fetch('/api/merchandise',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'submit_payment',orderId,token,paymentProofPath:proofPath})});
+      const response = await fetch('/api/merchandise',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'submit_payment',orderId,token,paymentProofPath:proofPath,paymentMethod:method})});
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || 'Could not submit payment proof.');
       setOrder(current => ({...current,status:'payment_submitted'}));
@@ -77,13 +79,15 @@ export default function MerchandisePayment() {
       </section>
       {order.status === 'pending_confirmation' && <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-950">ZPMC is checking availability and confirming the final item price and shipping. Please do not send payment yet. We will email you when the final amount is ready.</div>}
       {order.status === 'awaiting_payment' && <section className="rounded-2xl border border-purple-200 bg-white p-5 text-center shadow-sm">
-        <div className="flex items-center justify-center gap-2 font-bold text-buddhist-burgundy"><ShieldCheck size={19}/> Pay the confirmed amount using Zelle</div>
-        <p className="mt-2 text-sm text-stone-600">Scan the QR code with your banking app and enter the exact total shown above.</p>
-        <div className="mx-auto mt-4 inline-flex rounded-xl border bg-white p-3"><QRCodeSVG value={zelleQrValue} size={250} level="H" includeMargin/></div>
-        <p className="mt-3 text-sm font-semibold">Recipient: ZERO POINT MEDITATION CENTER INC.</p>
-        <p className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-left text-xs leading-relaxed text-amber-950">Before sending, confirm the recipient name is exactly ZERO POINT MEDITATION CENTER INC. If the recipient or details differ, do not proceed. The QR code is the same official ZPMC Zelle payment QR used on the Donation page.</p>
+        <div className="flex items-center justify-center gap-2 font-bold text-buddhist-burgundy"><ShieldCheck size={19}/> Pay the confirmed amount using {method}</div>
+        <p className="mt-2 text-sm text-stone-600">Choose a payment method and enter the exact confirmed total shown above.</p>
+        <label className="mt-4 block">Payment method <select value={method} disabled={uploading||submitting||Boolean(proofPath)} onChange={e=>setMethod(e.target.value)} className="rounded-lg border p-2"><option>Zelle</option><option>Venmo</option></select></label>
+        <div className="mx-auto mt-4 inline-flex rounded-xl border bg-white p-3"><QRCodeSVG value={method==='Venmo'?venmoQrValue:zelleQrValue} size={250} level="H" includeMargin/></div>
+        <p className="mt-3 text-sm font-semibold">Recipient: {method==='Venmo'?'@Mimilama':'ZERO POINT MEDITATION CENTER INC.'}</p>
+        <p className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-left text-xs leading-relaxed text-amber-950">Before sending, confirm the recipient matches the name shown above. If the details differ, do not proceed.</p>
+        {method==='Venmo' && <a href="https://account.venmo.com/u/Mimilama" target="_blank" rel="noopener noreferrer" className="mt-4 inline-block rounded-lg bg-buddhist-burgundy px-5 py-3 text-white">Open Venmo profile</a>}
         <form onSubmit={submitProof} className="mt-6 space-y-3 border-t pt-5 text-left">
-          <label className="block text-sm font-semibold">Upload your Zelle payment confirmation (JPG, PNG, WebP or PDF · max 10 MB)
+          <label className="block text-sm font-semibold">Upload your {method} payment confirmation (JPG, PNG, WebP or PDF · max 10 MB)
             <input required type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={e=>uploadProof(e.target.files?.[0])} className="mt-2 block w-full text-sm"/>
           </label>
           {file && <p className="text-xs text-stone-500">{file.name}</p>}
