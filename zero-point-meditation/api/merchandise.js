@@ -124,6 +124,8 @@ export default async function handler(req, res) {
     }
 
     if (action === 'submit_payment') {
+      const method = body.paymentMethod || 'Zelle';
+      if (!['Zelle','Venmo'].includes(method)) return res.status(400).json({error:'Invalid payment method.'});
       const id = clean(body.orderId,50), token = clean(body.token,50), proofPath = clean(body.paymentProofPath,400);
       const order = await findPublicOrder(supabase,id,token);
       if (!order) return res.status(404).json({error:'Order not found.'});
@@ -132,7 +134,7 @@ export default async function handler(req, res) {
       const sourceRef = 'merchandise:'+id;
       const {data:payment,error:paymentError} = await supabase.from('payment_records').upsert({
         source_ref:sourceRef,payment_type:'merchandise',payer_name:order.payer_name,payer_email:order.payer_email,
-        amount:order.total_amount,currency:order.currency || 'USD',payment_method:'Zelle',
+        amount:order.total_amount,currency:order.currency || 'USD',payment_method:method,
         purpose:'Merchandise order '+id+' — '+order.product_name+' × '+order.quantity,
         payment_proof_path:proofPath,status:'pending'
       },{onConflict:'source_ref',ignoreDuplicates:true}).select('id,status').maybeSingle();
@@ -147,7 +149,7 @@ export default async function handler(req, res) {
       const {error:updateError} = await supabase.from('merchandise_orders').update({status:'payment_submitted',payment_record_id:paymentRecord.id,updated_at:new Date().toISOString()}).eq('id',id).eq('status','awaiting_payment');
       if (updateError) throw updateError;
       try {
-        await email({to:[adminEmail],reply_to:order.payer_email,subject:'Merchandise payment proof submitted',text:'A customer submitted Zelle payment proof for merchandise order '+id+'.\nCustomer: '+order.payer_name+' ('+order.payer_email+')\nAmount expected: '+order.currency+' '+Number(order.total_amount).toFixed(2)+'\nReview in '+siteUrl+'/merchandise-admin and verify the payment in Merchandise Payment Receipts.'});
+        await email({to:[adminEmail],reply_to:order.payer_email,subject:'Merchandise payment proof submitted',text:'A customer submitted '+method+' payment proof for merchandise order '+id+'.\nCustomer: '+order.payer_name+' ('+order.payer_email+')\nAmount expected: '+order.currency+' '+Number(order.total_amount).toFixed(2)+'\nReview in '+siteUrl+'/merchandise-admin and verify the payment in Merchandise Payment Receipts.'});
       } catch (mailError) { console.error('Merchandise payment notification failed:',mailError); }
       return res.status(200).json({ok:true});
     }
