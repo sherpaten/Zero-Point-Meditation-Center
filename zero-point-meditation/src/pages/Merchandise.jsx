@@ -156,11 +156,15 @@ const reviews = [
 export default function Merchandise() {
   const [basket,setBasket] = useState(()=>{try{const saved=JSON.parse(sessionStorage.getItem('zpmc-basket')||'{}');return Object.fromEntries(displayCategories.filter(x=>/^\$[\d,]+$/.test(x.price)&&Number.isInteger(saved[x.id])&&saved[x.id]>0&&saved[x.id]<=99).map(x=>[x.id,saved[x.id]]));}catch{return {};}});
   useEffect(()=>{try{sessionStorage.setItem('zpmc-basket',JSON.stringify(basket));}catch{}},[basket]);
+  const [category,setCategory]=useState('all');
+  const [search,setSearch]=useState('');
+  const [sort,setSort]=useState('default');
   const [open,setOpen] = useState(false);
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState('');
   const [details,setDetails] = useState({name:'',email:'',phone:'',address:'',city:'',region:'',postalCode:'',country:''});
   const fixedPrice = item => /^\$[\d,]+$/.test(item.price) ? Number(item.price.replace(/[^\d]/g,'')) : null;
+  const visible=displayCategories.filter(item=>(category==='all'||(item.parentCategoryId||item.id)===category)&&`${item.name} ${item.count}`.toLowerCase().includes(search.toLowerCase())).sort((a,b)=>sort==='default'?0:fixedPrice(a)===null?1:fixedPrice(b)===null?-1:sort==='low'?fixedPrice(a)-fixedPrice(b):fixedPrice(b)-fixedPrice(a));
   const lines = displayCategories.filter(item=>basket[item.id]).map(item=>({...item,quantity:basket[item.id],unit:fixedPrice(item)}));
   const total = lines.reduce((sum,item)=>sum+item.unit*item.quantity,0);
   const count = lines.reduce((sum,item)=>sum+item.quantity,0);
@@ -178,7 +182,7 @@ export default function Merchandise() {
 
   return (
     
-      <div className="max-w-6xl mx-auto px-6 py-12 space-y-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 sm:py-12 space-y-10 sm:space-y-16">
       <Helmet>
         <title>Buddhist Art & Spiritual Merchandise | Zero Point Meditation Center</title>
         <meta name="description" content="Explore Buddhist-inspired art and spiritual merchandise connected with Zero Point Meditation Center. Contact us for product details and availability."/>
@@ -197,18 +201,18 @@ export default function Merchandise() {
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="border-y border-amber-200 bg-buddhist-card px-6 py-10 sm:px-12 sm:py-14 space-y-4"
+        className="grid md:grid-cols-[1.2fr_0.8fr] items-center gap-8 border-y border-amber-200 bg-buddhist-card p-6 sm:p-12"
       >
-        <span className="text-buddhist-gold font-bold text-xs uppercase tracking-widest flex items-center gap-1.5">
+        <div className="space-y-5"><span className="text-buddhist-gold font-bold text-xs uppercase tracking-widest flex items-center gap-1.5">
           <ShoppingBag size={14} /> Sacred Items & Spiritual Store
         </span>
         <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-buddhist-burgundy">
-          Tibetan Buddhist Merchandise & Altar Supplies
+          Sacred objects, meaningful practice
         </h1>
         <p className="max-w-3xl text-stone-600 text-sm sm:text-base leading-relaxed">
-          Welcome to the Zero Point Meditation Center Store, your trusted source for authentic Tibetan Buddhist ritual items, sacred shrine offerings, and daily meditation supplies. Every item—from our hand-strung 108-bead Bodhi seed malas to classic bronze butter lamps—is ethically sourced according to Himalayan traditions and consecrated through Sangha blessings. 100% of store proceeds directly support our free community mindfulness classes, interfaith peace assemblies, and spiritual outreach.
+          Explore Tibetan Buddhist prayer malas, sacred art and altar essentials. Every purchase supports the community programmes of Zero Point Meditation Center.
         </p>
-        <div className="flex flex-wrap justify-center gap-4 pt-2 text-xs font-semibold text-stone-700">
+        <div className="flex flex-wrap gap-2 pt-2 text-xs font-semibold text-stone-700">
           <span className="flex items-center gap-1 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full">
             <Sparkles size={13} className="text-buddhist-gold" /> Consecrated & Blessed
           </span>
@@ -219,10 +223,11 @@ export default function Merchandise() {
             <ShieldCheck size={13} className="text-emerald-600" /> Ethically Sourced
           </span>
         </div>
+        <a href="#collection" className="inline-block rounded-lg bg-buddhist-burgundy px-5 py-3 text-sm font-semibold text-white">Explore the collection</a></div><img src={bodhiMala} alt="Hand-crafted Bodhi seed mala" className="w-full aspect-[5/4] object-contain bg-[#FAF6F0]" decoding="async"/>
       </motion.div>
 
       <div className="sticky top-24 z-20 flex justify-end"><button type="button" onClick={()=>setOpen(!open)} className="flex gap-2 rounded-xl bg-buddhist-burgundy px-5 py-3 text-white"><ShoppingBag size={20}/> Basket ({count}) · ${total.toFixed(2)}</button></div>
-      {open && <section aria-label="Shopping basket" className="space-y-4 rounded-xl border border-amber-200 bg-white p-5">
+      {open && <section aria-label="Shopping basket" className="space-y-5 rounded-xl border border-amber-200 bg-white p-4 sm:p-8 shadow-sm">
       <div className="flex justify-between"><h2 className="font-serif text-2xl text-buddhist-burgundy">Your basket</h2><button onClick={()=>setOpen(false)} aria-label="Close basket"><X/></button></div>
       {!lines.length && <p>Your basket is empty.</p>}
       {lines.map(item=><div key={item.id} className="flex flex-wrap items-center gap-3 border-b pb-3"><img src={item.image} alt={item.name} className="h-16 w-16 object-contain"/><div className="flex-1"><strong>{item.name}</strong><p>${item.unit.toFixed(2)} each</p></div><button aria-label={'Decrease '+item.name} onClick={()=>change(item.id,item.quantity-1)}>−</button><span>{item.quantity}</span><button aria-label={'Increase '+item.name} onClick={()=>change(item.id,item.quantity+1)}>+</button><strong>${(item.unit*item.quantity).toFixed(2)}</strong><button onClick={()=>change(item.id,0)} className="underline">Remove</button></div>)}
@@ -230,37 +235,41 @@ export default function Merchandise() {
       {lines.length>0 && <form onSubmit={checkout} className="grid gap-3 sm:grid-cols-2">{Object.entries(details).map(([key,value])=><label key={key} className="text-sm capitalize">{key}<input required={!['region','postalCode'].includes(key)} type={key==='email'?'email':'text'} value={value} onChange={e=>setDetails(v=>({...v,[key]:e.target.value}))} className="block w-full rounded-lg border p-2"/></label>)}<label className="sm:col-span-2 flex gap-2"><input type="checkbox" required/><span>I agree to the <a href="/merchandise-policy" target="_blank" rel="noopener noreferrer" className="underline">merchandise policy</a>.</span></label>{error&&<p role="alert">{error}</p>}<button disabled={busy} className="rounded-lg bg-buddhist-burgundy p-3 text-white sm:col-span-2">{busy?'Processing…':'Place order · confirm shipping'}</button></form>}
       </section>}
       {/* Main Categories Grid */}
-      <div className="space-y-6">
+      <div id="collection" className="space-y-6 scroll-mt-32">
         <div className="flex justify-between items-end border-b border-stone-200 pb-3">
           <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-buddhist-burgundy">
-            Browse Shrine & Meditation Categories
+            The collection
           </h2>
           <span className="text-xs text-stone-500 font-medium hidden sm:inline-block">
             Blessed Ritual Artifacts
           </span>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {displayCategories.map((item, index) => (
+        <div className="flex flex-wrap gap-2">{[{id:'all',name:'All items'},...categories].map(c=><button key={c.id} aria-pressed={category===c.id} onClick={()=>setCategory(c.id)} className={'rounded-full border px-4 py-2 text-sm '+(category===c.id?'bg-buddhist-burgundy text-white':'bg-white text-stone-700')}>{c.name}</button>)}</div>
+        <div className="flex flex-wrap items-center gap-3 border-y border-stone-200 py-3"><input aria-label="Search collection" placeholder="Search the collection" value={search} onChange={e=>setSearch(e.target.value)} className="min-w-0 flex-1 rounded-lg border bg-white p-3"/><select aria-label="Sort products" value={sort} onChange={e=>setSort(e.target.value)} className="rounded-lg border bg-white p-3"><option value="default">Featured order</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select><span className="text-sm text-stone-600">{visible.length} items</span></div>
+        {!visible.length && <p className="py-8 text-center">No matching items.</p>}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+          {visible.map((item, index) => (
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: index * 0.08 }}
+              transition={{ duration: 0.4, delay: Math.min(index * 0.025,0.15) }}
               whileHover={{ y: -6 }}
               key={item.id}
               
-              className={`bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-xl transition-all group flex flex-col cursor-pointer`}
+              className={`bg-white rounded-xl border border-stone-200 overflow-hidden hover:shadow-md transition-all group flex flex-col`}
             >
 
-              <div className={`relative aspect-[4/3] overflow-hidden ${'bg-stone-100'}`}>
+              <div className={`relative aspect-square overflow-hidden ${'bg-stone-100'}`}>
                 <motion.img
                   src={item.image}
+                  loading="lazy" decoding="async"
                   alt={item.name}
                   initial={{ opacity: 0, x: 24 }}
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true, amount: 0.25 }}
                   transition={{ duration: 0.45, ease: 'easeOut' }}
-                  className={`w-full h-full ${'object-cover group-hover:scale-105'} transition-transform duration-500`}
+                  className={`w-full h-full ${'object-contain group-hover:scale-105'} transition-transform duration-500`}
                 />
                 {item.price && (
                   <span className="absolute top-3 right-3 bg-stone-950/80 backdrop-blur-md text-amber-50 text-xs font-bold px-3 py-1 rounded-full border border-white/10">
@@ -268,15 +277,15 @@ export default function Merchandise() {
                   </span>
                 )}
               </div>
-              <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
+              <div className="p-3 sm:p-5 flex-1 flex flex-col justify-between space-y-3">
                 <div>
                   <h3 className="font-serif font-bold text-lg text-buddhist-burgundy group-hover:text-amber-700 transition-colors leading-snug">
-                    {item.name}
+                    {item.name}{item.parentCategoryId && ' · '+item.id.split('-').at(-1)}
                   </h3>
                   <p className="text-buddhist-gold text-xs font-semibold mt-0.5">
                     {item.count}
                   </p>
-                  <p className="text-stone-600 text-xs mt-2 leading-relaxed">
+                  <p className="text-stone-600 text-xs mt-2 leading-relaxed line-clamp-2">
                     {item.description}
                   </p>
                 </div>
@@ -297,13 +306,13 @@ export default function Merchandise() {
         whileInView={{ opacity: 1, scale: 1 }}
         viewport={{ once: true }}
         transition={{ duration: 0.5 }}
-        className="bg-stone-900 text-amber-50 rounded-3xl overflow-hidden border border-stone-800 shadow-2xl grid md:grid-cols-2 items-center"
+        className="bg-buddhist-card text-buddhist-burgundy rounded-xl overflow-hidden border border-amber-200 grid md:grid-cols-2 items-center"
       >
-        <div className="relative h-72 md:h-full bg-black">
+        <div className="relative h-72 md:h-full bg-buddhist-bg">
           <img decoding="async"
             src={featuredProduct.image}
             alt={featuredProduct.title}
-            className="w-full h-full object-cover opacity-90"
+            className="w-full h-full object-contain"
           />
           <div className="absolute top-4 left-4 bg-buddhist-gold text-stone-950 text-xs font-bold px-3 py-1 rounded-full flex items-center gap-1 uppercase tracking-wider">
             <Tag size={12} /> Featured Item
@@ -317,7 +326,7 @@ export default function Merchandise() {
             <h3 className="font-serif text-3xl font-semibold">{featuredProduct.title}</h3>
             <p className="text-2xl font-bold text-buddhist-gold pt-1">{featuredProduct.price}</p>
           </div>
-          <p className="text-stone-300 text-xs sm:text-sm leading-relaxed">
+          <p className="text-stone-700 text-xs sm:text-sm leading-relaxed">
             {featuredProduct.description}
           </p>
           <ul className="grid grid-cols-2 gap-2 text-xs text-stone-300 pt-2">
@@ -327,7 +336,7 @@ export default function Merchandise() {
               </li>
             ))}
           </ul>
-          <p className="pt-4 text-xs text-stone-400">Browse the collection above for merchandise information.</p>
+          <p className="pt-4 text-xs text-stone-600">Browse the collection above for merchandise information.</p>
         </div>
       </motion.div>
 
