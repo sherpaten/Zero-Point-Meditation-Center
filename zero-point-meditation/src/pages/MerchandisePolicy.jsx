@@ -22,7 +22,7 @@ const sections = [
     title: '3. Payment Policy',
     paragraphs: [
       'ZPMC currently accepts merchandise payments through its official Zelle payment instructions. Customers are not required to pay when initially submitting an order enquiry.',
-      'After product availability, pricing and shipping have been confirmed, ZPMC will send the customer a private payment link by email. The private payment page displays the official ZPMC Zelle QR code and the confirmed amount payable.',
+      'After product availability, pricing and shipping have been confirmed, ZPMC will send the customer a private payment link by email. The private payment page displays the available ZPMC Zelle or Venmo payment options and the confirmed amount payable.',
       'Customers must pay the exact amount stated on the payment page and upload the requested payment confirmation or proof. Uploading payment proof does not mean that payment has been received or verified.',
       'ZPMC independently verifies the transaction before marking payment as verified. An official merchandise payment receipt is issued after successful verification. Customers should retain their payment confirmation and order correspondence.',
       'Customers should use only payment instructions and QR codes provided through official ZPMC channels. ZPMC will not ask customers to share banking passwords, PINs or login credentials.'
@@ -78,7 +78,7 @@ const sections = [
   {
     title: '10. Privacy and Payment Information',
     paragraphs: [
-      'ZPMC collects and uses customer information to process merchandise enquiries, manage orders, verify payments, arrange delivery and provide customer support. Order information and payment proof are handled through the systems used by ZPMC for merchandise administration.',
+      'ZPMC collects and uses customer information to process merchandise orders, manage orders, verify payments, arrange delivery and provide customer support. Order information and payment proof are handled through the systems used by ZPMC for merchandise administration.',
       'Customers must not send passwords, banking login details, card PINs or other confidential banking credentials to ZPMC. Customer information will be handled in accordance with ZPMC’s applicable privacy practices and legal obligations.'
     ]
   },
