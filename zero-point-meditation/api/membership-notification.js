@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 
-const recipients = ['bookings@zeropointmeditationcenter.org', 'admin@zeropointmeditationcenter.org'];
+const recipients = ['bookings@zeropointmeditationcenter.org'];
 const allowedOrigins = new Set(['https://www.zeropointmeditationcenter.org','https://zeropointmeditationcenter.org','https://zero-point-meditation-center.vercel.app']);
 const plans = {
   yearly: { label:'Yearly Membership — $25/year (new-member offer: 2 years for $25)', amount:25 },
