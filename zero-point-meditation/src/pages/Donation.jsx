@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import FundraisingBanner from '../components/FundraisingBanner.jsx';
 import { Helmet } from 'react-helmet-async';
 import { Heart, Sparkles, ArrowRight, CheckCircle2 } from 'lucide-react';
-import { QRCodeSVG } from 'qrcode.react';
+import PaymentQr from '../components/PaymentQr';
 import { supabase } from '../lib/supabase';
 
 const purposes = [
@@ -145,7 +145,7 @@ export default function Donation() {
                         <p className="font-bold">Important — Verify Before Sending</p>
                         <p className="mt-1">Carefully check the recipient name and all payment details before sending money. Confirm the recipient is <strong>{isVenmo ? '@Mimilama' : 'ZERO POINT MEDITATION CENTER INC.'}</strong> before completing your {methodLabel} payment. If anything looks incorrect, do not proceed.</p>
                       </div>
-                      <div className="mx-auto mt-4 inline-flex max-w-full items-center justify-center rounded-xl bg-white p-3"><QRCodeSVG value={isVenmo ? venmoQrValue : zelleQrValue} size={260} level="H" bgColor="#ffffff" fgColor="#000000" includeMargin /></div>
+                      <div className="mx-auto mt-4 inline-flex max-w-full items-center justify-center rounded-xl bg-white p-3"><PaymentQr value={isVenmo ? venmoQrValue : zelleQrValue}/></div>
                       {isVenmo && <a href={venmoProfile} target="_blank" rel="noopener noreferrer" className="mt-3 block font-bold text-blue-700 underline">Open Venmo</a>}
                       <p className="mt-3 text-sm font-semibold text-stone-800">Recipient: {isVenmo ? '@Mimilama' : 'ZERO POINT MEDITATION CENTER INC.'}</p>
                       <div role="alert" className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-left text-sm leading-relaxed text-amber-950">

@@ -3,7 +3,7 @@ import { zelleQrValue, venmoQrValue, venmoProfile } from '../lib/paymentConfig';
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Users, X } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
-import { QRCodeSVG } from 'qrcode.react';
+import PaymentQr from './PaymentQr';
 
 export default function MembershipPrompt({ open, onClose, initialName = '', initialEmail = '', initialPhone = '', source = 'booking' }) {
   const [mode, setMode] = useState('choice');
@@ -292,7 +292,7 @@ export default function MembershipPrompt({ open, onClose, initialName = '', init
               <h4 className="font-semibold text-buddhist-burgundy">Payment and proof of payment</h4>
               <p className="text-xs leading-5 text-stone-600">Please pay the selected membership fee using Zelle or Venmo, then upload your receipt. Your payment proof is stored privately and can only be viewed by authorised ZPMC administrators.</p>
               <PaymentMethodPicker value={paymentMethod} onChange={setPaymentMethod} disabled={proofUploading||Boolean(paymentProofPath)}/><button type="button" onClick={() => setZelleQrOpen(true)} className="w-full rounded-xl border border-buddhist-burgundy bg-white px-4 py-3 font-semibold text-buddhist-burgundy hover:bg-amber-50">View {paymentMethod} Payment QR</button>
-              <div><label className="mb-1 block text-sm font-medium text-stone-700" htmlFor="invite-payment-proof">Upload payment proof (JPG, PNG, WebP, or PDF · max 10 MB)</label><input id="invite-payment-proof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={handlePaymentProofSelection} className="w-full rounded-xl border border-stone-300 bg-white px-3 py-3 text-sm" /></div>
+              <div><label className="mb-1 block text-sm font-medium text-stone-700" htmlFor="invite-payment-proof">Upload payment proof (JPG, PNG, WebP, or PDF · max 10 MB)</label><input id="invite-payment-proof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={handlePaymentProofSelection} className="block w-full rounded-xl border border-dashed border-stone-400 bg-buddhist-bg p-4 text-sm text-stone-700 file:mr-3 file:rounded-lg file:border-0 file:bg-buddhist-burgundy file:px-4 file:py-2 file:font-semibold file:text-white" /></div>
               {paymentProof && <p className="text-xs text-stone-600">Selected: {paymentProof.name}</p>}
               <button type="button" onClick={handleUploadPaymentProof} disabled={!paymentProof || proofUploading || Boolean(paymentProofPath)} className="w-full rounded-xl border border-amber-700 px-4 py-3 font-semibold text-amber-900 disabled:cursor-not-allowed disabled:opacity-50">{proofUploading ? 'Uploading receipt…' : paymentProofPath ? 'Payment proof uploaded' : 'Upload Payment Proof'}</button>
               {paymentProofPath && <p role="status" className="text-xs font-medium text-emerald-800">Payment proof uploaded successfully.</p>}
@@ -314,7 +314,7 @@ export default function MembershipPrompt({ open, onClose, initialName = '', init
           <h3 id="zelle-qr-title" className="font-serif text-xl font-semibold text-buddhist-burgundy">{paymentMethod} Payment QR</h3>
           <p className="mt-2 text-sm text-stone-600">Scan to pay Zero Point Meditation Center.</p>
           <div role="alert" className="mt-4 rounded-xl border border-red-300 bg-red-50 p-3 text-left text-sm text-red-900"><p className="font-bold">Important — Verify Before Sending</p><p className="mt-1">Carefully check the recipient name and all payment details before sending money. Confirm the recipient is <strong>{paymentMethod==='Venmo'?'@Mimilama':'ZERO POINT MEDITATION CENTER INC.'}</strong> before completing your {paymentMethod} payment. If anything looks incorrect, do not proceed.</p></div>
-          <div className="mx-auto mt-4 flex justify-center rounded-xl border border-stone-200 bg-white p-4"><QRCodeSVG value={paymentMethod==='Venmo'?venmoQrValue:zelleQrValue} size={220} level="H" includeMargin /></div>
+          <div className="mx-auto mt-4 flex justify-center rounded-xl border border-stone-200 bg-white p-4"><PaymentQr value={paymentMethod==='Venmo'?venmoQrValue:zelleQrValue}/></div>
           <p className="mt-3 text-xs text-stone-500">After payment, close this window and upload your receipt.</p>
           {paymentMethod==='Venmo' && <a href={venmoProfile} target="_blank" rel="noopener noreferrer" className="mt-3 block font-semibold text-blue-700 underline">Open Venmo</a>}<button type="button" onClick={() => setZelleQrOpen(false)} className="mt-4 w-full rounded-xl bg-buddhist-burgundy px-4 py-3 font-semibold text-white">Close</button>
         </section>
