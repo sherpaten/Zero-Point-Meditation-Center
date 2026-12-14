@@ -1,3 +1,4 @@
+import PaymentMethodPicker from './PaymentMethodPicker';
 import { zelleQrValue, venmoQrValue, venmoProfile } from '../lib/paymentConfig';
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Users, X } from 'lucide-react';
@@ -290,7 +291,7 @@ export default function MembershipPrompt({ open, onClose, initialName = '', init
             {mode === 'signup' && <section className="space-y-3 rounded-2xl border border-amber-200 bg-amber-50/70 p-4" aria-label="Payment and receipt upload">
               <h4 className="font-semibold text-buddhist-burgundy">Payment and proof of payment</h4>
               <p className="text-xs leading-5 text-stone-600">Please pay the selected membership fee using Zelle or Venmo, then upload your receipt. Your payment proof is stored privately and can only be viewed by authorised ZPMC administrators.</p>
-              <label className="mt-3 block text-sm font-semibold">Payment method<select value={paymentMethod} onChange={e=>setPaymentMethod(e.target.value)} disabled={proofUploading||Boolean(paymentProofPath)} className="mt-1 block w-full rounded-lg border border-stone-300 bg-white p-3"><option>Zelle</option><option>Venmo</option></select></label><button type="button" onClick={() => setZelleQrOpen(true)} className="w-full rounded-xl border border-buddhist-burgundy bg-white px-4 py-3 font-semibold text-buddhist-burgundy hover:bg-amber-50">View {paymentMethod} Payment QR</button>
+              <PaymentMethodPicker value={paymentMethod} onChange={setPaymentMethod} disabled={proofUploading||Boolean(paymentProofPath)}/><button type="button" onClick={() => setZelleQrOpen(true)} className="w-full rounded-xl border border-buddhist-burgundy bg-white px-4 py-3 font-semibold text-buddhist-burgundy hover:bg-amber-50">View {paymentMethod} Payment QR</button>
               <div><label className="mb-1 block text-sm font-medium text-stone-700" htmlFor="invite-payment-proof">Upload payment proof (JPG, PNG, WebP, or PDF · max 10 MB)</label><input id="invite-payment-proof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={handlePaymentProofSelection} className="w-full rounded-xl border border-stone-300 bg-white px-3 py-3 text-sm" /></div>
               {paymentProof && <p className="text-xs text-stone-600">Selected: {paymentProof.name}</p>}
               <button type="button" onClick={handleUploadPaymentProof} disabled={!paymentProof || proofUploading || Boolean(paymentProofPath)} className="w-full rounded-xl border border-amber-700 px-4 py-3 font-semibold text-amber-900 disabled:cursor-not-allowed disabled:opacity-50">{proofUploading ? 'Uploading receipt…' : paymentProofPath ? 'Payment proof uploaded' : 'Upload Payment Proof'}</button>
