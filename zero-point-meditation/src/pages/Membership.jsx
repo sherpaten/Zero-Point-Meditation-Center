@@ -1,3 +1,4 @@
+import PaymentMethodPicker from '../components/PaymentMethodPicker';
 import { zelleQrValue, venmoQrValue, venmoProfile } from '../lib/paymentConfig';
 
 import React, { useEffect, useState } from 'react';
@@ -1080,7 +1081,7 @@ export default function Membership() {
                         <option value="lifetime">Lifetime Membership — $3,000 one-time</option>
                       </select>
                       <p className="mt-2 text-xs text-stone-600">Pay using Zelle or Venmo, then upload your receipt before creating your membership.</p>
-                      <label className="mt-3 block text-sm font-semibold">Payment method<select value={paymentMethod} onChange={e=>setPaymentMethod(e.target.value)} disabled={proofUploading||Boolean(paymentProofPath)} className="mt-1 block w-full rounded-lg border border-stone-300 bg-white p-3"><option>Zelle</option><option>Venmo</option></select></label><button type="button" onClick={() => setZelleQrOpen(true)} className="mt-4 rounded-lg border border-buddhist-burgundy px-4 py-2.5 text-sm font-semibold text-buddhist-burgundy transition hover:bg-buddhist-burgundy hover:text-white">View {paymentMethod} Payment QR</button>
+                      <PaymentMethodPicker value={paymentMethod} onChange={setPaymentMethod} disabled={proofUploading||Boolean(paymentProofPath)}/><button type="button" onClick={() => setZelleQrOpen(true)} className="mt-4 rounded-lg border border-buddhist-burgundy px-4 py-2.5 text-sm font-semibold text-buddhist-burgundy transition hover:bg-buddhist-burgundy hover:text-white">View {paymentMethod} Payment QR</button>
                     </div>
                     <div>
                       <label
