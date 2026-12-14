@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 
-const recipients = ['bookings@zeropointmeditationcenter.org', 'admin@zeropointmeditationcenter.org'];
+const recipients = ['bookings@zeropointmeditationcenter.org'];
 const allowedOrigins = new Set(['https://www.zeropointmeditationcenter.org','https://zeropointmeditationcenter.org','https://zero-point-meditation-center.vercel.app']);
 const plans = {
   yearly: { label:'Yearly Membership — $25/year (new-member offer: 2 years for $25)', amount:25 },
@@ -56,7 +56,7 @@ export default async function handler(req,res) {
     const sourceRef='membership:'+memberId;
     const {error:recordError}=await supabase.from('payment_records').upsert({
       source_ref:sourceRef,payment_type:'membership',payer_name:clean(metadata.full_name,120)||name,
-      payer_email:email,amount:plan.amount,currency:'USD',payment_method:'Zelle',purpose:'Community membership payment',
+      payer_email:email,amount:plan.amount,currency:'USD',payment_method:metadata.payment_method==='Venmo'?'Venmo':'Zelle',purpose:'Community membership payment',
       membership_plan:plan.label,member_id:memberId,payment_proof_path:proofPath,status:'pending'
     },{onConflict:'source_ref',ignoreDuplicates:true});
     if(recordError){ console.error('Membership payment ledger insert failed:',recordError.message); return res.status(503).json({ok:false,recordSaved:false,error:'Your member account was created, but the payment record could not be saved. Please do not register again. Contact ZPMC before submitting another application.'}); }

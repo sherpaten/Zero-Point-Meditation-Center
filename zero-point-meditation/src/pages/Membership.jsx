@@ -1,3 +1,5 @@
+import PaymentMethodPicker from '../components/PaymentMethodPicker';
+import { zelleQrValue, venmoQrValue, venmoProfile } from '../lib/paymentConfig';
 
 import React, { useEffect, useState } from 'react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
@@ -34,8 +36,8 @@ export default function Membership() {
   const [paymentProof, setPaymentProof] = useState(null);
   const [paymentProofPath, setPaymentProofPath] = useState('');
   const [proofUploading, setProofUploading] = useState(false);
+  const [paymentMethod,setPaymentMethod] = useState('Zelle');
   const [zelleQrOpen, setZelleQrOpen] = useState(false);
-  const zelleQrValue = 'https://enroll.zellepay.com/qr-codes?data=eyJuYW1lIjoiWkVSTyBQT0lOVCBNRURJVEFUSU9OIENFTlRFUiBJTkMuIiwiYWN0aW9uIjoicGF5bWVudCIsInRva2VuIjoiNjQ2NDU2MDg0MyJ9';
 
   const [form, setForm] = useState({
     full_name: '',
@@ -324,7 +326,7 @@ export default function Membership() {
             phone: form.phone.trim(),
             country: form.country.trim(),
             membership_plan: membershipPlan,
-            payment_proof_path: paymentProofPath,
+            payment_method: paymentMethod, payment_proof_path: paymentProofPath,
           },
         },
       });
@@ -1078,8 +1080,8 @@ export default function Membership() {
                         <option value="benefactor">Benefactor Membership — $500/year</option>
                         <option value="lifetime">Lifetime Membership — $3,000 one-time</option>
                       </select>
-                      <p className="mt-2 text-xs text-stone-600">Pay using Zelle, then upload your receipt before creating your membership.</p>
-                      <button type="button" onClick={() => setZelleQrOpen(true)} className="mt-4 rounded-lg border border-buddhist-burgundy px-4 py-2.5 text-sm font-semibold text-buddhist-burgundy transition hover:bg-buddhist-burgundy hover:text-white">View Zelle Payment QR</button>
+                      <p className="mt-2 text-xs text-stone-600">Pay using Zelle or Venmo, then upload your receipt before creating your membership.</p>
+                      <PaymentMethodPicker value={paymentMethod} onChange={setPaymentMethod} disabled={proofUploading||Boolean(paymentProofPath)}/><button type="button" onClick={() => setZelleQrOpen(true)} className="mt-4 rounded-lg border border-buddhist-burgundy px-4 py-2.5 text-sm font-semibold text-buddhist-burgundy transition hover:bg-buddhist-burgundy hover:text-white">View {paymentMethod} Payment QR</button>
                     </div>
                     <div>
                       <label
@@ -1555,13 +1557,13 @@ export default function Membership() {
       {zelleQrOpen && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/70 p-4" onClick={(event) => { if (event.target === event.currentTarget) setZelleQrOpen(false); }}>
           <div role="dialog" aria-modal="true" aria-labelledby="membership-zelle-title" className="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-2xl">
-            <h2 id="membership-zelle-title" className="font-serif text-xl font-bold text-buddhist-burgundy">ZPMC Zelle Payment</h2>
-            <p className="mt-2 text-sm text-stone-600">ZERO POINT MEDITATION CENTER INC.</p>
+            <h2 id="membership-zelle-title" className="font-serif text-xl font-bold text-buddhist-burgundy">ZPMC {paymentMethod} Payment</h2>
+            <p className="mt-2 text-sm text-stone-600">{paymentMethod==='Venmo'?'@Mimilama':'ZERO POINT MEDITATION CENTER INC.'}</p>
             <div className="my-5 flex justify-center rounded-xl bg-white p-3">
-              <QRCodeSVG value={zelleQrValue} size={260} level="H" bgColor="#ffffff" fgColor="#000000" includeMargin />
+              <QRCodeSVG value={paymentMethod==='Venmo'?venmoQrValue:zelleQrValue} size={260} level="H" bgColor="#ffffff" fgColor="#000000" includeMargin />
             </div>
-            <p className="text-xs text-stone-500">Scan this QR code with your Zelle app to make your membership payment.</p>
-            <button type="button" onClick={() => setZelleQrOpen(false)} className="mt-5 w-full rounded-lg bg-buddhist-burgundy px-5 py-3 font-semibold text-white">Close</button>
+            <p className="text-xs text-stone-500">Scan this QR code with your selected payment app to make your membership payment.</p>
+            {paymentMethod==='Venmo' && <a href={venmoProfile} target="_blank" rel="noopener noreferrer" className="mt-3 block font-semibold text-blue-700 underline">Open Venmo</a>}<button type="button" onClick={() => setZelleQrOpen(false)} className="mt-5 w-full rounded-lg bg-buddhist-burgundy px-5 py-3 font-semibold text-white">Close</button>
           </div>
         </div>
       )}

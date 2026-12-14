@@ -56,7 +56,7 @@ export default async function handler(req, res) {
 
   const apiKey = process.env.RESEND_API_KEY;
   const fromEmail = process.env.BOOKING_FROM_EMAIL;
-  const teamEmails = (process.env.DONATION_TO_EMAILS || 'bookings@zeropointmeditationcenter.org,admin@zeropointmeditationcenter.org').split(',').map(x=>x.trim()).filter(Boolean);
+  const teamEmails = ['admin@zeropointmeditationcenter.org'];
   if (!apiKey || !fromEmail) return res.status(503).json({ error: 'Donation email service is not configured. Please contact info@zeropointmeditationcenter.org.' });
 
   const bankDetails = clean(process.env.DONATION_BANK_DETAILS, 5000);

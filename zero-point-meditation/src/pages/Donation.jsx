@@ -1,3 +1,5 @@
+import PaymentMethodPicker from '../components/PaymentMethodPicker';
+import { zelleQrValue, venmoQrValue, venmoProfile } from '../lib/paymentConfig';
 import React, { useState } from 'react';
 import FundraisingBanner from '../components/FundraisingBanner.jsx';
 import { Helmet } from 'react-helmet-async';
@@ -5,8 +7,6 @@ import { Heart, Sparkles, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { supabase } from '../lib/supabase';
 
-const venmoQrValue = 'https://www.paypal.com/qrcodes/venmocs/8d15965a-442d-4d19-92bf-18bf625dc2a5?created=1797184252.416623';
-const venmoProfile = 'https://account.venmo.com/u/Mimilama';
 const purposes = [
   'General support for ZPMC',
   'Support an upcoming event',
@@ -15,7 +15,6 @@ const purposes = [
   'Other'
 ];
 const amounts = ['25', '50', '100', '250', '500'];
-const zelleQrValue = 'https://enroll.zellepay.com/qr-codes?data=eyJuYW1lIjoiWkVSTyBQT0lOVCBNRURJVEFUSU9OIENFTlRFUiBJTkMuIiwiYWN0aW9uIjoicGF5bWVudCIsInRva2VuIjoiNjQ2NDU2MDg0MyJ9';
 
 export default function Donation() {
   const [form, setForm] = useState({ name: '', email: '', amount: '50', customAmount: '', purpose: purposes[0], paymentMethod: 'zelle', message: '', website: '' });
@@ -129,12 +128,7 @@ export default function Donation() {
               <div><label htmlFor="donation-message" className="mb-2 block text-sm font-semibold text-stone-700">Message (optional)</label><textarea id="donation-message" rows="3" maxLength="1500" value={form.message} onChange={(e)=>setForm({...form,message:e.target.value})} placeholder="Any note or dedication…" className="w-full rounded-xl border border-stone-300 px-4 py-3 text-sm"/></div>
               <div className="space-y-3 border-t border-stone-200 pt-5">
                 <h3 className="text-lg font-bold text-buddhist-burgundy">Choose how you would like to donate</h3>
-                <label htmlFor="donation-method" className="mb-2 block text-sm font-semibold text-stone-700">Payment method</label>
-                <select id="donation-method" value={form.paymentMethod} onChange={(e)=>{setForm({...form,paymentMethod:e.target.value});setProofFile(null);setProofPath('');setProofStatus('idle');setProofError('');}} disabled={proofStatus === 'uploading'} className="w-full rounded-xl border border-stone-300 px-4 py-3 text-sm">
-                  <option value="zelle">Zelle (recommended)</option>
-                  <option value="venmo">Venmo</option>
-                  <option value="bank_transfer">Bank transfer (ACH)</option>
-                </select>
+                <PaymentMethodPicker lowercase bankTransfer value={form.paymentMethod} disabled={proofStatus==='uploading'} onChange={value=>{setForm({...form,paymentMethod:value});setProofFile(null);setProofPath('');setProofStatus('idle');setProofError('');}}/>
                 {isDirect && (
                   <div className="rounded-2xl border border-purple-200 bg-purple-50 p-4 text-center">
                     <p className="text-sm text-stone-700">Pay using {methodLabel}. Open the QR code when you are ready to scan.</p>
