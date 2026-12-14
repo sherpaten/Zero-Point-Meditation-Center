@@ -65,7 +65,7 @@ export default function Teachings() {
       </motion.header>
 
       <nav aria-label="People sections" className="flex flex-wrap justify-center gap-x-6 gap-y-3 border-b border-stone-200 pb-5">
-        {[['president','President'],['board','Board of Directors'],['officers','Executive Officers'],['technology','Technology & Marketing'],['development','Development Team'],['spiritual-teachers','Teachers'],['advisors','Advisory Board'],['community','Community']].map(([id,label]) => <a key={id} href={'#'+id} className="border-b border-transparent py-2 text-xs font-semibold uppercase tracking-wider text-buddhist-burgundy hover:border-buddhist-gold">{label}</a>)}
+        {[['president','President'],['board','Board of Directors'],['officers','Executive Officers'],['technology','Technology & Marketing'],['development','Development Team'],['spiritual-teachers','Teachers'],['advisors','Advisory Board']].map(([id,label]) => <a key={id} href={'#'+id} className="border-b border-transparent py-2 text-xs font-semibold uppercase tracking-wider text-buddhist-burgundy hover:border-buddhist-gold">{label}</a>)}
       </nav>
       <section id="president" className="scroll-mt-28 overflow-hidden bg-[#f2e9da] p-6 sm:p-12" aria-labelledby="president-heading">
         <div className="grid items-center gap-10 md:grid-cols-[0.85fr_1.15fr]">
@@ -81,7 +81,7 @@ export default function Teachings() {
           </p>
         </div>
         <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
-          {[{name:'Aerin',image:boardPortrait0},{name:'Dorji Sherpa',image:boardPortrait1},{name:'Ellie',image:boardPortrait2,profession:'Mental Health Counselor & Psychiatrist'},{name:'Lodoe Lama',image:boardPortrait3},{name:'Subodh Rijal',image:boardPortrait4}].map(person => (
+          {[{name:'Aerin',image:boardPortrait0},{name:'Dorji Sherpa',image:boardPortrait1},{name:'Ellie',image:boardPortrait2,profession:'Mental Health Counselor & Psychiatrist'},{name:'Lodoe Lama',image:boardPortrait3},{name:'Subodh Rijal',image:boardPortrait4},{name:'Tashi Lhamo',image:tashiLhamoPhoto},{name:'Joselyn Chen',image:joselynChenPhoto}].map(person => (
             <article key={person.name} className="overflow-hidden border-b border-stone-200">
               <div className="aspect-[4/5] overflow-hidden bg-[#eee8de]">
                 <img src={person.image} alt={person.name} loading="lazy" decoding="async" className="h-full w-full object-contain" style={{ filter: "contrast(1.035) saturate(1.025)" }} />
@@ -245,34 +245,7 @@ export default function Teachings() {
       </section>
 
 
-      <section id="community" aria-labelledby="member-list-heading" className="scroll-mt-28 space-y-6">
-        <div className="border-b border-amber-200 pb-5">
-          <h2 id="member-list-heading" className="font-serif text-2xl font-semibold text-buddhist-burgundy sm:text-3xl">Members & Community</h2>
-          <p className="mt-2 text-sm text-stone-600">Our community members contribute their time, encouragement, and participation to support the center’s activities.</p>
-        </div>
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {[
-            { name: 'Jessica' },
-            { name: 'Dawa Dorje Sherpa' },
-            { name: 'Tashi Lhamo', image: tashiLhamoPhoto },
-            { name: 'JOSELYN.CHEN', image: joselynChenPhoto },
-          ].map((member) => (
-            <article key={member.name} className="overflow-hidden border-b border-stone-200 bg-transparent">
-              <div className="flex min-h-44 items-center justify-center overflow-hidden bg-stone-100">
-                {member.image ? (
-                  <img decoding="async" src={member.image} alt={member.name} loading="lazy" className="block max-h-[420px] w-full object-contain object-center" />
-                ) : (
-                  <Users size={36} strokeWidth={1.4} className="text-buddhist-burgundy/70" />
-                )}
-              </div>
-              <div className="px-1 py-5 text-left">
-                <h3 className="font-serif text-lg font-bold text-buddhist-burgundy">{member.name}</h3>
-                <span className="mt-1 block text-xs font-bold uppercase tracking-widest text-buddhist-gold">Member</span>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
+      
 
       {selectedBio && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-950/70 p-4 sm:p-6" onClick={() => setSelectedBio(null)}>
