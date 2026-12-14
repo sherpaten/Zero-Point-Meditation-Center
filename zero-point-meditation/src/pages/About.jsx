@@ -1,14 +1,13 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { motion } from 'framer-motion';
-import { Trees, Sparkles, Compass, HeartHandshake, CheckCircle2, Building2, BookOpen } from 'lucide-react';
+import { Sparkles, Compass, HeartHandshake, CheckCircle2, Building2, BookOpen } from 'lucide-react';
 
 // Local Image Imports
 import profileMain from '../assets/profile.jpg';
 import taraGoddess from '../assets/Tara Godesss.webp';
 import profile1 from '../assets/profile 1.jpg';
 import profile2 from '../assets/profile 2.jpg';
-import gegyeYongyalRinpoche from "../assets/Teams/Gegye Yongyal Rinpoche's.png";
 import journeyTeaching1 from '../assets/Teaching 1.webp';
 import journeyTeaching2 from '../assets/Teaching 2.jpg';
 import journeyTeaching3 from '../assets/Teaching 3.webp';
