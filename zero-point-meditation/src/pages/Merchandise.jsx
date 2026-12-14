@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ShoppingBag, Star, CheckCircle, Tag, X, ShieldCheck, Sparkles, HelpCircle, Heart, Compass } from 'lucide-react';
@@ -154,7 +154,8 @@ const reviews = [
 ];
 
 export default function Merchandise() {
-  const [basket,setBasket] = useState({});
+  const [basket,setBasket] = useState(()=>{try{const saved=JSON.parse(sessionStorage.getItem('zpmc-basket')||'{}');return Object.fromEntries(displayCategories.filter(x=>/^\$[\d,]+$/.test(x.price)&&Number.isInteger(saved[x.id])&&saved[x.id]>0&&saved[x.id]<=99).map(x=>[x.id,saved[x.id]]));}catch{return {};}});
+  useEffect(()=>{try{sessionStorage.setItem('zpmc-basket',JSON.stringify(basket));}catch{}},[basket]);
   const [open,setOpen] = useState(false);
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState('');
@@ -170,6 +171,7 @@ export default function Merchandise() {
       const response=await fetch('/api/merchandise',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'create_basket',items:lines.map(({id,quantity})=>({id,quantity})),...details})});
       const result=await response.json();
       if(!response.ok || !result.orderId || !result.token)throw new Error(result.error||'Unable to create order.');
+      try{sessionStorage.removeItem('zpmc-basket');}catch{}
       window.location.assign('/merchandise-payment?orderId='+encodeURIComponent(result.orderId)+'&token='+encodeURIComponent(result.token));
     }catch(err){setError(err.message);}finally{setBusy(false);}
   };
@@ -224,8 +226,8 @@ export default function Merchandise() {
       <div className="flex justify-between"><h2 className="font-serif text-2xl text-buddhist-burgundy">Your basket</h2><button onClick={()=>setOpen(false)} aria-label="Close basket"><X/></button></div>
       {!lines.length && <p>Your basket is empty.</p>}
       {lines.map(item=><div key={item.id} className="flex flex-wrap items-center gap-3 border-b pb-3"><img src={item.image} alt={item.name} className="h-16 w-16 object-contain"/><div className="flex-1"><strong>{item.name}</strong><p>${item.unit.toFixed(2)} each</p></div><button aria-label={'Decrease '+item.name} onClick={()=>change(item.id,item.quantity-1)}>−</button><span>{item.quantity}</span><button aria-label={'Increase '+item.name} onClick={()=>change(item.id,item.quantity+1)}>+</button><strong>${(item.unit*item.quantity).toFixed(2)}</strong><button onClick={()=>change(item.id,0)} className="underline">Remove</button></div>)}
-      <p className="text-lg font-bold">Items subtotal: USD {total.toFixed(2)}</p><p className="text-sm">Shipping and availability must be confirmed before payment.</p>
-      {lines.length>0 && <form onSubmit={checkout} className="grid gap-3 sm:grid-cols-2">{Object.entries(details).map(([key,value])=><label key={key} className="text-sm capitalize">{key}<input required={!['region','postalCode'].includes(key)} type={key==='email'?'email':'text'} value={value} onChange={e=>setDetails(v=>({...v,[key]:e.target.value}))} className="block w-full rounded-lg border p-2"/></label>)}{error&&<p role="alert">{error}</p>}<button disabled={busy} className="rounded-lg bg-buddhist-burgundy p-3 text-white sm:col-span-2">{busy?'Processing…':'Continue to checkout'}</button></form>}
+      <p className="text-lg font-bold">Items subtotal: USD {total.toFixed(2)}</p><p className="text-sm">Shipping and availability must be confirmed before payment. No payment is collected at this step.</p>
+      {lines.length>0 && <form onSubmit={checkout} className="grid gap-3 sm:grid-cols-2">{Object.entries(details).map(([key,value])=><label key={key} className="text-sm capitalize">{key}<input required={!['region','postalCode'].includes(key)} type={key==='email'?'email':'text'} value={value} onChange={e=>setDetails(v=>({...v,[key]:e.target.value}))} className="block w-full rounded-lg border p-2"/></label>)}<label className="sm:col-span-2 flex gap-2"><input type="checkbox" required/><span>I agree to the <a href="/merchandise-policy" target="_blank" rel="noopener noreferrer" className="underline">merchandise policy</a>.</span></label>{error&&<p role="alert">{error}</p>}<button disabled={busy} className="rounded-lg bg-buddhist-burgundy p-3 text-white sm:col-span-2">{busy?'Processing…':'Place order · confirm shipping'}</button></form>}
       </section>}
       {/* Main Categories Grid */}
       <div className="space-y-6">
