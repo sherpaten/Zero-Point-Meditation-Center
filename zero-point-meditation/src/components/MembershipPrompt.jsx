@@ -1,3 +1,4 @@
+import { zelleQrValue, venmoQrValue, venmoProfile } from '../lib/paymentConfig';
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Users, X } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
@@ -14,9 +15,7 @@ export default function MembershipPrompt({ open, onClose, initialName = '', init
   const [paymentProofPath, setPaymentProofPath] = useState('');
   const [proofUploading, setProofUploading] = useState(false);
   const [paymentMethod,setPaymentMethod] = useState('Zelle');
-  const venmoQrValue = 'https://www.paypal.com/qrcodes/venmocs/8d15965a-442d-4d19-92bf-18bf625dc2a5?created=1797184252.416623';
   const [zelleQrOpen, setZelleQrOpen] = useState(false);
-  const zelleQrValue = 'https://enroll.zellepay.com/qr-codes?data=eyJuYW1lIjoiWkVSTyBQT0lOVCBNRURJVEFUSU9OIENFTlRFUiBJTkMuIiwiYWN0aW9uIjoicGF5bWVudCIsInRva2VuIjoiNjQ2NDU2MDg0MyJ9';
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -316,7 +315,7 @@ export default function MembershipPrompt({ open, onClose, initialName = '', init
           <div role="alert" className="mt-4 rounded-xl border border-red-300 bg-red-50 p-3 text-left text-sm text-red-900"><p className="font-bold">Important — Verify Before Sending</p><p className="mt-1">Carefully check the recipient name and all payment details before sending money. Confirm the recipient is <strong>{paymentMethod==='Venmo'?'@Mimilama':'ZERO POINT MEDITATION CENTER INC.'}</strong> before completing your {paymentMethod} payment. If anything looks incorrect, do not proceed.</p></div>
           <div className="mx-auto mt-4 flex justify-center rounded-xl border border-stone-200 bg-white p-4"><QRCodeSVG value={paymentMethod==='Venmo'?venmoQrValue:zelleQrValue} size={220} level="H" includeMargin /></div>
           <p className="mt-3 text-xs text-stone-500">After payment, close this window and upload your receipt.</p>
-          {paymentMethod==='Venmo' && <a href="https://account.venmo.com/u/Mimilama" target="_blank" rel="noopener noreferrer" className="mt-3 block font-semibold text-blue-700 underline">Open Venmo</a>}<button type="button" onClick={() => setZelleQrOpen(false)} className="mt-4 w-full rounded-xl bg-buddhist-burgundy px-4 py-3 font-semibold text-white">Close</button>
+          {paymentMethod==='Venmo' && <a href={venmoProfile} target="_blank" rel="noopener noreferrer" className="mt-3 block font-semibold text-blue-700 underline">Open Venmo</a>}<button type="button" onClick={() => setZelleQrOpen(false)} className="mt-4 w-full rounded-xl bg-buddhist-burgundy px-4 py-3 font-semibold text-white">Close</button>
         </section>
       </div>}
     </div>
