@@ -1,3 +1,4 @@
+import { zelleQrValue, venmoQrValue, venmoProfile } from '../lib/paymentConfig';
 
 import React, { useEffect, useState } from 'react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
@@ -35,9 +36,7 @@ export default function Membership() {
   const [paymentProofPath, setPaymentProofPath] = useState('');
   const [proofUploading, setProofUploading] = useState(false);
   const [paymentMethod,setPaymentMethod] = useState('Zelle');
-  const venmoQrValue = 'https://www.paypal.com/qrcodes/venmocs/8d15965a-442d-4d19-92bf-18bf625dc2a5?created=1797184252.416623';
   const [zelleQrOpen, setZelleQrOpen] = useState(false);
-  const zelleQrValue = 'https://enroll.zellepay.com/qr-codes?data=eyJuYW1lIjoiWkVSTyBQT0lOVCBNRURJVEFUSU9OIENFTlRFUiBJTkMuIiwiYWN0aW9uIjoicGF5bWVudCIsInRva2VuIjoiNjQ2NDU2MDg0MyJ9';
 
   const [form, setForm] = useState({
     full_name: '',
@@ -1563,7 +1562,7 @@ export default function Membership() {
               <QRCodeSVG value={paymentMethod==='Venmo'?venmoQrValue:zelleQrValue} size={260} level="H" bgColor="#ffffff" fgColor="#000000" includeMargin />
             </div>
             <p className="text-xs text-stone-500">Scan this QR code with your selected payment app to make your membership payment.</p>
-            {paymentMethod==='Venmo' && <a href="https://account.venmo.com/u/Mimilama" target="_blank" rel="noopener noreferrer" className="mt-3 block font-semibold text-blue-700 underline">Open Venmo</a>}<button type="button" onClick={() => setZelleQrOpen(false)} className="mt-5 w-full rounded-lg bg-buddhist-burgundy px-5 py-3 font-semibold text-white">Close</button>
+            {paymentMethod==='Venmo' && <a href={venmoProfile} target="_blank" rel="noopener noreferrer" className="mt-3 block font-semibold text-blue-700 underline">Open Venmo</a>}<button type="button" onClick={() => setZelleQrOpen(false)} className="mt-5 w-full rounded-lg bg-buddhist-burgundy px-5 py-3 font-semibold text-white">Close</button>
           </div>
         </div>
       )}
