@@ -1,3 +1,4 @@
+import PaymentMethodPicker from '../components/PaymentMethodPicker';
 import { zelleQrValue, venmoQrValue, venmoProfile } from '../lib/paymentConfig';
 import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
@@ -94,7 +95,7 @@ export default function MerchandisePayment() {
       {order.status === 'awaiting_payment' && <section className="rounded-2xl border border-purple-200 bg-white p-5 text-center shadow-sm">
         <div className="flex items-center justify-center gap-2 font-bold text-buddhist-burgundy"><ShieldCheck size={19}/> Pay the confirmed amount using {method}</div>
         <p className="mt-2 text-sm text-stone-600">Choose a payment method and enter the exact confirmed total shown above.</p>
-        <label className="mt-4 block">Payment method <select value={method} disabled={uploading||submitting||Boolean(proofPath)} onChange={e=>setMethod(e.target.value)} className="rounded-lg border p-2"><option>Zelle</option><option>Venmo</option></select></label>
+        <PaymentMethodPicker value={method} onChange={setMethod} disabled={uploading||submitting||Boolean(proofPath)}/>
         <div className="mx-auto mt-4 inline-flex rounded-xl border bg-white p-3"><QRCodeSVG value={method==='Venmo'?venmoQrValue:zelleQrValue} size={250} level="H" includeMargin/></div>
         <p className="mt-3 text-sm font-semibold">Recipient: {method==='Venmo'?'@Mimilama':'ZERO POINT MEDITATION CENTER INC.'}</p>
         <p className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-left text-xs leading-relaxed text-amber-950">Before sending, confirm the recipient matches the name shown above. If the details differ, do not proceed.</p>
