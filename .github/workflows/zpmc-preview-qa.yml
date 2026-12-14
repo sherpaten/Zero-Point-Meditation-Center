@@ -1,0 +1,63 @@
+name: ZPMC preview QA
+on:
+  push:
+    branches: [feature/institutional-visual-refinement]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: zero-point-meditation
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm run build
+      - run: npm run lint
+      - run: npm install --no-save --package-lock=false @playwright/test
+      - run: npx playwright install --with-deps chromium
+      - name: Responsive smoke tests
+        run: |
+          npm run preview -- --host 127.0.0.1 > /tmp/zpmc-preview.log 2>&1 &
+          node --input-type=module <<'JS'
+          import { chromium } from '@playwright/test';
+          import { mkdir } from 'node:fs/promises';
+          const base = 'http://127.0.0.1:4173';
+          for (let i=0;i<30;i++) {
+            try { if ((await fetch(base)).ok) break; } catch {}
+            await new Promise(r=>setTimeout(r,1000));
+          }
+          await mkdir('qa-evidence', {recursive:true});
+          const browser = await chromium.launch();
+          const failures = [];
+          try {
+            for (const viewport of [{width:1440,height:900},{width:390,height:844}]) {
+              const page = await browser.newPage({viewport});
+              for (const route of ['/','/about','/services','/our-people','/events','/event-registration','/donate','/membership','/membership-registration','/merchandise','/contact']) {
+                try {
+                  const response = await page.goto(base+route);
+                  if (!response?.ok()) throw Error('HTTP '+response?.status());
+                  await page.locator('main').waitFor();
+                  await page.getByRole('status').filter({hasText:'Loading page'}).waitFor({state:'hidden'});
+                  const metrics = await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,title:document.title,main:document.querySelector('main')?.innerText?.trim().length||0}));
+                  console.log(viewport.width,route,JSON.stringify(metrics));
+                  await page.screenshot({path:'qa-evidence/'+viewport.width+'-'+(route.slice(1)||'home')+'.png',fullPage:true});
+                  if (metrics.width>metrics.viewport+2 || !metrics.main || !metrics.title) throw Error('Overflow or missing content/title');
+                  if (route==='/' && new URL(page.url()).pathname!=='/home') throw Error('Home redirect missing');
+                } catch(e) { failures.push(viewport.width+' '+route+' '+e.message); }
+              }
+              await page.close();
+            }
+          } finally { await browser.close(); }
+          if (failures.length) throw Error(failures.join('\n'));
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: responsive-qa
+          path: zero-point-meditation/qa-evidence
