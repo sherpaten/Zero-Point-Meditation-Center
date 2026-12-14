@@ -1,11 +1,10 @@
+import { zelleQrValue, venmoQrValue, venmoProfile } from '../lib/paymentConfig';
 import React, { useEffect, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { QRCodeSVG } from 'qrcode.react';
 import { CheckCircle, ShieldCheck, ShoppingBag, Lock, Truck } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
-const zelleQrValue = 'https://enroll.zellepay.com/qr-codes?data=eyJuYW1lIjoiWkVSTyBQT0lOVCBNRURJVEFUSU9OIENFTlRFUiBJTkMuIiwiYWN0aW9uIjoicGF5bWVudCIsInRva2VuIjoiNjQ2NDU2MDg0MyJ9';
-const venmoQrValue = 'https://www.paypal.com/qrcodes/venmocs/8d15965a-442d-4d19-92bf-18bf625dc2a5?created=1797184252.416623';
 const photos=import.meta.glob('../assets/Merchandise/*',{eager:true,query:'?url',import:'default'});
 function orderItems(name){
  return String(name||'').split(';').map(line=>{
@@ -99,7 +98,7 @@ export default function MerchandisePayment() {
         <div className="mx-auto mt-4 inline-flex rounded-xl border bg-white p-3"><QRCodeSVG value={method==='Venmo'?venmoQrValue:zelleQrValue} size={250} level="H" includeMargin/></div>
         <p className="mt-3 text-sm font-semibold">Recipient: {method==='Venmo'?'@Mimilama':'ZERO POINT MEDITATION CENTER INC.'}</p>
         <p className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-left text-xs leading-relaxed text-amber-950">Before sending, confirm the recipient matches the name shown above. If the details differ, do not proceed.</p>
-        {method==='Venmo' && <a href="https://account.venmo.com/u/Mimilama" target="_blank" rel="noopener noreferrer" className="mt-4 inline-block rounded-lg bg-buddhist-burgundy px-5 py-3 text-white">Open Venmo profile</a>}
+        {method==='Venmo' && <a href={venmoProfile} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block rounded-lg bg-buddhist-burgundy px-5 py-3 text-white">Open Venmo profile</a>}
         <form onSubmit={submitProof} className="mt-6 space-y-3 border-t pt-5 text-left">
           <label className="block text-sm font-semibold">Upload your {method} payment confirmation (JPG, PNG, WebP or PDF · max 10 MB)
             <input required type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={e=>uploadProof(e.target.files?.[0])} className="mt-2 block w-full text-sm"/>
