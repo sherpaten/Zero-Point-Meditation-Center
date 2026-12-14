@@ -1,3 +1,4 @@
+import PaymentMethodPicker from '../components/PaymentMethodPicker';
 import { zelleQrValue, venmoQrValue, venmoProfile } from '../lib/paymentConfig';
 import React, { useState } from 'react';
 import FundraisingBanner from '../components/FundraisingBanner.jsx';
@@ -127,12 +128,7 @@ export default function Donation() {
               <div><label htmlFor="donation-message" className="mb-2 block text-sm font-semibold text-stone-700">Message (optional)</label><textarea id="donation-message" rows="3" maxLength="1500" value={form.message} onChange={(e)=>setForm({...form,message:e.target.value})} placeholder="Any note or dedication…" className="w-full rounded-xl border border-stone-300 px-4 py-3 text-sm"/></div>
               <div className="space-y-3 border-t border-stone-200 pt-5">
                 <h3 className="text-lg font-bold text-buddhist-burgundy">Choose how you would like to donate</h3>
-                <label htmlFor="donation-method" className="mb-2 block text-sm font-semibold text-stone-700">Payment method</label>
-                <select id="donation-method" value={form.paymentMethod} onChange={(e)=>{setForm({...form,paymentMethod:e.target.value});setProofFile(null);setProofPath('');setProofStatus('idle');setProofError('');}} disabled={proofStatus === 'uploading'} className="w-full rounded-xl border border-stone-300 px-4 py-3 text-sm">
-                  <option value="zelle">Zelle (recommended)</option>
-                  <option value="venmo">Venmo</option>
-                  <option value="bank_transfer">Bank transfer (ACH)</option>
-                </select>
+                <PaymentMethodPicker lowercase bankTransfer value={form.paymentMethod} disabled={proofStatus==='uploading'} onChange={value=>{setForm({...form,paymentMethod:value});setProofFile(null);setProofPath('');setProofStatus('idle');setProofError('');}}/>
                 {isDirect && (
                   <div className="rounded-2xl border border-purple-200 bg-purple-50 p-4 text-center">
                     <p className="text-sm text-stone-700">Pay using {methodLabel}. Open the QR code when you are ready to scan.</p>
