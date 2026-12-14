@@ -13,6 +13,8 @@ export default function MembershipPrompt({ open, onClose, initialName = '', init
   const [paymentProof, setPaymentProof] = useState(null);
   const [paymentProofPath, setPaymentProofPath] = useState('');
   const [proofUploading, setProofUploading] = useState(false);
+  const [paymentMethod,setPaymentMethod] = useState('Zelle');
+  const venmoQrValue = 'https://www.paypal.com/qrcodes/venmocs/8d15965a-442d-4d19-92bf-18bf625dc2a5?created=1797184252.416623';
   const [zelleQrOpen, setZelleQrOpen] = useState(false);
   const zelleQrValue = 'https://enroll.zellepay.com/qr-codes?data=eyJuYW1lIjoiWkVSTyBQT0lOVCBNRURJVEFUSU9OIENFTlRFUiBJTkMuIiwiYWN0aW9uIjoicGF5bWVudCIsInRva2VuIjoiNjQ2NDU2MDg0MyJ9';
   const [password, setPassword] = useState('');
@@ -135,7 +137,7 @@ export default function MembershipPrompt({ open, onClose, initialName = '', init
         password,
         options: {
           emailRedirectTo: `${window.location.origin}/membership`,
-          data: { full_name: name.trim(), phone: phone.trim(), country: country.trim(), membership_plan: membershipPlan, payment_proof_path: paymentProofPath },
+          data: { full_name: name.trim(), phone: phone.trim(), country: country.trim(), membership_plan: membershipPlan, payment_method: paymentMethod, payment_proof_path: paymentProofPath },
         },
       });
       if (signupError) throw signupError;
@@ -275,7 +277,7 @@ export default function MembershipPrompt({ open, onClose, initialName = '', init
                   <li>• One butter lamp offering made in each new member’s name.</li>
                   <li>• Connection with the ZPMC community.</li>
                 </ul>
-                <p className="mt-3 text-[11px] leading-4 text-stone-500">To complete registration, pay the selected membership fee using the Zelle QR and upload your payment receipt below. Your account is created after the receipt uploads successfully.</p>
+                <p className="mt-3 text-[11px] leading-4 text-stone-500">To complete registration, pay the selected membership fee using Zelle or Venmo and upload your payment receipt below. Your account is created after the receipt uploads successfully.</p>
               </section>
             )}
             {mode === 'signup' && <>
@@ -286,10 +288,10 @@ export default function MembershipPrompt({ open, onClose, initialName = '', init
             <div><label className="mb-1 block text-sm font-medium text-stone-700" htmlFor="invite-email">Email address</label><input id="invite-email" type="email" value={email} onChange={e => setEmail(e.target.value)} required maxLength={254} autoComplete="email" className="w-full rounded-xl border border-stone-300 px-4 py-3 outline-none focus:border-amber-700"/></div>
             <div><label className="mb-1 block text-sm font-medium text-stone-700" htmlFor="invite-password">Password</label><input id="invite-password" type="password" value={password} onChange={e => setPassword(e.target.value)} required minLength={8} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} className="w-full rounded-xl border border-stone-300 px-4 py-3 outline-none focus:border-amber-700"/></div>
             {mode === 'signup' && <div><label className="mb-1 block text-sm font-medium text-stone-700" htmlFor="invite-confirm-password">Confirm password</label><input id="invite-confirm-password" type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} required minLength={8} autoComplete="new-password" className="w-full rounded-xl border border-stone-300 px-4 py-3 outline-none focus:border-amber-700"/></div>}
-            {mode === 'signup' && <section className="space-y-3 rounded-2xl border border-amber-200 bg-amber-50/70 p-4" aria-label="Zelle payment and receipt upload">
+            {mode === 'signup' && <section className="space-y-3 rounded-2xl border border-amber-200 bg-amber-50/70 p-4" aria-label="Payment and receipt upload">
               <h4 className="font-semibold text-buddhist-burgundy">Payment and proof of payment</h4>
-              <p className="text-xs leading-5 text-stone-600">Please pay the selected membership fee using Zelle, then upload your receipt. Your payment proof is stored privately and can only be viewed by authorised ZPMC administrators.</p>
-              <button type="button" onClick={() => setZelleQrOpen(true)} className="w-full rounded-xl border border-buddhist-burgundy bg-white px-4 py-3 font-semibold text-buddhist-burgundy hover:bg-amber-50">View Zelle Payment QR</button>
+              <p className="text-xs leading-5 text-stone-600">Please pay the selected membership fee using Zelle or Venmo, then upload your receipt. Your payment proof is stored privately and can only be viewed by authorised ZPMC administrators.</p>
+              <label className="mt-3 block text-sm font-semibold">Payment method<select value={paymentMethod} onChange={e=>setPaymentMethod(e.target.value)} disabled={proofUploading||Boolean(paymentProofPath)} className="mt-1 block w-full rounded-lg border border-stone-300 bg-white p-3"><option>Zelle</option><option>Venmo</option></select></label><button type="button" onClick={() => setZelleQrOpen(true)} className="w-full rounded-xl border border-buddhist-burgundy bg-white px-4 py-3 font-semibold text-buddhist-burgundy hover:bg-amber-50">View {paymentMethod} Payment QR</button>
               <div><label className="mb-1 block text-sm font-medium text-stone-700" htmlFor="invite-payment-proof">Upload payment proof (JPG, PNG, WebP, or PDF · max 10 MB)</label><input id="invite-payment-proof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={handlePaymentProofSelection} className="w-full rounded-xl border border-stone-300 bg-white px-3 py-3 text-sm" /></div>
               {paymentProof && <p className="text-xs text-stone-600">Selected: {paymentProof.name}</p>}
               <button type="button" onClick={handleUploadPaymentProof} disabled={!paymentProof || proofUploading || Boolean(paymentProofPath)} className="w-full rounded-xl border border-amber-700 px-4 py-3 font-semibold text-amber-900 disabled:cursor-not-allowed disabled:opacity-50">{proofUploading ? 'Uploading receipt…' : paymentProofPath ? 'Payment proof uploaded' : 'Upload Payment Proof'}</button>
@@ -309,12 +311,12 @@ export default function MembershipPrompt({ open, onClose, initialName = '', init
       {zelleQrOpen && <div className="fixed inset-0 z-[140] flex items-center justify-center bg-stone-950/80 p-4" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setZelleQrOpen(false); }}>
         <section role="dialog" aria-modal="true" aria-labelledby="zelle-qr-title" className="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-2xl">
           <button type="button" onClick={() => setZelleQrOpen(false)} aria-label="Close Zelle QR" className="float-right rounded-full p-2 text-stone-500 hover:bg-stone-100"><X size={19}/></button>
-          <h3 id="zelle-qr-title" className="font-serif text-xl font-semibold text-buddhist-burgundy">Zelle Payment QR</h3>
+          <h3 id="zelle-qr-title" className="font-serif text-xl font-semibold text-buddhist-burgundy">{paymentMethod} Payment QR</h3>
           <p className="mt-2 text-sm text-stone-600">Scan to pay Zero Point Meditation Center.</p>
-          <div role="alert" className="mt-4 rounded-xl border border-red-300 bg-red-50 p-3 text-left text-sm text-red-900"><p className="font-bold">Important — Verify Before Sending</p><p className="mt-1">Carefully check the recipient name and all payment details before sending money. Confirm the recipient is <strong>ZERO POINT MEDITATION CENTER INC.</strong> before completing your Zelle payment. If anything looks incorrect, do not proceed.</p></div>
-          <div className="mx-auto mt-4 flex justify-center rounded-xl border border-stone-200 bg-white p-4"><QRCodeSVG value={zelleQrValue} size={220} level="H" includeMargin /></div>
+          <div role="alert" className="mt-4 rounded-xl border border-red-300 bg-red-50 p-3 text-left text-sm text-red-900"><p className="font-bold">Important — Verify Before Sending</p><p className="mt-1">Carefully check the recipient name and all payment details before sending money. Confirm the recipient is <strong>{paymentMethod==='Venmo'?'@Mimilama':'ZERO POINT MEDITATION CENTER INC.'}</strong> before completing your {paymentMethod} payment. If anything looks incorrect, do not proceed.</p></div>
+          <div className="mx-auto mt-4 flex justify-center rounded-xl border border-stone-200 bg-white p-4"><QRCodeSVG value={paymentMethod==='Venmo'?venmoQrValue:zelleQrValue} size={220} level="H" includeMargin /></div>
           <p className="mt-3 text-xs text-stone-500">After payment, close this window and upload your receipt.</p>
-          <button type="button" onClick={() => setZelleQrOpen(false)} className="mt-4 w-full rounded-xl bg-buddhist-burgundy px-4 py-3 font-semibold text-white">Close</button>
+          {paymentMethod==='Venmo' && <a href="https://account.venmo.com/u/Mimilama" target="_blank" rel="noopener noreferrer" className="mt-3 block font-semibold text-blue-700 underline">Open Venmo</a>}<button type="button" onClick={() => setZelleQrOpen(false)} className="mt-4 w-full rounded-xl bg-buddhist-burgundy px-4 py-3 font-semibold text-white">Close</button>
         </section>
       </div>}
     </div>
