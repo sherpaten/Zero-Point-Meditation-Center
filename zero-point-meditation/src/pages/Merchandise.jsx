@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ShoppingBag, Star, CheckCircle, Tag, X, ShieldCheck, Sparkles, HelpCircle, Heart, Compass } from 'lucide-react';
@@ -160,6 +160,16 @@ export default function Merchandise() {
   const [search,setSearch]=useState('');
   const [sort,setSort]=useState('default');
   const [open,setOpen] = useState(false);
+  const dialogRef=useRef(null);
+  useEffect(()=>{
+    const dialog=dialogRef.current;
+    if(open && !dialog.open) dialog.showModal();
+    if(!open && dialog.open) dialog.close();
+    if(!open) return;
+    const previous=document.body.style.overflow;
+    document.body.style.overflow='hidden';
+    return ()=>{document.body.style.overflow=previous;};
+  },[open]);
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState('');
   const [details,setDetails] = useState({name:'',email:'',phone:'',address:'',city:'',region:'',postalCode:'',country:''});
@@ -227,13 +237,31 @@ export default function Merchandise() {
       </motion.div>
 
       <div className="sticky top-24 z-20 flex justify-end"><button type="button" onClick={()=>setOpen(!open)} className="flex gap-2 rounded-xl bg-buddhist-burgundy px-5 py-3 text-white"><ShoppingBag size={20}/> Basket ({count}) · ${total.toFixed(2)}</button></div>
-      {open && <section aria-label="Shopping basket" className="space-y-5 rounded-xl border border-amber-200 bg-white p-4 sm:p-8 shadow-sm">
-      <div className="flex justify-between"><h2 className="font-serif text-2xl text-buddhist-burgundy">Your basket</h2><button onClick={()=>setOpen(false)} aria-label="Close basket"><X/></button></div>
-      {!lines.length && <p>Your basket is empty.</p>}
-      {lines.map(item=><div key={item.id} className="flex flex-wrap items-center gap-3 border-b pb-3"><img src={item.image} alt={item.name} className="h-16 w-16 object-contain"/><div className="flex-1"><strong>{item.name}</strong><p>${item.unit.toFixed(2)} each</p></div><button aria-label={'Decrease '+item.name} onClick={()=>change(item.id,item.quantity-1)}>−</button><span>{item.quantity}</span><button aria-label={'Increase '+item.name} onClick={()=>change(item.id,item.quantity+1)}>+</button><strong>${(item.unit*item.quantity).toFixed(2)}</strong><button onClick={()=>change(item.id,0)} className="underline">Remove</button></div>)}
-      <p className="text-lg font-bold">Items subtotal: USD {total.toFixed(2)}</p><p className="text-sm">Shipping and availability must be confirmed before payment. No payment is collected at this step.</p>
-      {lines.length>0 && <form onSubmit={checkout} className="grid gap-3 sm:grid-cols-2">{Object.entries(details).map(([key,value])=><label key={key} className="text-sm capitalize">{key}<input required={!['region','postalCode'].includes(key)} type={key==='email'?'email':'text'} value={value} onChange={e=>setDetails(v=>({...v,[key]:e.target.value}))} className="block w-full rounded-lg border p-2"/></label>)}<label className="sm:col-span-2 flex gap-2"><input type="checkbox" required/><span>I agree to the <a href="/merchandise-policy" target="_blank" rel="noopener noreferrer" className="underline">merchandise policy</a>.</span></label>{error&&<p role="alert">{error}</p>}<button disabled={busy} className="rounded-lg bg-buddhist-burgundy p-3 text-white sm:col-span-2">{busy?'Processing…':'Place order · confirm shipping'}</button></form>}
-      </section>}
+      <dialog ref={dialogRef} aria-labelledby="basket-title" onCancel={e=>{e.preventDefault();if(!busy)setOpen(false);}} onClose={()=>setOpen(false)} className="fixed inset-0 m-auto h-[100dvh] max-h-[100dvh] w-full max-w-none overflow-y-auto bg-white p-0 text-stone-800 backdrop:bg-stone-950/60 sm:h-auto sm:max-h-[90dvh] sm:w-[94vw] sm:max-w-5xl sm:rounded-2xl sm:shadow-2xl">
+        <header className="sticky top-0 z-10 flex items-center justify-between border-b border-stone-200 bg-white px-5 py-4 sm:px-8">
+          <div><p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-buddhist-gold"><ShieldCheck size={16}/> ZPMC merchandise</p><h2 id="basket-title" className="mt-1 font-serif text-3xl text-buddhist-burgundy">Your checkout</h2></div>
+          <button type="button" autoFocus disabled={busy} onClick={()=>setOpen(false)} aria-label="Close checkout" className="rounded-full border border-stone-200 p-3 hover:bg-stone-100 disabled:opacity-50"><X size={20}/></button>
+        </header>
+        <div className="grid gap-0 lg:grid-cols-[1fr_1.15fr]">
+          <aside className="bg-[#FAF6F0] p-5 sm:p-8">
+            <h3 className="font-serif text-2xl text-buddhist-burgundy">Order summary</h3><p className="mt-1 text-sm text-stone-600">{count} items in your basket</p>
+            {!lines.length && <p className="mt-6">Your basket is empty.</p>}
+            {lines.map(item=><div key={item.id} className="flex items-start gap-3 border-b border-stone-200 py-4"><img src={item.image} alt={item.name} className="h-20 w-16 rounded-lg bg-white object-contain"/><div className="min-w-0 flex-1"><p className="font-semibold">{item.name} · {item.id.split('-').at(-1)}</p><p className="text-sm text-stone-600">${item.unit.toFixed(2)} each</p><div className="mt-2 flex flex-wrap items-center gap-2 text-sm"><button type="button" disabled={busy} aria-label={'Decrease '+item.name} onClick={()=>change(item.id,item.quantity-1)} className="h-8 w-8 rounded border bg-white">−</button><span>{item.quantity}</span><button type="button" disabled={busy} aria-label={'Increase '+item.name} onClick={()=>change(item.id,item.quantity+1)} className="h-8 w-8 rounded border bg-white">+</button><button type="button" disabled={busy} onClick={()=>change(item.id,0)} className="text-stone-600 underline">Remove</button></div></div><strong className="text-sm">${(item.unit*item.quantity).toFixed(2)}</strong></div>)}
+            <div className="mt-5 space-y-3 text-sm"><div className="flex justify-between"><span>Items subtotal</span><strong>USD {total.toFixed(2)}</strong></div><div className="flex justify-between"><span>Shipping</span><span>To be confirmed</span></div><div className="flex justify-between border-t border-stone-300 pt-4 font-semibold"><span>Payment due now</span><span>USD 0.00</span></div></div>
+            <p className="mt-5 rounded-lg border border-amber-200 bg-white p-3 text-xs leading-relaxed text-stone-600">Our team confirms availability and shipping before sending your final payment instructions. No payment is collected now.</p>
+            <button type="button" disabled={busy} onClick={()=>setOpen(false)} className="mt-5 text-sm font-semibold text-buddhist-burgundy underline">Continue shopping</button>
+          </aside>
+          {lines.length>0 && <form onSubmit={checkout} className="space-y-5 p-5 sm:p-8">
+            <div><p className="text-xs font-semibold uppercase tracking-widest text-buddhist-gold">Step 1 of 2</p><h3 className="mt-1 font-serif text-2xl text-buddhist-burgundy">Contact & delivery</h3><p className="mt-1 text-sm text-stone-600">Enter your details so we can confirm your order.</p></div>
+            <fieldset disabled={busy} className="grid gap-4 sm:grid-cols-2"><legend className="mb-3 text-sm font-semibold">Contact information</legend>{[['name','Full name','name','text'],['email','Email address','email','email'],['phone','Phone number','tel','tel']].map(([key,label,auto,type])=><label key={key} className={'block text-sm font-medium '+(key==='name'?'sm:col-span-2':'')}>{label}<input required type={type} autoComplete={auto} value={details[key]} onChange={e=>setDetails(v=>({...v,[key]:e.target.value}))} className="mt-1 block w-full rounded-lg border border-stone-300 bg-white px-3 py-3 focus:border-buddhist-burgundy focus:outline-none focus:ring-1 focus:ring-buddhist-burgundy"/></label>)}</fieldset>
+            <fieldset disabled={busy} className="grid gap-4 border-t border-stone-200 pt-4 sm:grid-cols-2"><legend className="pr-3 text-sm font-semibold">Shipping address</legend>{[['address','Street address','street-address'],['city','City','address-level2'],['region','State / region (optional)','address-level1'],['postalCode','Postal code (optional)','postal-code'],['country','Country','country-name']].map(([key,label,auto])=><label key={key} className={'block text-sm font-medium '+(key==='address'?'sm:col-span-2':'')}>{label}<input required={!['region','postalCode'].includes(key)} autoComplete={auto} value={details[key]} onChange={e=>setDetails(v=>({...v,[key]:e.target.value}))} className="mt-1 block w-full rounded-lg border border-stone-300 bg-white px-3 py-3 focus:border-buddhist-burgundy focus:outline-none focus:ring-1 focus:ring-buddhist-burgundy"/></label>)}</fieldset>
+            <label className="flex items-start gap-3 text-sm"><input type="checkbox" required disabled={busy} className="mt-1 accent-buddhist-burgundy"/><span>I agree to the <a href="/merchandise-policy" target="_blank" rel="noopener noreferrer" className="underline">merchandise policy</a>.</span></label>
+            {error&&<p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+            <button disabled={busy} className="w-full rounded-lg bg-buddhist-burgundy px-4 py-4 font-semibold text-white disabled:opacity-60">{busy?'Submitting order…':'Submit order for shipping confirmation'}</button>
+            <p className="text-center text-xs text-stone-500">Step 2: Review confirmed total and pay with Zelle or Venmo.</p>
+          </form>}
+        </div>
+      </dialog>
       {/* Main Categories Grid */}
       <div id="collection" className="space-y-6 scroll-mt-32">
         <div className="flex justify-between items-end border-b border-stone-200 pb-3">
