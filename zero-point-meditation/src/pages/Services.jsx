@@ -49,7 +49,7 @@ function ServiceSection({ id, eyebrow, title, description, icon, items, onAction
         {description && <p className="text-stone-600 leading-relaxed">{description}</p>}
       </div>
       <motion.div variants={{ hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.06 } } }} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.08 }} className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-        {items.map((item, index) => (
+        {items.map((item) => (
           <motion.article key={item.name} variants={{ hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0, transition: { duration: 0.35 } } }} whileHover={{ y: -5, transition: { duration: 0.18 } }} className="group relative overflow-hidden rounded-2xl border border-[#e8dcc7] bg-gradient-to-br from-[#fffdf8] via-white to-[#f8f0e3] shadow-sm transition-all duration-300 hover:border-[#c9a86a] hover:shadow-xl flex flex-col">
             <div aria-hidden="true" className="relative flex h-28 items-center justify-between overflow-hidden border-b border-[#eadfcf] bg-[radial-gradient(ellipse_at_top_left,_rgba(190,150,83,0.20),_transparent_65%),linear-gradient(135deg,_#fbf4e7,_#fffdf8_58%,_#f4ead9)] px-6">
               <div className="absolute -right-7 -top-12 h-36 w-36 rounded-full border border-[#c8a66a]/30" />
@@ -67,8 +67,8 @@ function ServiceSection({ id, eyebrow, title, description, icon, items, onAction
             {item.description && <p className="mt-3 text-sm leading-relaxed text-stone-600">{item.description}</p>}
             {item.detail && <p className="mt-3 text-sm leading-relaxed text-stone-600">{item.detail}</p>}
             <div className="mt-auto pt-5 grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => onAction('booking', item.name)} className="rounded-full bg-buddhist-burgundy px-3 py-2.5 text-xs sm:text-sm font-bold text-white transition hover:bg-red-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Book now</button>
-              <button type="button" onClick={() => onAction('inquiry', item.name)} className="rounded-full border border-buddhist-burgundy px-3 py-2.5 text-xs sm:text-sm font-bold text-buddhist-burgundy transition hover:bg-amber-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Enquire</button>
+              <button type="button" aria-label={`Book now: ${item.name}`} onClick={() => onAction('booking', item.name)} className="rounded-full bg-buddhist-burgundy px-3 py-2.5 text-xs sm:text-sm font-bold text-white transition hover:bg-red-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Book now</button>
+              <button type="button" aria-label={`Enquire: ${item.name}`} onClick={() => onAction('inquiry', item.name)} className="rounded-full border border-buddhist-burgundy px-3 py-2.5 text-xs sm:text-sm font-bold text-buddhist-burgundy transition hover:bg-amber-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">Enquire</button>
             </div>
             </div>
           </motion.article>
@@ -83,7 +83,7 @@ export default function Services() {
   const [bookingType, setBookingType] = useState('service');
   const [bookingService, setBookingService] = useState('');
   const [bookingWorkflow, setBookingWorkflow] = useState('inquiry');
-  const [activeServiceTab, setActiveServiceTab] = useState('prayer-services');
+  const [activeServiceTab, setActiveServiceTab] = useState('courses');
   const openBooking = (workflow, service) => {
     if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
       window.gtag('event', workflow === 'booking' ? 'service_booking_click' : 'service_enquiry_click', { service_name: service, booking_type: workflow, button_location: 'services_page' });
