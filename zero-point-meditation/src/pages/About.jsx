@@ -215,6 +215,7 @@ export default function About() {
             {/* Main Featured Image: profile.jpg */}
             <div className="relative rounded-3xl overflow-hidden shadow-2xl border border-stone-200 aspect-[4/5] bg-stone-100">
               <img decoding="async" 
+                loading="lazy"
                 src={profileMain} 
                 alt="H.E. Gegye Yongyal Tulku Rinpoche - Founder of Zero Point Meditation Center"
                 className="w-full h-full object-cover"
@@ -235,7 +236,8 @@ export default function About() {
             <div className="grid grid-cols-2 gap-4">
               <div className="relative rounded-2xl overflow-hidden shadow-md border border-stone-200 aspect-[4/3] bg-stone-100">
                 <img decoding="async" 
-                  src={profile1} 
+                  loading="lazy"
+                src={profile1} 
                   alt="Rinpoche conducting sacred Tibetan ceremonies"
                   className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
                 />
@@ -245,7 +247,8 @@ export default function About() {
               </div>
               <div className="relative rounded-2xl overflow-hidden shadow-md border border-stone-200 aspect-[4/3] bg-stone-100">
                 <img decoding="async" 
-                  src={profile2} 
+                  loading="lazy"
+                src={profile2} 
                   alt="Rinpoche at Global Interfaith Peace Assembly"
                   className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
                 />
@@ -332,9 +335,9 @@ export default function About() {
               <span className="text-buddhist-gold font-bold text-[11px] uppercase tracking-wider block">
                 {proj.role}
               </span>
-              <h4 className="font-serif font-bold text-base text-amber-50 leading-snug">
+              <h3 className="font-serif font-bold text-base text-amber-50 leading-snug">
                 {proj.name}
-              </h4>
+              </h3>
               <p className="text-stone-400 text-xs leading-relaxed">
                 {proj.detail}
               </p>
