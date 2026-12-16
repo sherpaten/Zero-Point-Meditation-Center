@@ -23,6 +23,7 @@ import zoeLiangPhoto from '../assets/Teams/Zoe Liang.jpeg';
 import shirleyHuangPhoto from '../assets/Teams/Shirley Huang.jpeg';
 import tashiLhamoPhoto from '../assets/Teams/Tashi Lhamo.jpeg';
 import joselynChenPhoto from '../assets/Teams/JOSELYN.CHEN.jpeg';
+import karmaDawaPhoto from '../assets/Teams/Karma Dawa .jpeg';
 
 export default function Teachings() {
   const [bookingOpen, setBookingOpen] = useState(false);
@@ -81,7 +82,7 @@ export default function Teachings() {
           </p>
         </div>
         <div className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
-          {[{name:'Aerin',image:boardPortrait0},{name:'Dorji Sherpa',image:boardPortrait1},{name:'Ellie',image:boardPortrait2,profession:'Mental Health Counselor & Psychiatrist'},{name:'Lodoe Lama',image:boardPortrait3},{name:'Subodh Rijal',image:boardPortrait4},{name:'Tashi Lhamo',image:tashiLhamoPhoto},{name:'Joselyn Chen',image:joselynChenPhoto}].map(person => (
+          {[{name:'Aerin',image:boardPortrait0},{name:'Dorji Sherpa',image:boardPortrait1},{name:'Ellie',image:boardPortrait2,profession:'Mental Health Counselor & Psychiatrist'},{name:'Lodoe Lama',image:boardPortrait3},{name:'Subodh Rijal',image:boardPortrait4},{name:'Tashi Lhamo',image:tashiLhamoPhoto},{name:'Joselyn Chen',image:joselynChenPhoto},{name:'Karma Dawa',image:karmaDawaPhoto}].map(person => (
             <article key={person.name} className="overflow-hidden border-b border-stone-200">
               <div className="aspect-[4/5] overflow-hidden bg-[#eee8de]">
                 <img src={person.image} alt={person.name} loading="lazy" decoding="async" className="h-full w-full object-contain" style={{ filter: "contrast(1.035) saturate(1.025)" }} />
