@@ -50,19 +50,19 @@ export default async function handler(req, res) {
   const paymentMethod = clean(body.paymentMethod, 30);
   const message = clean(body.message, 1500);
   const paymentProofPath = clean(body.paymentProofPath, 300);
-  if (name.length < 2 || !validEmail(email) || !/^\d{1,8}(\.\d{1,2})?$/.test(amount) || Number(amount) <= 0 || !purposes.has(purpose) || !['bank_transfer', 'zelle'].includes(paymentMethod) || (paymentMethod === 'zelle' && (!paymentProofPath.startsWith('donations/') || paymentProofPath.includes('..')))) {
+  if (name.length < 2 || !validEmail(email) || !/^\d{1,8}(\.\d{1,2})?$/.test(amount) || Number(amount) <= 0 || !purposes.has(purpose) || !['bank_transfer', 'zelle', 'venmo'].includes(paymentMethod) || (['zelle', 'venmo'].includes(paymentMethod) && (!paymentProofPath.startsWith('donations/') || paymentProofPath.includes('..')))) {
     return res.status(400).json({ error: 'Please provide a valid name, email, amount, and donation purpose.' });
   }
 
   const apiKey = process.env.RESEND_API_KEY;
   const fromEmail = process.env.BOOKING_FROM_EMAIL;
-  const teamEmails = (process.env.DONATION_TO_EMAILS || 'bookings@zeropointmeditationcenter.org,admin@zeropointmeditationcenter.org').split(',').map(x=>x.trim()).filter(Boolean);
+  const teamEmails = ['admin@zeropointmeditationcenter.org'];
   if (!apiKey || !fromEmail) return res.status(503).json({ error: 'Donation email service is not configured. Please contact info@zeropointmeditationcenter.org.' });
 
   const bankDetails = clean(process.env.DONATION_BANK_DETAILS, 5000);
   const zelleDetails = clean(process.env.DONATION_ZELLE_DETAILS, 2000);
-  const paymentDetails = paymentMethod === 'zelle' ? zelleDetails : bankDetails;
-  const paymentLabel = paymentMethod === 'zelle' ? 'Zelle' : 'Bank transfer (ACH)';
+  const paymentDetails = paymentMethod === 'venmo' ? 'Your Venmo payment submission is pending manual verification by ZPMC. Please do not pay again.' : paymentMethod === 'zelle' ? zelleDetails : bankDetails;
+  const paymentLabel = paymentMethod === 'venmo' ? 'Venmo' : paymentMethod === 'zelle' ? 'Zelle' : 'Bank transfer (ACH)';
   const instructions = paymentDetails || 'Our team will follow up by email with payment details and instructions to complete your donation.';
   const donorText = [
     'Dear ' + name + ',',
@@ -110,12 +110,12 @@ export default async function handler(req, res) {
       currency: 'USD',
       payment_method: paymentLabel,
       purpose,
-      payment_proof_path: paymentMethod === 'zelle' ? paymentProofPath : null,
+      payment_proof_path: ['zelle', 'venmo'].includes(paymentMethod) ? paymentProofPath : null,
       status: 'pending'
     });
     if (recordError) { console.error('Donation payment ledger insert failed:', recordError.message); return res.status(503).json({ error: 'Your donation request could not be recorded securely. Please contact ZPMC before trying again.' }); }
     let paymentProofLink = '';
-    if (paymentMethod === 'zelle') {
+    if (['zelle', 'venmo'].includes(paymentMethod)) {
       const { data: proofData, error: proofError } = await supabase.storage.from('membership-payment-proofs').createSignedUrl(paymentProofPath, 7 * 24 * 60 * 60);
       if (proofError || !proofData?.signedUrl) throw proofError || new Error('Could not create donation proof link.');
       paymentProofLink = proofData.signedUrl;
