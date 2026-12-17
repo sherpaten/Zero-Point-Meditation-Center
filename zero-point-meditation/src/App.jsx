@@ -24,6 +24,7 @@ const MerchandisePolicy = lazy(() => import('./pages/MerchandisePolicy.jsx'));
 const Contact = lazy(() => import('./pages/Contact.jsx'));
 const Services = lazy(() => import('./pages/Services.jsx'));
 
+const Checkout = lazy(() => import('./pages/Checkout.jsx'));
 const Donation = lazy(() => import('./pages/Donation.jsx'));
 const Membership = lazy(() => import('./pages/Membership.jsx'));
 const MembershipRegistration = lazy(() => import('./pages/MembershipRegistration.jsx'));
@@ -52,7 +53,7 @@ function SiteLayout() {
     <div
       className={'relative z-10 flex min-h-screen flex-col justify-between bg-buddhist-bg font-sans text-buddhist-charcoal selection:bg-buddhist-gold-light selection:text-buddhist-burgundy'}
     >
-      {(!isPublicPage || pathname === '/membership' || pathname === '/merchandise-payment') && <Helmet><meta name="robots" content="noindex, nofollow" /></Helmet>}
+      {(!isPublicPage || pathname === '/membership' || pathname === '/merchandise-payment' || pathname === '/checkout') && <Helmet><meta name="robots" content="noindex, nofollow" /></Helmet>}
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[150] focus:bg-white focus:p-3">Skip to main content</a>
       {pathname === '/home' && (
         <Suspense fallback={null}>
@@ -82,6 +83,7 @@ function SiteLayout() {
             <Route path="/home" element={<Home />} />
             <Route path="/about" element={<About />} />
             <Route path="/services" element={<Services />} />
+            <Route path="/checkout" element={<Checkout />} />
             <Route path="/donate" element={<Donation />} />
             <Route path="/membership" element={<Membership />} />
             <Route path="/membership-registration" element={<MembershipRegistration />} />
