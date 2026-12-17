@@ -56,7 +56,16 @@ export default async function handler(req, res) {
     const action = clean(body.action,30);
     if (clean(body.website,200)) return res.status(200).json({ok:true});
 
-    if (action === 'create_order') {
+    if (action === 'create_order' || action === 'create_basket') {
+      let basketTotal = null;
+      if(action==='create_basket'){
+        const catalog=Object.fromEntries([['108-bead-malas',[550,423,575,423,400,575,470,510,423],'108-Bead Mala'],['modern-art',[2700,2200,750,700,1500,699,1200],'Modern Art']].flatMap(([prefix,prices,name])=>prices.map((price,i)=>[prefix+'-'+(i+1),{price,name:name+' #'+(i+1)}])));
+        if(!Array.isArray(body.items)||!body.items.length||body.items.length>16||new Set(body.items.map(x=>x?.id)).size!==body.items.length||body.items.some(x=>!x||!Object.hasOwn(catalog,x.id)||!Number.isInteger(x.quantity)||x.quantity<1||x.quantity>99))return res.status(400).json({error:'Invalid basket items.'});
+        const lines=body.items.map(x=>({...catalog[x.id],quantity:x.quantity}));
+        const summary=lines.map(x=>x.name+' × '+x.quantity).join('; ');
+        if(summary.length>160)return res.status(400).json({error:'Please split this basket into smaller orders.'});
+        basketTotal=lines.reduce((sum,x)=>sum+x.price*x.quantity,0);body.product=summary;body.price='USD '+basketTotal.toFixed(2);body.quantity=1;
+      }
       const product = clean(body.product,160), listedPrice = clean(body.price,80);
       const name = clean(body.name,120), emailAddress = clean(body.email,254).toLowerCase();
       const phone = clean(body.phone,40), address = clean(body.address,180), city = clean(body.city,100);
@@ -67,7 +76,8 @@ export default async function handler(req, res) {
       }
       const {data:order,error} = await supabase.from('merchandise_orders').insert({
         product_name:product, listed_price:listedPrice, quantity, payer_name:name, payer_email:emailAddress,
-        phone, delivery_address:{address,city,region,postalCode,country}
+        phone, delivery_address:{address,city,region,postalCode,country},
+        ...(basketTotal!==null?{status:'awaiting_payment',currency:'USD',item_amount:basketTotal,shipping_amount:0,total_amount:basketTotal}:{})
       }).select('id,public_token').single();
       if (error) throw error;
       const addressText = [address,city,region,postalCode,country].filter(Boolean).join(', ');
@@ -76,15 +86,15 @@ export default async function handler(req, res) {
         'New ZPMC merchandise order request','',
         'Order ID: '+order.id,'Product: '+product,'Quantity: '+quantity,'Listed price: '+(listedPrice || 'To confirm'),
         'Customer: '+name,'Email: '+emailAddress,'Phone: '+phone,'Delivery address: '+addressText,'',
-        'Please confirm stock, item price and shipping in Merchandise Orders Admin. The customer must not pay until the final amount is confirmed.',
+        basketTotal!==null?'Customer may pay the listed total immediately. Check availability and arrange a refund if unavailable.':'Please confirm stock, item price and shipping before payment.',
         siteUrl+'/merchandise-admin'
       ].join('\n');
       const customerText = [
         'Hello '+name+',','',
         'We received your merchandise order request at Zero Point Meditation Center.',
         'Order reference: '+order.id,'Item: '+product,'Quantity: '+quantity,
-        'The centre will confirm availability, final item price and shipping. Please do not send payment yet.',
-        'You can use this private order link to view the confirmation and pay once the final amount is approved:',
+        basketTotal!==null?'Your total is USD '+basketTotal.toFixed(2)+'. Shipping is included. If an item is unavailable, ZPMC will arrange a refund.':'The centre will confirm availability, final item price and shipping. Please do not send payment yet.',
+        basketTotal!==null?'Use this private link to pay and upload your payment confirmation:':'Use this private link to pay once the final amount is approved:',
         customerLink,'',
         'This is an order acknowledgement, not a payment receipt.'
       ].join('\n');
@@ -116,6 +126,8 @@ export default async function handler(req, res) {
     }
 
     if (action === 'submit_payment') {
+      const method = body.paymentMethod || 'Zelle';
+      if (!['Zelle','Venmo'].includes(method)) return res.status(400).json({error:'Invalid payment method.'});
       const id = clean(body.orderId,50), token = clean(body.token,50), proofPath = clean(body.paymentProofPath,400);
       const order = await findPublicOrder(supabase,id,token);
       if (!order) return res.status(404).json({error:'Order not found.'});
@@ -124,7 +136,7 @@ export default async function handler(req, res) {
       const sourceRef = 'merchandise:'+id;
       const {data:payment,error:paymentError} = await supabase.from('payment_records').upsert({
         source_ref:sourceRef,payment_type:'merchandise',payer_name:order.payer_name,payer_email:order.payer_email,
-        amount:order.total_amount,currency:order.currency || 'USD',payment_method:'Zelle',
+        amount:order.total_amount,currency:order.currency || 'USD',payment_method:method,
         purpose:'Merchandise order '+id+' — '+order.product_name+' × '+order.quantity,
         payment_proof_path:proofPath,status:'pending'
       },{onConflict:'source_ref',ignoreDuplicates:true}).select('id,status').maybeSingle();
@@ -139,7 +151,7 @@ export default async function handler(req, res) {
       const {error:updateError} = await supabase.from('merchandise_orders').update({status:'payment_submitted',payment_record_id:paymentRecord.id,updated_at:new Date().toISOString()}).eq('id',id).eq('status','awaiting_payment');
       if (updateError) throw updateError;
       try {
-        await email({to:[adminEmail],reply_to:order.payer_email,subject:'Merchandise payment proof submitted',text:'A customer submitted Zelle payment proof for merchandise order '+id+'.\nCustomer: '+order.payer_name+' ('+order.payer_email+')\nAmount expected: '+order.currency+' '+Number(order.total_amount).toFixed(2)+'\nReview in '+siteUrl+'/merchandise-admin and verify the payment in Merchandise Payment Receipts.'});
+        await email({to:[adminEmail],reply_to:order.payer_email,subject:'Merchandise payment proof submitted',text:'A customer submitted '+method+' payment proof for merchandise order '+id+'.\nCustomer: '+order.payer_name+' ('+order.payer_email+')\nAmount expected: '+order.currency+' '+Number(order.total_amount).toFixed(2)+'\nReview in '+siteUrl+'/merchandise-admin and verify the payment in Merchandise Payment Receipts.'});
       } catch (mailError) { console.error('Merchandise payment notification failed:',mailError); }
       return res.status(200).json({ok:true});
     }
