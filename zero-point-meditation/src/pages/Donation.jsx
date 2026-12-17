@@ -108,10 +108,10 @@ export default function Donation() {
               <div>
                 <label className="mb-2 block text-sm font-semibold text-stone-700">Donation amount (USD)</label>
                 <div className="grid grid-cols-2 gap-2 min-[380px]:grid-cols-3 sm:grid-cols-5">
-                  {amounts.map((value) => <button key={value} type="button" onClick={() => setForm({...form, amount:value})} className={`rounded-xl border px-3 py-2.5 text-sm font-bold ${form.amount===value?'border-buddhist-burgundy bg-amber-50 text-buddhist-burgundy':'border-stone-200 text-stone-700 hover:border-amber-400'}`}>{'$'}{value}</button>)}
-                  <button type="button" onClick={() => setForm({...form, amount:'custom'})} className={`rounded-xl border px-3 py-2.5 text-sm font-bold ${form.amount==='custom'?'border-buddhist-burgundy bg-amber-50 text-buddhist-burgundy':'border-stone-200 text-stone-700 hover:border-amber-400'}`}>Other</button>
+                  {amounts.map((value) => <button key={value} type="button" aria-pressed={form.amount === value} onClick={() => setForm({...form, amount:value})} className={`rounded-xl border px-3 py-2.5 text-sm font-bold ${form.amount===value?'border-buddhist-burgundy bg-amber-50 text-buddhist-burgundy':'border-stone-200 text-stone-700 hover:border-amber-400'}`}>{'$'}{value}</button>)}
+                  <button type="button" aria-pressed={form.amount === 'custom'} onClick={() => setForm({...form, amount:'custom'})} className={`rounded-xl border px-3 py-2.5 text-sm font-bold ${form.amount==='custom'?'border-buddhist-burgundy bg-amber-50 text-buddhist-burgundy':'border-stone-200 text-stone-700 hover:border-amber-400'}`}>Other</button>
                 </div>
-                {form.amount === 'custom' && <input required type="number" min="1" step="0.01" value={form.customAmount} onChange={(e)=>setForm({...form,customAmount:e.target.value})} placeholder="Enter amount in USD" className="mt-3 w-full rounded-xl border border-stone-300 px-4 py-3 text-sm focus:border-buddhist-gold focus:outline-none"/>}
+                {form.amount === 'custom' && <input required aria-label="Custom donation amount in USD" type="number" min="1" step="0.01" value={form.customAmount} onChange={(e)=>setForm({...form,customAmount:e.target.value})} placeholder="Enter amount in USD" className="mt-3 w-full rounded-xl border border-stone-300 px-4 py-3 text-sm focus:border-buddhist-gold focus:outline-none"/>}
               </div>
               <div>
                 <label htmlFor="donation-purpose" className="mb-2 block text-sm font-semibold text-stone-700">Donation purpose</label>
@@ -137,7 +137,7 @@ export default function Donation() {
                 )}
                 {zelleQrOpen && (
                   <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4" role="presentation" onClick={() => setZelleQrOpen(false)}>
-                    <div role="dialog" aria-modal="true" aria-labelledby="zelle-qr-title" className="relative w-full max-w-md rounded-2xl bg-white p-5 text-center shadow-2xl sm:p-7" onClick={(event) => event.stopPropagation()}>
+                    <div role="dialog" aria-modal="true" aria-labelledby="zelle-qr-title" className="relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-2xl bg-white p-5 text-center shadow-2xl sm:p-7" onClick={(event) => event.stopPropagation()}>
                       <button type="button" onClick={() => setZelleQrOpen(false)} aria-label="Close Zelle QR popup" className="absolute right-3 top-3 inline-flex h-10 w-10 items-center justify-center rounded-full text-2xl text-stone-600 hover:bg-stone-100 focus:outline-none focus:ring-2 focus:ring-purple-500">&times;</button>
                       <h3 id="zelle-qr-title" className="pr-8 text-lg font-bold text-stone-900">Donate with Zelle</h3>
                       <p className="mt-2 text-sm text-stone-600">Scan this QR code using your banking app.</p>
@@ -145,12 +145,9 @@ export default function Donation() {
                         <p className="font-bold">Important — Verify Before Sending</p>
                         <p className="mt-1">Carefully check the recipient name and all payment details before sending money. Confirm the recipient is <strong>ZERO POINT MEDITATION CENTER INC.</strong> before completing your Zelle payment. If anything looks incorrect, do not proceed.</p>
                       </div>
-                      <div className="mx-auto mt-4 inline-flex max-w-full items-center justify-center rounded-xl bg-white p-3"><QRCodeSVG value={zelleQrValue} size={260} level="H" bgColor="#ffffff" fgColor="#000000" includeMargin /></div>
+                      <div className="mx-auto mt-4 inline-flex max-w-full items-center justify-center rounded-xl bg-white p-3"><QRCodeSVG value={zelleQrValue} size={260} style={{ maxWidth: '100%', height: 'auto' }} level="H" bgColor="#ffffff" fgColor="#000000" includeMargin /></div>
                       <p className="mt-3 text-sm font-semibold text-stone-800">Recipient: ZERO POINT MEDITATION CENTER INC.</p>
-                      <div role="alert" className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-left text-sm leading-relaxed text-amber-950">
-                        <p className="font-bold">Important — Verify Before Sending</p>
-                        <p className="mt-1">Carefully check the recipient name and all payment details before sending money. Confirm the recipient is <strong>ZERO POINT MEDITATION CENTER INC.</strong> before completing your Zelle payment. If anything looks incorrect, do not proceed.</p>
-                      </div>
+                      
                     </div>
                   </div>
                 )}
