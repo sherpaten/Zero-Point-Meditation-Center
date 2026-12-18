@@ -37,7 +37,7 @@ jobs:
           try {
             for (const viewport of [{width:1440,height:900},{width:390,height:844}]) {
               const page = await browser.newPage({viewport});
-              for (const route of ['/','/about','/services','/our-people','/events','/event-registration','/donate','/membership','/membership-registration','/merchandise','/contact']) {
+              for (const route of ['/','/about','/services','/our-people','/events','/event-registration','/donate','/membership','/membership-registration','/merchandise','/merchandise-policy','/checkout','/contact']) {
                 try {
                   const response = await page.goto(base+route);
                   if (!response?.ok()) throw Error('HTTP '+response?.status());
