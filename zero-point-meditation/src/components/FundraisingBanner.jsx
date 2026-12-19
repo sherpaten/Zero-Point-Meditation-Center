@@ -11,7 +11,7 @@ export default function FundraisingBanner({ compact = false }) {
       <div className="grid items-center gap-0 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
         <img src={lampPhoto} alt="Traditional Buddhist butter lamps" loading="lazy" className={compact ? 'h-40 w-full object-cover md:h-full' : 'h-56 w-full object-cover md:h-full'} />
         <div className="space-y-3 p-5 sm:p-8">
-          <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#a4772d]"><HeartHandshake size={16}/> December 18 · Boudhanath Stupa</span>
+          <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#a4772d]"><HeartHandshake size={16}/> {fundraiser.eventDate} · Boudhanath Stupa</span>
           <h2 id="fundraising-campaign-heading" className="font-serif text-2xl font-bold text-[#641a29] sm:text-3xl">{fundraiser.title}</h2>
           <p className="font-serif italic text-[#641a29]">{fundraiser.subtitle}</p>
           <p className="text-sm leading-relaxed text-stone-700">{fundraiser.description}</p>
