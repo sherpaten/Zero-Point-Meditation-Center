@@ -102,10 +102,10 @@ export default function About() {
           <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-stone-900">
             A Peaceful Refuge for Mind-Training & Awareness
           </h2>
-          <p className="text-stone-700 text-xs sm:text-sm leading-relaxed">
+          <p className="text-stone-700 text-sm sm:text-base leading-relaxed">
             We spend time caring for our bodies through rest, nourishment, and movement. Our minds also need care, attention, and space to settle. We believe a healthy life includes opportunities to pause, reflect, and nurture inner balance.
           </p>
-          <p className="text-stone-700 text-xs sm:text-sm leading-relaxed">
+          <p className="text-stone-700 text-sm sm:text-base leading-relaxed">
             Through meditation, Buddhist teachings, and community gatherings, we invite people to slow down, breathe, and reconnect with awareness, compassion, and the peaceful Buddha-nature within. Buddhist practice is at the heart of our work, while kindness, respect, and interfaith understanding shape how we welcome the wider community.
           </p>
         </div>
@@ -169,15 +169,15 @@ export default function About() {
               </div>
             </div>
             <div className="flex flex-col justify-center p-7 sm:p-10 space-y-5">
-              <div className="space-y-3">
+              <div className="space-y-3" aria-live="polite" aria-atomic="true">
                 <span className="text-buddhist-gold text-xs font-bold uppercase tracking-[0.18em]">Our story, year by year</span>
                 <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-buddhist-burgundy">{currentJourney.title}</h3>
                 <p className="text-stone-600 text-sm sm:text-base leading-relaxed">{currentJourney.detail}</p>
               </div>
-              <div className="flex items-center justify-between gap-3 pt-2">
-                <div className="flex gap-2" aria-label="Choose a journey year">
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <div className="flex gap-0" role="group" aria-label="Choose a journey year">
                   {journeySlides.map((slide, index) => (
-                    <button key={slide.year} type="button" onClick={() => setJourneyIndex(index)} aria-label={`Show ${slide.year}`} aria-pressed={journeyIndex === index} className={`h-2.5 rounded-full transition-all ${journeyIndex === index ? 'w-8 bg-buddhist-burgundy' : 'w-2.5 bg-stone-300 hover:bg-buddhist-gold'}`} />
+                    <button key={slide.year} type="button" onClick={() => setJourneyIndex(index)} aria-label={`Show ${slide.year}`} aria-pressed={journeyIndex === index} className="flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-buddhist-burgundy"><span aria-hidden="true" className={`h-2.5 rounded-full transition-all ${journeyIndex === index ? 'w-8 bg-buddhist-burgundy' : 'w-2.5 bg-stone-300 hover:bg-buddhist-gold'}`} /></button>
                   ))}
                 </div>
                 <div className="flex gap-2">
@@ -277,7 +277,7 @@ export default function About() {
             </div>
 
             {/* Narrative Body Text */}
-            <div className="space-y-4 text-stone-700 text-xs sm:text-sm leading-relaxed">
+            <div className="space-y-4 text-stone-700 text-sm sm:text-base leading-relaxed">
               <p>
                 As an ordained Buddhist teacher and lineage holder in both Kagyu and Nyingma traditions, Rinpoche established <strong>Zero Point Meditation Center</strong> to provide an authentic sanctuary for meditation, intellectual study, and emotional healing.
               </p>
@@ -321,7 +321,7 @@ export default function About() {
           <h2 className="font-serif text-3xl font-semibold">
             Affiliated Centers & Humanitarian Initiatives
           </h2>
-          <p className="text-stone-300 text-xs sm:text-sm leading-relaxed">
+          <p className="text-stone-300 text-sm sm:text-base leading-relaxed">
             Under Rinpoche's leadership, Zero Point Meditation Center collaborates with global monastic seats and NGOs to preserve Tibetan heritage and support community welfare worldwide.
           </p>
         </div>
