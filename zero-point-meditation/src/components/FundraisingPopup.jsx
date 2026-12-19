@@ -4,7 +4,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import { fundraiser, isFundraiserActive } from '../lib/fundraiser.js';
 import lampPhoto from '../assets/Merchandise/Butter lamp.jpg';
 
-const dismissedKey = 'zpmc-dec18-fundraiser-dismissed';
+const dismissedKey = 'zpmc-newyear-2027-fundraiser-dismissed';
 
 export default function FundraisingPopup() {
   const [visible, setVisible] = useState(false);
