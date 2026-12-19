@@ -49,9 +49,11 @@ jobs:
                     return !!main?.innerText?.trim() && !main.querySelector('[role="status"]')?.textContent?.includes('Loading page');
                   });
                   const metrics = await page.evaluate(()=>({width:document.documentElement.scrollWidth,viewport:innerWidth,title:document.title,main:document.querySelector('main')?.innerText?.trim().length||0}));
+                  // Helmet schedules head updates on animation frames; sample after paint.
+                  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
                   const timing = await page.evaluate(() => {
                     const nav = performance.getEntriesByType('navigation')[0];
-                    return {domContentLoadedMs:nav?.domContentLoadedEventEnd,loadMs:nav?.loadEventEnd,transferBytes:nav?.transferSize,description:document.querySelector('meta[name="description"]')?.content||'',canonical:document.querySelector('link[rel="canonical"]')?.href||''};
+                    return {domContentLoadedMs:nav?.domContentLoadedEventEnd,loadMs:nav?.loadEventEnd,transferBytes:nav?.transferSize,description:document.querySelector('meta[name="description"]')?.content||'',descriptions:[...document.querySelectorAll('meta[name="description"]')].map(el=>({content:el.content,helmet:el.getAttribute('data-react-helmet')})),canonical:document.querySelector('link[rel="canonical"]')?.href||''};
                   });
                   console.log(viewport.width,route,JSON.stringify({...metrics,...timing}));
                   await page.screenshot({path:'qa-evidence/'+viewport.width+'-'+(route.slice(1)||'home')+'.png',fullPage:true});
