@@ -7,6 +7,7 @@ import AssistantChat from '../components/AssistantChat';
 export default function Contact() {
   const [formData, setFormData] = useState({ name: '', email: '', subject: 'General Inquiry', message: '' });
   const [submitted, setSubmitted] = useState(false);
+  const [preparedUrl, setPreparedUrl] = useState('');
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -21,6 +22,7 @@ export default function Contact() {
       formData.message
     ].join('\n');
     const whatsappUrl = `https://wa.me/16464560843?text=${encodeURIComponent(message)}`;
+    setPreparedUrl(whatsappUrl);
     window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
     setSubmitted(true);
   };
@@ -113,9 +115,9 @@ export default function Contact() {
               </div>
               <h3 className="font-serif text-2xl font-semibold text-stone-900">Your message is ready</h3>
               <p className="text-stone-600 text-xs max-w-sm">
-                Thank you for contacting Zero Point Meditation Center. WhatsApp has opened with your message prepared. Please review it and tap Send in WhatsApp to deliver it to our team.
+                Thank you for contacting Zero Point Meditation Center. Your message is prepared for WhatsApp. If WhatsApp did not open, use the link below. Please review it and tap Send in WhatsApp to deliver it to our team.
               </p>
-              <a href="https://wa.me/16464560843" target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-buddhist-burgundy underline">
+              <a href={preparedUrl} target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-buddhist-burgundy underline">
                 Open WhatsApp again
               </a>
             </div>
