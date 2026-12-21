@@ -107,7 +107,7 @@ export default function Contact() {
         {/* Right Column: Interactive Form */}
         <div className="md:col-span-7 min-w-0 bg-white p-5 sm:p-8 rounded-xl border border-stone-200 shadow-sm">
           {submitted ? (
-            <div className="h-full flex flex-col items-center justify-center text-center space-y-4 py-12">
+            <div role="status" className="h-full flex flex-col items-center justify-center text-center space-y-4 py-12">
               <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
                 <Sparkles size={28} />
               </div>
@@ -127,6 +127,7 @@ export default function Contact() {
                   <input
                     id="contact-name"
                     name="name"
+                    autoComplete="name"
                     type="text"
                     required
                     placeholder="Full Name"
@@ -140,12 +141,13 @@ export default function Contact() {
                   <input
                     id="contact-email"
                     name="email"
+                    autoComplete="email"
                     type="email"
                     required
                     placeholder="email@example.com"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-xs focus:ring-2 focus:ring-buddhist-gold focus:outline-none"
+                    className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-base focus:ring-2 focus:ring-buddhist-gold focus:outline-none"
                   />
                 </div>
               </div>
@@ -157,7 +159,7 @@ export default function Contact() {
                   name="subject"
                   value={formData.subject}
                   onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                  className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-xs focus:ring-2 focus:ring-buddhist-gold focus:outline-none"
+                  className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-base focus:ring-2 focus:ring-buddhist-gold focus:outline-none"
                 >
                   <option>General Inquiry</option>
                   <option>Retreat & Event Registration</option>
@@ -178,7 +180,7 @@ export default function Contact() {
                   placeholder="How can we assist your spiritual journey?"
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-xs focus:ring-2 focus:ring-buddhist-gold focus:outline-none"
+                  className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-base focus:ring-2 focus:ring-buddhist-gold focus:outline-none"
                 />
               </div>
 
