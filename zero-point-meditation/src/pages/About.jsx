@@ -181,8 +181,8 @@ export default function About() {
                   ))}
                 </div>
                 <div className="flex gap-2">
-                  <button type="button" onClick={() => setJourneyIndex((journeyIndex + journeySlides.length - 1) % journeySlides.length)} className="rounded-full border border-stone-300 px-4 py-2 text-sm font-semibold text-buddhist-burgundy hover:bg-amber-50" aria-label="Previous journey slide">←</button>
-                  <button type="button" onClick={() => setJourneyIndex((journeyIndex + 1) % journeySlides.length)} className="rounded-full bg-buddhist-burgundy px-4 py-2 text-sm font-semibold text-amber-50 hover:bg-red-900" aria-label="Next journey slide">→</button>
+                  <button type="button" onClick={() => setJourneyIndex((journeyIndex + journeySlides.length - 1) % journeySlides.length)} className="min-h-11 min-w-11 rounded-full border border-stone-300 px-4 py-2 text-sm font-semibold text-buddhist-burgundy hover:bg-amber-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-buddhist-burgundy" aria-label="Previous journey slide">←</button>
+                  <button type="button" onClick={() => setJourneyIndex((journeyIndex + 1) % journeySlides.length)} className="min-h-11 min-w-11 rounded-full bg-buddhist-burgundy px-4 py-2 text-sm font-semibold text-amber-50 hover:bg-red-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-buddhist-burgundy" aria-label="Next journey slide">→</button>
                 </div>
               </div>
             </div>
