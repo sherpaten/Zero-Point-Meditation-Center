@@ -20,8 +20,6 @@ import novDecPoster3 from '../assets/poster-3.jpg';
 import novDecPoster4 from '../assets/poster-4.jpg';
 import news1 from '../assets/News 1.webp';
 import post3 from '../assets/Post 3.jpg';
-import poster1 from '../assets/Poste 1.webp';
-import poster2 from '../assets/Poste 2.jpeg';
 
 /* 2024 event photos — exact filenames from the synced folder */
 import dharmaAug2024a from '../assets/Events/2024/August 2024 Dharma Teaching.jpg';
@@ -67,8 +65,6 @@ import poster2024 from '../assets/poste/2024 poste5.jpg';
 import poster2025 from '../assets/poste/2025 poste4.jpg';
 import poster2026Tara from '../assets/poste/2026 the sacred Zabtik Dolma (Green Tara) Prayer.jpg';
 import posterExtra from '../assets/poste/poste.jpg';
-import posterOneNew from '../assets/poste/Poste1.webp';
-import posterTwoNew from '../assets/poste/Poste2.jpeg';
 import posterThreeNew from '../assets/poste/poste3.jpg';
 import posterSixNew from '../assets/poste/poste6.jpg';
 import posterSevenNew from '../assets/poste/poste7.jpg';
@@ -145,16 +141,6 @@ const galleryItems = [
     image: novDecPoster4,
     description: 'An aspiration to light 10,000 butter lamps at Boudhanath Stupa for flood victims and Prof. Bob Thurman, with a live broadcast from Kathmandu to Tibet House US. 6:00–8:00 PM EST. Hybrid: in person and online.',
     ticketUrl: 'https://shop.thus.org/products/bardo-after-life-reincarnation-with-gegye-yongyal-rinpoche'
-  },
-  {
-    id: 4, group: '2024', title: 'Global Peace & Dharma Discourse Poster',
-    type: 'poster', category: 'Posters', date: '2024', location: 'Taipei, Taiwan',
-    image: poster1, description: 'Official promotional poster for an international peace rally and mind-training retreat.'
-  },
-  {
-    id: 5, group: 'Poste&News', title: 'Retreat & Meditation Workshop Announcement',
-    type: 'poster', category: 'Posters', date: '2023', location: 'New York, USA',
-    image: poster2, description: 'Event announcement flyer for public lectures on Buddhist philosophy.'
   },
   {
     id: 6, group: 'Older', title: 'Interfaith Prayer & Unity Assembly',
@@ -337,8 +323,6 @@ const galleryItems = [
   { id: 33, group: 'Poste&News', title: 'Archived poster — 2025', type: 'poster', category: 'Posters', date: '2025', location: 'Zero Point Meditation Center archive', image: poster2025, description: 'Archived promotional poster. Contact the center for event details.' },
   { id: 34, group: 'Poste&News', title: 'Sacred Zabtik Dolma (Green Tara) Prayer', type: 'poster', category: 'Posters', date: '2026', location: 'Zero Point Meditation Center archive', image: poster2026Tara, description: 'Archived poster for the Sacred Zabtik Dolma (Green Tara) Prayer. Contact the center for event details.' },
   { id: 35, group: 'Poste&News', title: 'Archived poster', type: 'poster', category: 'Posters', date: 'Date not listed', location: 'Zero Point Meditation Center archive', image: posterExtra, description: 'Archived poster; event details are not listed.' },
-  { id: 36, group: 'Poste&News', title: 'Archived poster 1', type: 'poster', category: 'Posters', date: 'Date not listed', location: 'Zero Point Meditation Center archive', image: posterOneNew, description: 'Archived poster; event details are not listed.' },
-  { id: 37, group: 'Poste&News', title: 'Archived poster 2', type: 'poster', category: 'Posters', date: 'Date not listed', location: 'Zero Point Meditation Center archive', image: posterTwoNew, description: 'Archived poster; event details are not listed.' },
   { id: 38, group: 'Poste&News', title: 'Archived poster 3', type: 'poster', category: 'Posters', date: 'Date not listed', location: 'Zero Point Meditation Center archive', image: posterThreeNew, description: 'Archived poster; event details are not listed.' },
   { id: 39, group: 'Poste&News', title: 'Archived poster 6', type: 'poster', category: 'Posters', date: 'Date not listed', location: 'Zero Point Meditation Center archive', image: posterSixNew, description: 'Archived poster; event details are not listed.' },
   { id: 40, group: 'Poste&News', title: 'Archived poster 7', type: 'poster', category: 'Posters', date: 'Date not listed', location: 'Zero Point Meditation Center archive', image: posterSevenNew, description: 'Archived poster; event details are not listed.' },
