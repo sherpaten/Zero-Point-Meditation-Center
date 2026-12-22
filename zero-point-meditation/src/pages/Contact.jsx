@@ -120,6 +120,9 @@ export default function Contact() {
               <a href={preparedUrl} target="_blank" rel="noopener noreferrer" className="text-xs font-bold text-buddhist-burgundy underline">
                 Open WhatsApp again
               </a>
+              <button type="button" onClick={() => setSubmitted(false)} className="min-h-11 px-4 text-sm font-semibold text-buddhist-burgundy underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
+                Edit your message
+              </button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-5">
