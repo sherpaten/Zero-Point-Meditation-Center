@@ -10,6 +10,7 @@ const purposes = new Set([
   'Support an upcoming event',
   'Free meditation programs',
   'Monastery and sangha activities',
+  'Gegye Yongyal Peace Land Monastery',
   'Other'
 ]);
 const amounts = new Set(['25', '50', '100', '250', '500']);

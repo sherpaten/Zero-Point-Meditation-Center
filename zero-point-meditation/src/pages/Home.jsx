@@ -1,8 +1,6 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { Link, useLocation } from 'react-router-dom';
-import { fundraiser, isFundraiserActive } from '../lib/fundraiser.js';
-import butterLamp from '../assets/Merchandise/Butter lamp.jpg';
 import FundraisingBanner from '../components/FundraisingBanner.jsx';
 const HomeEventsCalendar = lazy(() => import('./HomeEventsCalendar'));
 
@@ -134,12 +132,7 @@ const features = [
 
 export default function Home() {
   const location = useLocation();
-  const [featuredIndex,setFeaturedIndex] = useState(0);
-  const featuredEvents = [
-    ...(isFundraiserActive() ? [{label:'World Peace Prayer',title:'7th World Peace Prayer',date:fundraiser.eventDate,image:butterLamp,description:'Lighting 10,000 butter lamps for remembrance, compassion and world peace.',location:fundraiser.eventLocation,url:fundraiser.url,cta:'Discover & Support'}] : []),
-    {label:'Morning Meditation',title:'Weekly Morning Meditation',date:'Launching January 2027',image:weeklyMeditationMorning,description:eventGallery[1].description,location:'Online',cta:'Explore Programmes'}
-  ];
-  const featured = featuredEvents[featuredIndex] || featuredEvents[0];
+  const featured = {title:'Weekly Morning Meditation',date:'Launching January 2027',image:weeklyMeditationMorning,description:eventGallery[1].description,location:'Online',cta:'Explore Programmes'};
   useEffect(() => {
     if (location.hash === '#home-calendar-heading') {
       requestAnimationFrame(() => {
@@ -222,9 +215,8 @@ export default function Home() {
             <div className="flex items-center justify-between gap-3"><span className="text-xs font-bold uppercase tracking-widest text-buddhist-gold">Featured Events &amp; Programmes</span><Link to="/events" className="text-sm font-semibold text-buddhist-burgundy">All events →</Link></div>
             <article className="overflow-hidden rounded-xl border border-amber-200 bg-white shadow-sm">
               <img src={featured.image} alt={featured.title} width="800" height="450" className="h-56 w-full bg-stone-100 object-contain sm:h-64" decoding="async"/>
-              <div className="space-y-3 p-5 sm:p-7"><p className="text-xs font-bold uppercase tracking-wider text-buddhist-gold">{featured.date}</p><h2 className="font-serif text-3xl font-semibold text-buddhist-burgundy">{featured.title}</h2><p className="text-sm leading-relaxed text-stone-600">{featured.description}</p><p className="flex items-center gap-2 text-sm text-stone-600"><MapPin size={15}/>{featured.location}</p>{featured.url ? <a href={featured.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-lg bg-buddhist-burgundy px-5 py-3 text-sm font-semibold text-white">{featured.cta}<ArrowRight size={15}/></a> : <Link to="/events" className="inline-flex items-center gap-2 rounded-lg bg-buddhist-burgundy px-5 py-3 text-sm font-semibold text-white">{featured.cta}<ArrowRight size={15}/></Link>}</div>
+              <div className="space-y-3 p-5 sm:p-7"><p className="text-xs font-bold uppercase tracking-wider text-buddhist-gold">{featured.date}</p><h2 className="font-serif text-3xl font-semibold text-buddhist-burgundy">{featured.title}</h2><p className="text-sm leading-relaxed text-stone-600">{featured.description}</p><p className="flex items-center gap-2 text-sm text-stone-600"><MapPin size={15}/>{featured.location}</p><Link to="/events" className="inline-flex items-center gap-2 rounded-lg bg-buddhist-burgundy px-5 py-3 text-sm font-semibold text-white">{featured.cta}<ArrowRight size={15}/></Link></div>
             </article>
-            <div className="flex flex-wrap gap-2" aria-label="Select featured event">{featuredEvents.map((event,index)=><button key={event.title} type="button" aria-pressed={featured===event} onClick={()=>setFeaturedIndex(index)} className={`rounded-full border px-3 py-2 text-xs font-semibold ${featuredIndex===index?'border-buddhist-burgundy bg-buddhist-burgundy text-white':'border-amber-200 text-buddhist-burgundy'}`}>{event.label}</button>)}</div>
           </div>
         </div>
       </section>

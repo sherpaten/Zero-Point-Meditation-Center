@@ -1,6 +1,8 @@
 import PaymentMethodPicker from '../components/PaymentMethodPicker';
 import { zelleQrValue, venmoQrValue, venmoProfile } from '../lib/paymentConfig';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { monasteryCampaign } from '../lib/monasteryCampaign.js';
 import FundraisingBanner from '../components/FundraisingBanner.jsx';
 import { Helmet } from 'react-helmet-async';
 import { Heart, Sparkles, ArrowRight, CheckCircle2 } from 'lucide-react';
@@ -12,12 +14,22 @@ const purposes = [
   'Support an upcoming event',
   'Free meditation programs',
   'Monastery and sangha activities',
+  monasteryCampaign.purpose,
   'Other'
 ];
 const amounts = ['25', '50', '100', '250', '500'];
 
 export default function Donation() {
-  const [form, setForm] = useState({ name: '', email: '', amount: '50', customAmount: '', purpose: purposes[0], paymentMethod: 'zelle', message: '', website: '' });
+  const { search, hash } = useLocation();
+  const monasterySelected = new URLSearchParams(search).get('purpose') === monasteryCampaign.purposeKey;
+  const [form, setForm] = useState(() => ({ name: '', email: '', amount: '50', customAmount: '', purpose: monasterySelected ? monasteryCampaign.purpose : purposes[0], paymentMethod: 'zelle', message: '', website: '' }));
+
+  useEffect(() => {
+    if (monasterySelected) setForm(current => ({ ...current, purpose: monasteryCampaign.purpose }));
+    if (hash !== '#donation-payment') return undefined;
+    const frame = requestAnimationFrame(() => document.getElementById('donation-payment')?.scrollIntoView({ block: 'start' }));
+    return () => cancelAnimationFrame(frame);
+  }, [monasterySelected, hash]);
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
   const [zelleQrOpen, setZelleQrOpen] = useState(false);
@@ -99,7 +111,7 @@ export default function Donation() {
           </ul>
           <p className="mt-6 rounded-xl bg-white/80 p-4 text-xs leading-relaxed text-stone-600">Choose one of the available transfer methods. This form does not collect payment or financial account information.</p>
         </aside>
-        <section className="min-w-0 rounded-xl border border-stone-200 bg-white p-4 shadow-sm sm:p-8">
+        <section id="donation-payment" className="scroll-mt-24 min-w-0 rounded-xl border border-stone-200 bg-white p-4 shadow-sm sm:p-8">
           {status === 'success' ? (
             <div className="flex min-h-80 flex-col items-center justify-center text-center">
               <CheckCircle2 size={48} className="text-emerald-600"/>
