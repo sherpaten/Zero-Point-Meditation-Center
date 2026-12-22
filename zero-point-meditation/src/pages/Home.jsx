@@ -79,7 +79,7 @@ import hamiNepaliLogo from '../assets/Partners Logo/Hami Nepali.png';
 const eventGallery = [
   {
     id: 1,
-    category: 'Completed',
+    category: 'Teaching',
     completed: true,
     title: 'Bardo: After Life & Reincarnation',
     location: 'Tibet House US',
@@ -98,7 +98,7 @@ const eventGallery = [
   },
   {
     id: 3,
-    category: 'Completed',
+    category: 'Teaching',
     completed: true,
     title: 'The Three Principal Stages of the Buddhist Path: Lam Rim',
     location: 'Tibet House US, New York & Online',
@@ -239,7 +239,7 @@ export default function Home() {
         >
           <div className="space-y-2">
             <span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-buddhist-gold">
-              <Calendar size={13} /> Completed Teaching Series
+              <Calendar size={13} /> Teaching Series Archive
             </span>
             <h2 id="bardo-teaching-promo-heading" className="font-serif text-xl font-semibold text-buddhist-burgundy sm:text-2xl">
               Bardo: After Life & Reincarnation
@@ -255,7 +255,7 @@ export default function Home() {
             to="/events"
             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-buddhist-burgundy px-5 py-3 text-xs font-bold uppercase tracking-wider text-amber-50 shadow-md transition-colors hover:bg-red-900"
           >
-            View Completed Events <ArrowRight size={14} />
+            View Event Archive <ArrowRight size={14} />
           </Link>
         </section>
 
@@ -297,8 +297,8 @@ export default function Home() {
                 <div className="flex flex-1 flex-col gap-2 p-4">
                   <h3 className="font-serif text-base font-bold text-buddhist-burgundy">{poster.title}</h3>
                   <p className="text-xs font-semibold text-stone-500">{poster.date}</p>
-                  <span className="mt-auto inline-flex items-center gap-2 pt-2 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
-                    Completed <ArrowRight size={13} />
+                  <span className="mt-auto inline-flex items-center gap-2 pt-2 text-[10px] font-bold uppercase tracking-wider text-buddhist-gold">
+                    View Event Archive <ArrowRight size={13} />
                   </span>
                 </div>
               </Link>
@@ -397,7 +397,7 @@ export default function Home() {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-stone-950/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                    <span className={`absolute top-3 left-3 backdrop-blur-md text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider border border-white/10 ${item.completed ? 'bg-emerald-800 text-white' : 'bg-stone-950/80 text-amber-50'}`}>
+                    <span className="absolute top-3 left-3 bg-stone-950/80 backdrop-blur-md text-amber-50 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider border border-white/10">
                       {item.category}
                     </span>
                   </div>
