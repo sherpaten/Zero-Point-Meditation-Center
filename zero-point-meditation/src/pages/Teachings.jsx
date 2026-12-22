@@ -17,7 +17,6 @@ import mayaKarmaJinpaPhoto from "../assets/Teams/Maya Karma Jinpa.jpeg";
 import ugenSherpaPhoto from '../assets/Teams/Ugen Sherpa.jpeg';
 import gyanBahadurLamaPhoto from '../assets/Teams/Gyan Bahadur Lama .jpeg';
 import tenzingNorkaySherpa from '../assets/Teams/Tenzing Norkay Sherpa.webp';
-import smrityPhoto from '../assets/Teams/Smty.jpeg';
 import mimiLamaPhoto from '../assets/Teams/Mimi Lama.jpeg';
 import zoeLiangPhoto from '../assets/Teams/Zoe Liang.jpeg';
 import shirleyHuangPhoto from '../assets/Teams/Shirley Huang.jpeg';
@@ -122,7 +121,7 @@ export default function Teachings() {
       <section id="development" className="scroll-mt-28 space-y-6" aria-labelledby="development-heading">
         <h2 id="development-heading" className="border-b border-amber-200 pb-5 font-serif text-3xl font-semibold text-buddhist-burgundy">Development Team</h2>
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {[{name:'Sumiran',role:'Development Team'},{name:'Smriti',role:'Development Team',image:smrityPhoto}].map(person => (
+          {[{name:'Sumiran',role:'Development Team'}].map(person => (
             <article key={person.name} className="overflow-hidden border-b border-stone-200 bg-transparent">
               <div className="flex aspect-[5/4] items-center justify-center overflow-hidden bg-[#eee8de]">
                 {person.image ? <img decoding="async" src={person.image} alt={person.name} loading="lazy" className="h-full w-full object-contain" /> : <Users size={40} aria-hidden="true" className="text-buddhist-burgundy/60" />}
