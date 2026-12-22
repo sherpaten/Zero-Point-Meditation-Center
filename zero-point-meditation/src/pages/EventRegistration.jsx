@@ -6,32 +6,33 @@ import BookingModal from '../components/BookingModal.jsx';
 
 const registrationOptions = [
   {
-    service: 'Free Meditation Class',
-    eyebrow: 'Weekly practice',
-    title: 'Free Morning Meditation',
-    description: 'Join our guided morning meditation sessions online. Saturday sessions are in Nepali and Sunday sessions are in English.',
-    details: ['6:30–7:15 AM US Eastern Time', 'Online via Zoom', 'Choose an announced upcoming date'],
+    service: 'Members Weekly Morning Meditation',
+    eyebrow: 'Members only · Weekly',
+    title: 'Weekly Morning Meditation',
+    description: 'Members have access to weekly guided meditation online: Saturday in Nepali and Sunday in English.',
+    details: ['6:30–7:15 AM US Eastern Time', 'Online via Zoom', 'Starts January 2027 · dates to be announced'],
     icon: Flower2,
-    action: 'Register for a free session',
+    action: 'Member access',
+    memberOnly: true,
   },
   {
-    service: 'Free Weekend Community Classes',
-    eyebrow: 'Community learning',
-    title: 'Free Weekend Community Classes',
-    description: 'Register your interest in an upcoming Saturday or Sunday community class. The center will confirm the session details with you.',
-    details: ['Saturday and Sunday dates', 'Open to the community', 'Session details confirmed by the center'],
+    service: 'Free Monthly Community Meditation',
+    eyebrow: 'Non-members · Monthly',
+    title: 'Free Monthly Community Class',
+    description: 'Non-members are welcome to one free online meditation session at the end of each month.',
+    details: ['Once monthly · end of the month', 'Starts January 2027', 'Date and time confirmed by ZPMC'],
     icon: Users,
-    action: 'Register for a community class',
+    action: 'Register interest',
   },
   {
     service: 'Special Events',
     eyebrow: 'Special teachings',
     title: 'Special Events & Teaching Series',
-    description: 'Register directly with the event organiser using the official partner booking page linked from our event calendar.',
-    details: ['Official event-partner registration', 'Booking and payment handled by the organiser', 'See the event calendar for current dates and details'],
+    description: 'View confirmed upcoming special teachings and event announcements on the Events page.',
+    details: ['Dates announced as confirmed', 'Registration details provided for each new event', 'See the event archive for past teachings'],
     icon: Globe2,
-    action: 'Register with event organiser',
-    href: 'https://shop.thus.org/products/the-three-principle-stages-of-the-buddhist-path-lam-rim',
+    action: 'Explore events',
+    eventsArchive: true,
   },
 ];
 
@@ -90,15 +91,13 @@ export default function EventRegistration() {
                   </li>
                 ))}
               </ul>
-              {option.href ? (
-                <a
-                  href={option.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-auto inline-flex w-full items-center justify-center gap-2 rounded-xl bg-buddhist-burgundy px-4 py-3 text-sm font-bold text-amber-50 transition-colors hover:bg-red-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
-                >
-                  {option.action} <ArrowRight size={15} />
-                </a>
+              {option.memberOnly ? (
+                <div className="mt-auto space-y-2">
+                  <Link to="/membership" className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-buddhist-burgundy px-4 py-3 text-sm font-bold text-amber-50 hover:bg-red-900">{option.action} <ArrowRight size={15}/></Link>
+                  <Link to="/membership-registration" className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-buddhist-burgundy px-4 py-3 text-sm font-bold text-buddhist-burgundy hover:bg-amber-50">Become a member</Link>
+                </div>
+              ) : option.eventsArchive ? (
+                <Link to="/events" className="mt-auto inline-flex w-full items-center justify-center gap-2 rounded-xl bg-buddhist-burgundy px-4 py-3 text-sm font-bold text-amber-50 hover:bg-red-900">{option.action} <ArrowRight size={15}/></Link>
               ) : (
                 <button
                   type="button"

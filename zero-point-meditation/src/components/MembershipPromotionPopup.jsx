@@ -85,7 +85,7 @@ export default function MembershipPromotionPopup() {
           <div className="mt-4 space-y-2.5">
             <div className="flex items-start gap-3 text-sm leading-snug text-stone-700">
               <CalendarDays size={18} className="mt-0.5 shrink-0 text-[#825922]" aria-hidden="true"/>
-              <div><p className="font-semibold text-[#641a29]">Weekly online classes from January 2027</p><p className="mt-1">Saturday: Nepali · Sunday: English</p><p className="mt-0.5 text-xs text-stone-600">6:30–7:15 AM Eastern Time</p></div>
+              <div><p className="font-semibold text-[#641a29]">Members’ weekly online classes from January 2027</p><p className="mt-1">Saturday: Nepali · Sunday: English</p><p className="mt-0.5 text-xs text-stone-600">6:30–7:15 AM Eastern Time</p></div>
             </div>
             <div className="flex items-start gap-3 text-sm leading-snug text-stone-700">
               <Check size={18} className="mt-0.5 shrink-0 text-[#825922]" aria-hidden="true"/>

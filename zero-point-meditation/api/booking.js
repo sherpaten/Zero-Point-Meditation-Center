@@ -58,7 +58,13 @@ export default async function handler(req, res) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return res.status(400).json({ error: 'Please enter a valid email address.' });
   }
-  const freeEventNames = new Set(['Free Morning Meditation', 'Free Weekend Community Classes', 'Free Meditation Class', 'Free Event', 'Free Events']);
+  const monthlyClass = 'Free Monthly Community Meditation';
+  const isMonthly = type === 'event' && service === monthlyClass;
+  const legacyClasses = ['Free Morning Meditation', 'Free Weekend Community Classes', 'Free Meditation Class'];
+  if (type === 'event' && legacyClasses.includes(service)) {
+    return res.status(400).json({ error: 'Weekly meditation is reserved for members. Non-members can register interest in the free monthly community class.' });
+  }
+  const freeEventNames = new Set([monthlyClass, 'Free Event', 'Free Events']);
   const externalEventDetails = {
     'lam-rim': {
       title: 'The Three Principle Stages of the Buddhist Path: Lam Rim',
@@ -82,12 +88,7 @@ export default async function handler(req, res) {
 
   const paymentLabel = paymentPreference === 'zelle' ? 'Zelle (centre will email authorised payment instructions after confirming the booking)' : 'Not applicable — free event';
 
-  const autoConfirmedFreeEvents = new Set([
-    'Free Morning Meditation',
-    'Free Weekend Community Classes',
-    'Free Meditation Class',
-    'Free Event'
-  ]);
+  const autoConfirmedFreeEvents = new Set(['Free Event']);
   const autoConfirm = type === 'event' && autoConfirmedFreeEvents.has(service);
   const externalEventLinkSent = Boolean(selectedExternalEvent);
   // January 2027 launch dates and Zoom links will be added once officially confirmed.
@@ -96,11 +97,8 @@ export default async function handler(req, res) {
     && ['Free Morning Meditation', 'Free Meditation Class', 'Free Weekend Community Classes'].includes(service)
     ? morningMeditationSessions[date]
     : null;
-  if (type === 'event' && ['Free Morning Meditation', 'Free Meditation Class', 'Free Weekend Community Classes'].includes(service) && !date) {
-    return res.status(400).json({ error: 'Please choose an available class date.' });
-  }
-  if (type === 'event' && ['Free Morning Meditation', 'Free Meditation Class'].includes(service) && !morningMeditationSessions[date]) {
-    return res.status(400).json({ error: 'January 2027 Morning Meditation dates have not been announced yet. Please check back soon.' });
+  if (isMonthly && date) {
+    return res.status(400).json({ error: 'Monthly class dates have not been announced yet. Register interest without selecting a date.' });
   }
 
   const requiresApproval = !autoConfirm && !externalEventLinkSent && intent !== 'inquiry';
@@ -114,7 +112,7 @@ export default async function handler(req, res) {
     autoConfirm ? 'New automatically confirmed free class registration' : intent === 'inquiry' ? 'New website service enquiry' : 'New website booking request',
     '',
     'Request type: ' + (intent === 'inquiry' ? 'General service enquiry — no payment requested' : 'Booking request'),
-    'Booking status: ' + (externalEventLinkSent ? 'External registration link emailed — visitor must register with the organiser' : autoConfirm ? 'Confirmed automatically — no staff approval required' : intent === 'inquiry' ? 'Enquiry received — response required' : 'Awaiting center review'),
+    'Booking status: ' + (isMonthly ? 'Interest received — end-of-month class date and time to be confirmed' : externalEventLinkSent ? 'External registration link emailed — visitor must register with the organiser' : autoConfirm ? 'Confirmed automatically — no staff approval required' : intent === 'inquiry' ? 'Enquiry received — response required' : 'Awaiting center review'),
     '',
     'Type: ' + type,
     'Service or event: ' + service,
@@ -154,7 +152,9 @@ export default async function handler(req, res) {
     'Hello ' + name + ',',
     '',
     intent === 'inquiry' ? 'Thank you for contacting Zero Point Meditation Center.' : 'Thank you for registering with Zero Point Meditation Center.',
-    externalEventLinkSent
+    isMonthly
+      ? 'Your interest in the free monthly community meditation class is recorded. The center will share the end-of-month date, time and joining details once confirmed.'
+      : externalEventLinkSent
       ? 'This is a multi-session event package. Please use the official organiser link below to complete your registration.'
       : autoConfirm
       ? 'Your registration for this free class is confirmed. You do not need to wait for another approval email.'
@@ -166,7 +166,9 @@ export default async function handler(req, res) {
     'Teacher: ' + (teacher || 'Not specified'),
     'Requested date: ' + (date || 'Not specified'),
     '',
-    ...(externalEventLinkSent
+    ...(isMonthly
+      ? ['This is an interest registration, not a confirmed reservation. No payment is required.']
+      : externalEventLinkSent
       ? ['Event package: ' + selectedExternalEvent.title, 'Session dates: ' + selectedExternalEvent.dates, 'Register through the official event organiser:', selectedExternalEvent.url, 'Your place is not reserved until you complete registration on the organiser website.']
       : autoConfirm
       ? [

@@ -3,19 +3,10 @@ import { createPortal } from 'react-dom';
 import { X, CalendarDays, CreditCard, ShieldCheck, CheckCircle2, LoaderCircle } from 'lucide-react';
 import MembershipPrompt from './MembershipPrompt.jsx';
 
-// January 2027 launch dates are not confirmed yet. Keep booking closed until dates are announced.
-const announcedMorningMeditationDates = [];
-function dateValue(d = new Date()) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
-function weekendSessions() {
- const out=[], now=new Date(), d=new Date(now.getFullYear(),now.getMonth(),now.getDate()), end=new Date(2026,11,31);
- while(d<=end){if(d.getDay()===0||d.getDay()===6)out.push({value:dateValue(d),label:d.toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'})});d.setDate(d.getDate()+1);}
- return out;
-}
-function sessionsFor(service) {
- if(service==='Free Weekend Community Classes')return weekendSessions();
- if(service==='Free Morning Meditation' || service==='Free Meditation Class')return announcedMorningMeditationDates.filter(s=>s.value>=dateValue());
- return [];
-}
+// Dates are not confirmed. The public form collects interest only for the monthly class.
+const monthlyClass = 'Free Monthly Community Meditation';
+const legacyClasses = ['Free Morning Meditation', 'Free Meditation Class', 'Free Weekend Community Classes'];
+function sessionsFor() { return []; }
 
 const availableServices = [
   'Meditation & Mindfulness',
@@ -30,7 +21,7 @@ const fieldClass = 'mt-1 w-full rounded-xl border border-stone-300 bg-white px-3
 
 export default function BookingModal({ open, onClose, initialType = 'event', initialService = '', initialTeacher = '', fixedSelection = false, workflow = 'standard', showMembershipPrompt = false }) {
   const [type, setType] = useState(initialType);
-  const [service, setService] = useState(initialService || 'Free Meditation Class');
+  const [service, setService] = useState(initialService || monthlyClass);
   const [externalEvent, setExternalEvent] = useState('lam-rim');
   const [teacher, setTeacher] = useState(initialTeacher);
   const [date, setDate] = useState('');
@@ -45,7 +36,7 @@ export default function BookingModal({ open, onClose, initialType = 'event', ini
   useEffect(() => {
     if (open) {
       setType(initialType);
-      const nextService = initialService || (initialType === 'event' ? 'Free Meditation Class' : 'Meditation & Mindfulness');
+      const nextService = initialService || (initialType === 'event' ? monthlyClass : 'Meditation & Mindfulness');
       setService(nextService);
       setExternalEvent('lam-rim');
       setTeacher(initialTeacher);
@@ -65,13 +56,14 @@ export default function BookingModal({ open, onClose, initialType = 'event', ini
 
   if (!open) return null;
 
-  const freeEventNames = ['Free Morning Meditation', 'Free Weekend Community Classes', 'Free Meditation Class', 'Free Event', 'Free Events'];
+  const freeEventNames = [...legacyClasses, monthlyClass, 'Free Event', 'Free Events'];
+  const isMonthly = type === 'event' && service === monthlyClass;
   const isExternalEvent = type === 'event' && service === 'Free Events';
   const isFree = type === 'event' && freeEventNames.includes(service);
   const serviceWorkflow = workflow === 'booking' || workflow === 'inquiry';
   const showPayment = workflow === 'booking' || (workflow === 'standard' && !isFree);
   const dateSessions = sessionsFor(service);
-  const requiresDate = type === 'event' && ['Free Morning Meditation', 'Free Meditation Class', 'Free Weekend Community Classes'].includes(service);
+  const requiresDate = type === 'event' && legacyClasses.includes(service);
   const hasAvailableDate = !requiresDate || dateSessions.length > 0;
   function update(event) {
     setForm(current => ({ ...current, [event.target.name]: event.target.value }));
@@ -97,7 +89,7 @@ export default function BookingModal({ open, onClose, initialType = 'event', ini
           intent: workflow,
           service,
           externalEvent: isExternalEvent ? externalEvent : '',
-          date: type === 'event' && ['Free Morning Meditation', 'Free Meditation Class', 'Free Weekend Community Classes'].includes(service) ? date : '',
+          date: type === 'event' && legacyClasses.includes(service) ? date : '',
           teacher: type === 'service' ? teacher : '',
           name: form.name.trim(),
           email: form.email.trim(),
@@ -124,7 +116,9 @@ export default function BookingModal({ open, onClose, initialType = 'event', ini
           ? 'Thank you — we have emailed you the official registration link and event dates. Please complete your registration through the event organiser.'
         : isFree && result.confirmed
         ? `Your registration for ${service} is confirmed! No payment is required. The Zoom link and meeting ID for your selected session have been sent to your email.`
-        : isFree
+        : isMonthly
+          ? 'Thank you — your interest in the free monthly community class has been received. ZPMC will contact you with the end-of-month date and joining details. No payment is required.'
+          : isFree
           ? `Thank you — your registration for ${service} has been sent. Please check your email for confirmation details.`
           : type === 'event'
             ? 'Thank you — your event registration request has been sent. The center will contact you to confirm your place and share any relevant details. No payment is collected through this form.'
@@ -165,7 +159,7 @@ export default function BookingModal({ open, onClose, initialType = 'event', ini
             </div>
           ) : fixedSelection ? (
             <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
-              <p className="text-xs font-bold uppercase tracking-wider text-amber-800">Selected teacher service</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-amber-800">{type === 'event' ? 'Selected event or class' : 'Selected teacher service'}</p>
               <p className="mt-1 font-semibold text-buddhist-burgundy">{service}</p>
               {teacher && <p className="mt-1 text-sm text-stone-700">Teacher: {teacher}</p>}
             </div>
@@ -174,7 +168,7 @@ export default function BookingModal({ open, onClose, initialType = 'event', ini
               <div>
                 <p className="mb-2 text-xs font-bold uppercase tracking-wider text-amber-800">Step 1</p>
                 <label htmlFor="booking-type" className="text-sm font-semibold text-stone-800">What would you like to book?</label>
-                <select id="booking-type" value={type} onChange={event => { const nextType=event.target.value; const nextService=nextType==='event'?'Free Meditation Class':'Meditation & Mindfulness'; setType(nextType); setService(nextService); setDate(sessionsFor(nextService)[0]?.value||''); setMessage(''); }} className={fieldClass}>
+                <select id="booking-type" value={type} onChange={event => { const nextType=event.target.value; const nextService=nextType==='event'?monthlyClass:'Meditation & Mindfulness'; setType(nextType); setService(nextService); setDate(sessionsFor(nextService)[0]?.value||''); setMessage(''); }} className={fieldClass}>
                   <option value="event">Event / class</option><option value="service">Service / appointment</option>
                 </select>
               </div>
@@ -183,7 +177,7 @@ export default function BookingModal({ open, onClose, initialType = 'event', ini
                 <label htmlFor="booking-service" className="text-sm font-semibold text-stone-800">{type === 'event' ? 'Choose an event or class' : 'Choose a service'}</label>
                 <select id="booking-service" value={service} onChange={event => { setService(event.target.value); setDate(sessionsFor(event.target.value)[0]?.value||''); setMessage(''); }} className={fieldClass}>
                   {type === 'event' ? <>
-                    <option>Free Meditation Class</option>
+                    <option value={monthlyClass}>Free monthly community class (non-members)</option>
                     <option value="Free Events">Paid event</option>
                     <option>Other</option>
                   </> : <>
@@ -202,9 +196,10 @@ export default function BookingModal({ open, onClose, initialType = 'event', ini
             </select>
             <p className="mt-2">Each option is a multi-session package. We will email you the official registration link and all session dates.</p>
           </div>}
+          {isMonthly && <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-stone-700"><p className="flex items-center gap-2 font-semibold text-buddhist-burgundy"><CalendarDays size={17}/> Free monthly class for non-members</p><p className="mt-1">One online class at the end of each month, beginning January 2027. Register your interest and ZPMC will share the confirmed date, time and joining details. No payment is required.</p></div>}
           {requiresDate && <div className="rounded-xl bg-amber-50 p-4 text-sm text-stone-700">
-            <p className="flex items-center gap-2 font-semibold text-buddhist-burgundy"><CalendarDays size={17}/> {['Free Morning Meditation', 'Free Meditation Class'].includes(service) ? 'Free Meditation Class · 6:30–7:15 AM' : 'Free Weekend Community Classes'}</p>
-            <p className="mt-1">{['Free Morning Meditation', 'Free Meditation Class'].includes(service) ? 'Weekly Morning Meditation launches in January 2027: Nepali on Saturday and English on Sunday, both 6:30–7:15 AM Eastern Time. Exact starting dates will be announced soon.' : 'Community class dates will be confirmed by the center.'}</p>
+            <p className="flex items-center gap-2 font-semibold text-buddhist-burgundy"><CalendarDays size={17}/> Members’ weekly sessions</p>
+            <p className="mt-1">Weekly classes are reserved for members: Saturday in Nepali and Sunday in English, 6:30–7:15 AM Eastern Time. Public class registration is for the free monthly session.</p>
             {dateSessions.length ? <>
               <label htmlFor="booking-date" className="mt-3 block font-semibold">Choose a date</label>
               <select id="booking-date" value={date} onChange={event => setDate(event.target.value)} className={fieldClass} required>{dateSessions.map(session => <option key={session.value} value={session.value}>{session.label}</option>)}</select>
@@ -231,8 +226,8 @@ export default function BookingModal({ open, onClose, initialType = 'event', ini
           </div>}
           {message && <p role="status" className={(message.startsWith('Thank you') || message.startsWith('Your registration')) ? 'rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm leading-6 text-emerald-950' : 'rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-6 text-amber-950'}>{(message.startsWith('Thank you') || message.startsWith('Your registration')) && <CheckCircle2 size={17} className="inline mr-2" />}{message}</p>}
           {(message.startsWith('Thank you') || message.startsWith('Your registration')) && <a href="https://wa.me/16464560843" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-600 px-5 py-3 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">Questions? Contact us on WhatsApp</a>}
-          <button type="submit" disabled={submitting || !hasAvailableDate} className="flex w-full items-center justify-center gap-2 rounded-xl bg-buddhist-burgundy px-5 py-3.5 font-semibold text-white transition hover:bg-buddhist-burgundy-hover disabled:cursor-wait disabled:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">{submitting && <LoaderCircle size={18} className="animate-spin" />}{submitting ? 'Sending…' : workflow === 'inquiry' ? 'Send enquiry' : workflow === 'booking' ? 'Send booking request' : isFree ? 'Register for free session' : type === 'service' ? 'Send booking enquiry' : 'Send event enquiry'}</button>
-          <p className="flex items-start gap-2 text-xs leading-5 text-stone-500"><ShieldCheck size={15} className="mt-0.5 shrink-0"/> {workflow === 'inquiry' ? 'Your enquiry will be sent to the information team. No payment method or payment is required.' : isExternalEvent ? 'We will email the official external registration link. Your place is not reserved until you complete registration with the event organiser.' : isFree ? 'Free class registrations are confirmed automatically after successful submission. No payment is required.' : 'Your booking request will be sent to the bookings team. It is not confirmed until the center reviews and approves it. Do not pay before receiving authorised instructions.'}</p>
+          <button type="submit" disabled={submitting || !hasAvailableDate} className="flex w-full items-center justify-center gap-2 rounded-xl bg-buddhist-burgundy px-5 py-3.5 font-semibold text-white transition hover:bg-buddhist-burgundy-hover disabled:cursor-wait disabled:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">{submitting && <LoaderCircle size={18} className="animate-spin" />}{submitting ? 'Sending…' : workflow === 'inquiry' ? 'Send enquiry' : workflow === 'booking' ? 'Send booking request' : isMonthly ? 'Register interest' : isFree ? 'Register for free session' : type === 'service' ? 'Send booking enquiry' : 'Send event enquiry'}</button>
+          <p className="flex items-start gap-2 text-xs leading-5 text-stone-500"><ShieldCheck size={15} className="mt-0.5 shrink-0"/> {workflow === 'inquiry' ? 'Your enquiry will be sent to the information team. No payment method or payment is required.' : isExternalEvent ? 'We will email the official external registration link. Your place is not reserved until you complete registration with the event organiser.' : isMonthly ? 'This is an interest registration, not a confirmed reservation. No payment is needed. ZPMC will contact you with the confirmed session details.' : isFree ? 'No payment is required for a free event.' : 'Your booking request will be sent to the bookings team. It is not confirmed until the center reviews and approves it. Do not pay before receiving authorised instructions.'}</p>
         </form>
       </section>
       {typeof document !== 'undefined' && createPortal(

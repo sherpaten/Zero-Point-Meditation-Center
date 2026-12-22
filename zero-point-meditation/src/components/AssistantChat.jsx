@@ -51,7 +51,7 @@ function demoReply(question) {
 
   // Meditation and mindfulness
   if (/\b(meditat\w*|mindful\w*)\b/.test(q)) {
-    return 'Meditation and mindfulness are among the centre’s listed services. If you are new to meditation, contact the team to ask about beginner-friendly guided practice and the next available class. Please confirm current times directly with the centre.';
+    return 'Our January 2027 meditation programmes include weekly Saturday and Sunday sessions for members and one free session for non-members at the end of each month. See the event registration page for details. Exact dates are to be announced.';
   }
 
   // Classes and schedules
@@ -59,7 +59,7 @@ function demoReply(question) {
     /\b(class(?:es)?|schedule|timetable|sunday|session|sessions|workshop|beginner class)\b/.test(q) ||
     /\bwhen\b.*\b(class|session|open|meet|start)\b/.test(q)
   ) {
-    return 'The website lists a free Sunday community class, but its time and format still need confirmation. Please contact the centre before making plans to attend.';
+    return 'From January 2027, members can join weekly online meditation on Saturday in Nepali and Sunday in English, from 6:30–7:15 AM Eastern Time. Non-members can join one free online session at the end of each month. Exact dates and the monthly session time will be announced by the centre.';
   }
 
   // Prayer and spiritual guidance

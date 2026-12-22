@@ -691,7 +691,7 @@ export default function Membership() {
               200+ Free Meditation Sessions
             </h2>
             <p className="mt-2 text-sm text-stone-600">
-              Access more than 200 free meditation sessions held every Saturday and Sunday.
+              Members have access to 200+ meditation sessions over the two-year new-member offer: Saturday in Nepali and Sunday in English, 6:30–7:15 AM Eastern Time. Non-members may join one free session at the end of each month.
             </p>
           </div>
 
@@ -876,7 +876,7 @@ export default function Membership() {
                     </h3>
 
                     <ul className="mt-3 space-y-2 text-sm text-stone-600">
-                      <li>• Access to 200+ free meditation sessions held every Saturday and Sunday</li>
+                      <li>• Access to 200+ member meditation sessions — Saturday in Nepali and Sunday in English, 6:30–7:15 AM Eastern Time</li>
                       <li>• Free English Learning Camp in 2027, running for approximately 4–6 months</li>
                       <li>• One butter lamp offering made in your name</li>
                       <li>• Connection with the Zero Point Meditation Center community</li>

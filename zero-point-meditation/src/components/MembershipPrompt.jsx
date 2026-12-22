@@ -272,7 +272,7 @@ export default function MembershipPrompt({ open, onClose, initialName = '', init
                 <p className="mt-3 text-xs font-semibold text-buddhist-burgundy">Selected: {membershipPlan === 'yearly' ? 'Yearly Membership — $25 (2 years for $25 for new members)' : membershipPlan === 'benefactor' ? 'Benefactor Membership — $500/year' : 'Lifetime Membership — $3,000 one-time'}</p>
                 <h4 className="mt-4 text-sm font-bold text-buddhist-burgundy">Member benefits</h4>
                 <ul className="mt-2 space-y-1.5 text-xs leading-5 text-stone-700">
-                  <li>• Access to 200+ free meditation sessions every Saturday and Sunday.</li>
+                  <li>• Access to 200+ member meditation sessions every Saturday (Nepali) and Sunday (English).</li>
                   <li>• Free English Learning Camp in 2027 (approximately 4–6 months).</li>
                   <li>• One butter lamp offering made in each new member’s name.</li>
                   <li>• Connection with the ZPMC community.</li>

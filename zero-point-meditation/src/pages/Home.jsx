@@ -88,11 +88,11 @@ const eventGallery = [
   {
     id: 2,
     category: 'Meditation Practice',
-    title: 'Weekly Morning Meditation',
+    title: 'Morning Meditation Programmes',
     location: 'Zero Point Meditation Center',
     date: 'Launching January 2027',
     image: weeklyMeditationMorning,
-    description: 'Free online sessions launching January 2027: Nepali on Saturday and English on Sunday, 6:30–7:15 AM Eastern Time. Exact starting dates will be announced soon.'
+    description: 'Launching January 2027: members enjoy weekly Saturday (Nepali) and Sunday (English) sessions, 6:30–7:15 AM Eastern Time. Non-members are welcome to one free session at the end of each month. Exact dates will be announced soon.'
   },
   {
     id: 3,
@@ -132,7 +132,7 @@ const features = [
 
 export default function Home() {
   const location = useLocation();
-  const featured = {title:'Weekly Morning Meditation',date:'Launching January 2027',image:weeklyMeditationMorning,description:eventGallery[1].description,location:'Online',cta:'Explore Programmes'};
+  const featured = {title:'Morning Meditation Programmes',date:'Launching January 2027',image:weeklyMeditationMorning,description:eventGallery[1].description,location:'Online',cta:'Explore Programmes'};
   useEffect(() => {
     if (location.hash === '#home-calendar-heading') {
       requestAnimationFrame(() => {
@@ -215,7 +215,7 @@ export default function Home() {
             <div className="flex items-center justify-between gap-3"><span className="text-xs font-bold uppercase tracking-widest text-buddhist-gold">Featured Events &amp; Programmes</span><Link to="/events" className="text-sm font-semibold text-buddhist-burgundy">All events →</Link></div>
             <article className="overflow-hidden rounded-xl border border-amber-200 bg-white shadow-sm">
               <img src={featured.image} alt={featured.title} width="800" height="450" className="h-56 w-full bg-stone-100 object-contain sm:h-64" decoding="async"/>
-              <div className="space-y-3 p-5 sm:p-7"><p className="text-xs font-bold uppercase tracking-wider text-buddhist-gold">{featured.date}</p><h2 className="font-serif text-3xl font-semibold text-buddhist-burgundy">{featured.title}</h2><p className="text-sm leading-relaxed text-stone-600">{featured.description}</p><p className="flex items-center gap-2 text-sm text-stone-600"><MapPin size={15}/>{featured.location}</p><Link to="/events" className="inline-flex items-center gap-2 rounded-lg bg-buddhist-burgundy px-5 py-3 text-sm font-semibold text-white">{featured.cta}<ArrowRight size={15}/></Link></div>
+              <div className="space-y-3 p-5 sm:p-7"><p className="text-xs font-bold uppercase tracking-wider text-buddhist-gold">{featured.date}</p><h2 className="font-serif text-3xl font-semibold text-buddhist-burgundy">{featured.title}</h2><div className="space-y-2 text-sm leading-relaxed text-stone-600"><div className="rounded-lg border border-amber-200 bg-amber-50/70 p-3"><p className="font-semibold text-buddhist-burgundy">Members — Weekly Morning Meditation</p><p>Saturday in Nepali · Sunday in English<br/><span className="text-xs">6:30–7:15 AM Eastern Time</span></p></div><div className="rounded-lg border border-stone-200 p-3"><p className="font-semibold text-buddhist-burgundy">Non-members — Free Monthly Class</p><p>One session at the end of each month.</p></div><p className="text-xs">Exact dates and the monthly class time will be announced soon.</p></div><p className="flex items-center gap-2 text-sm text-stone-600"><MapPin size={15}/>{featured.location}</p><Link to="/event-registration" className="inline-flex items-center gap-2 rounded-lg bg-buddhist-burgundy px-5 py-3 text-sm font-semibold text-white">{featured.cta}<ArrowRight size={15}/></Link></div>
             </article>
           </div>
         </div>
