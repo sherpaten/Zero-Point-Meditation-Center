@@ -10,7 +10,7 @@ import { Helmet, HelmetProvider } from 'react-helmet-async';
 
 import Footer from './components/Footer.jsx'; // Eager render prevents the footer from shifting after initial paint.
 
-const FundraisingPopup = lazy(() => import('./components/FundraisingPopup.jsx'));
+const MembershipPromotionPopup = lazy(() => import('./components/MembershipPromotionPopup.jsx'));
 const Navbar = lazy(() => import('./components/Navbar.jsx'));
 const FloatingAssistant = lazy(() => import('./components/FloatingAssistant.jsx'));
 
@@ -57,7 +57,7 @@ function SiteLayout() {
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[150] focus:bg-white focus:p-3">Skip to main content</a>
       {pathname === '/home' && (
         <Suspense fallback={null}>
-          <FundraisingPopup />
+          <MembershipPromotionPopup />
         </Suspense>
       )}
 
