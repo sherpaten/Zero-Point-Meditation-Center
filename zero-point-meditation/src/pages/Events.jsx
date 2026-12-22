@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Calendar, MapPin, Image as ImageIcon, FileText, Newspaper, X, Eye, Handshake, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Calendar, MapPin, Image as ImageIcon, FileText, Newspaper, X, Eye, Handshake, ChevronLeft, ChevronRight, CheckCircle2 } from 'lucide-react';
 
 import event1 from '../assets/Event 1.jpeg';
 import event2 from '../assets/Event 2.jpeg';
@@ -103,44 +103,39 @@ const galleryItems = [
     description: 'With a deeply saddened heart, we offer our thoughts and prayers for Nepal and everyone impacted by this devastating natural disaster. May all those affected receive swift support, strength, and healing. Honoring lives lost, strength for families, safety and care, and a collective call to compassion through the blessings of the Three Jewels. Om Mani Padme Hum. 🙏🙏🙏'
   },
   {
-    id: 47, group: 'Current', featured: true, title: 'The Three Principal Stages of the Buddhist Path: Lam Rim',
-    type: 'event', category: 'Upcoming Event', date: 'November 19, 24 & December 3, 10, 2026',
+    id: 47, group: 'Current', completed: true, title: 'The Three Principal Stages of the Buddhist Path: Lam Rim',
+    type: 'event', category: 'Completed', date: 'November 19, 24 & December 3, 10, 2026',
     location: 'Tibet House US, New York & Online',
     image: 'https://shop.thus.org/cdn/shop/files/LAMRIM2-SQUARE_6cc2170b-5412-480c-ba7a-1cc6a5eeca7a_1024x1024.png?v=1793219873',
-    description: 'A four-session course on Lam Rim, the Tibetan Buddhist stages of the path, exploring renunciation, compassion, and wisdom through readings, discussion, and contemplative exercises. Sessions run from 6:30–8:30 PM Eastern Time. Presenters include Annie Bien, Dominique Townsend, and H.E. Gegye Yongyal Tulku Rinpoche. Available in person and online. Ticket options listed by Tibet House US range from $25 for a single general-admission session to $65 for the full series.',
-    ticketUrl: 'https://shop.thus.org/products/the-three-principle-stages-of-the-buddhist-path-lam-rim'
+    description: 'This completed four-session course on Lam Rim explored the Tibetan Buddhist stages of the path: renunciation, compassion, and wisdom through readings, discussion, and contemplative exercises. The course was offered in person and online with Annie Bien, Dominique Townsend, and H.E. Gegye Yongyal Tulku Rinpoche.'
   },
   {
-    id: 50, group: 'Current', featured: true, title: 'Art of Dying and the Reincarnation of Gegye Yongyal Tulku Rinpoche',
-    type: 'event', posterImage: true, category: 'Upcoming Teaching', date: 'November 20, 2026',
+    id: 50, group: 'Current', completed: true, title: 'Art of Dying and the Reincarnation of Gegye Yongyal Tulku Rinpoche',
+    type: 'event', posterImage: true, category: 'Completed', date: 'November 20, 2026',
     location: 'Tibet House US, New York & Online',
     image: novDecPoster1,
-    description: 'Learning the art of dying begins with understanding the impermanent nature of reality. By recognizing impermanence in every moment, we begin to prepare ourselves for the greatest transition of all. 6:00–8:00 PM EST. Hybrid: in person and online.',
-    ticketUrl: 'https://shop.thus.org/products/bardo-after-life-reincarnation-with-gegye-yongyal-rinpoche'
+    description: 'This completed teaching explored the impermanent nature of reality and how recognising impermanence can help us prepare for the transition of death. The session was offered in person and online.'
   },
   {
-    id: 51, group: 'Current', featured: true, title: 'Bardo and Its Stages',
-    type: 'event', posterImage: true, category: 'Upcoming Teaching', date: 'December 4, 2026',
+    id: 51, group: 'Current', completed: true, title: 'Bardo and Its Stages',
+    type: 'event', posterImage: true, category: 'Completed', date: 'December 4, 2026',
     location: 'Tibet House US, New York & Online',
     image: novDecPoster2,
-    description: 'Explore the stages of Bardo, especially the intermediate state between death and rebirth. 6:00–8:00 PM EST. Hybrid: in person and online.',
-    ticketUrl: 'https://shop.thus.org/products/bardo-after-life-reincarnation-with-gegye-yongyal-rinpoche'
+    description: 'This completed teaching explored the stages of Bardo, with particular focus on the intermediate state between death and rebirth.'
   },
   {
-    id: 52, group: 'Current', featured: true, title: 'Understanding Phowa',
-    type: 'event', posterImage: true, category: 'Upcoming Teaching', date: 'December 11, 2026',
+    id: 52, group: 'Current', completed: true, title: 'Understanding Phowa',
+    type: 'event', posterImage: true, category: 'Completed', date: 'December 11, 2026',
     location: 'Tibet House US, New York & Online',
     image: novDecPoster3,
-    description: 'Learn what Phowa means and explore the Buddhist teaching on the transference of consciousness at the time of death. 6:00–8:00 PM EST. Hybrid: in person and online.',
-    ticketUrl: 'https://shop.thus.org/products/bardo-after-life-reincarnation-with-gegye-yongyal-rinpoche'
+    description: 'This completed teaching explored the meaning of Phowa and the Buddhist understanding of the transference of consciousness at the time of death.'
   },
   {
-    id: 53, group: 'Current', featured: true, title: 'Butterlamp Offering by the Sangha of Boudha, Nepal',
-    type: 'event', posterImage: true, category: 'Prayer & Offering', date: 'December 18, 2026',
+    id: 53, group: 'Current', completed: true, title: 'Butterlamp Offering by the Sangha of Boudha, Nepal',
+    type: 'event', posterImage: true, category: 'Completed', date: 'December 18, 2026',
     location: 'Boudhanath Stupa, Nepal · Live broadcast to Tibet House US',
     image: novDecPoster4,
-    description: 'An aspiration to light 10,000 butter lamps at Boudhanath Stupa for flood victims and Prof. Bob Thurman, with a live broadcast from Kathmandu to Tibet House US. 6:00–8:00 PM EST. Hybrid: in person and online.',
-    ticketUrl: 'https://shop.thus.org/products/bardo-after-life-reincarnation-with-gegye-yongyal-rinpoche'
+    description: 'The December 18 butter lamp offering at Boudhanath Stupa was dedicated to flood victims and Prof. Bob Thurman, as part of the 10,000 butter lamps initiative for world peace.'
   },
   {
     id: 6, group: 'Older', title: 'Interfaith Prayer & Unity Assembly',
@@ -440,7 +435,7 @@ export default function Events() {
     .sort(compareEventsNewestFirst);
 
   const handleCardActivation = (item) => {
-    if (item.posterImage && item.ticketUrl) {
+    if (!item.completed && item.posterImage && item.ticketUrl) {
       window.open(item.ticketUrl, '_blank', 'noopener,noreferrer');
       return;
     }
@@ -520,18 +515,18 @@ export default function Events() {
               whileHover={{ y: -5, transition: { duration: 0.18 } }}
               onClick={() => handleCardActivation(item)}
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleCardActivation(item); } }}
-              role="button" tabIndex={0} aria-label={item.posterImage && item.ticketUrl ? `Open tickets for ${item.title}` : `View details for ${item.title}`}
-              className={`bg-white rounded-2xl border overflow-hidden shadow-sm hover:shadow-lg transition-shadow cursor-pointer group flex flex-col ${item.featured ? 'border-amber-400 ring-2 ring-amber-200 shadow-md' : 'border-stone-200'}`}>
+              role="button" tabIndex={0} aria-label={!item.completed && item.posterImage && item.ticketUrl ? `Open tickets for ${item.title}` : `View details for ${item.title}`}
+              className={`bg-white rounded-2xl border overflow-hidden shadow-sm hover:shadow-lg transition-shadow cursor-pointer group flex flex-col ${item.featured && !item.completed ? 'border-amber-400 ring-2 ring-amber-200 shadow-md' : 'border-stone-200'}`}>
 {/* Posters are displayed as artwork only; event cards retain their details. */}
               <div className={`relative overflow-hidden bg-stone-100 ${item.type === 'poster' || item.posterImage ? 'aspect-[3/4]' : 'aspect-[4/3]'}`}>
                 <EventPhotoSlider item={item} />
-                {item.featured && <span className="absolute top-3 right-3 z-10 bg-amber-400 text-stone-950 text-[10px] font-extrabold px-3 py-1.5 rounded-full uppercase tracking-wider shadow">Featured Event</span>}
+                {item.featured && !item.completed && <span className="absolute top-3 right-3 z-10 bg-amber-400 text-stone-950 text-[10px] font-extrabold px-3 py-1.5 rounded-full uppercase tracking-wider shadow">Featured Event</span>}
                 <div className="absolute inset-0 bg-stone-950/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                   <span className="bg-white/20 backdrop-blur-md text-white p-3 rounded-full border border-white/30"><Eye size={20} /></span>
                 </div>
                 {item.type !== 'poster' && (
-                  <span className="absolute top-3 left-3 bg-stone-950/80 text-amber-50 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider flex items-center gap-1">
-                    {getBadgeIcon(item.type)} {item.category}{item.images?.length > 1 ? ` · ${item.images.length} photos` : ''}
+                  <span className={`absolute top-3 left-3 text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider flex items-center gap-1 ${item.completed ? 'bg-emerald-800 text-white' : 'bg-stone-950/80 text-amber-50'}`}>
+                    {item.completed ? <CheckCircle2 size={12} aria-hidden="true" /> : getBadgeIcon(item.type)} {item.category}{item.images?.length > 1 ? ` · ${item.images.length} photos` : ''}
                   </span>
                 )}
               </div>
@@ -588,7 +583,7 @@ export default function Events() {
 {selectedMedia.type !== 'poster' && (
                 <div className="p-5 sm:p-6 bg-stone-900 space-y-2 overflow-y-auto">
                   <div className="flex flex-wrap items-center gap-2 text-buddhist-gold font-bold text-xs uppercase tracking-widest">
-                    <span>{selectedMedia.category}</span><span>•</span><span>{selectedMedia.location}</span><span>•</span><span>{selectedMedia.date}</span>
+                    <span className={selectedMedia.completed ? 'rounded-full bg-emerald-800 px-3 py-1 text-white' : undefined}>{selectedMedia.category}</span><span>•</span><span>{selectedMedia.location}</span><span>•</span><span>{selectedMedia.date}</span>
                   </div>
                   <h2 className="font-serif text-xl sm:text-2xl font-semibold text-amber-50">{selectedMedia.title}</h2>
                   <p className="text-stone-300 text-sm leading-relaxed">{selectedMedia.description}</p>
@@ -598,7 +593,8 @@ export default function Events() {
                       Watch the Mindfulness Meditation video on YouTube
                     </a>
                   )}
-                  {selectedMedia.ticketUrl && (
+                  {selectedMedia.completed && <p className="mt-3 text-sm font-semibold text-emerald-300">Registration closed</p>}
+                  {!selectedMedia.completed && selectedMedia.ticketUrl && (
                     <a href={selectedMedia.ticketUrl} target="_blank" rel="noopener noreferrer"
                       className="inline-flex mt-3 items-center rounded-full bg-amber-300 px-5 py-2.5 text-sm font-bold text-stone-950 hover:bg-amber-200 transition-colors">
                       View event details & tickets

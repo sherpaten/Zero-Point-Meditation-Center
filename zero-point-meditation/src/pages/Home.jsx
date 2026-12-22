@@ -79,13 +79,13 @@ import hamiNepaliLogo from '../assets/Partners Logo/Hami Nepali.png';
 const eventGallery = [
   {
     id: 1,
-    category: 'Upcoming Event',
+    category: 'Completed',
+    completed: true,
     title: 'Bardo: After Life & Reincarnation',
     location: 'Tibet House US',
-    date: 'Nov 20 · 6 PM ET',
+    date: 'Nov 20 – Dec 18, 2026',
     image: currentEventImage,
-    externalUrl: 'https://shop.thus.org/products/bardo-after-life-reincarnation-with-gegye-yongyal-rinpoche',
-    description: 'A four-session teaching series with Gegye Yongyal Rinpoche, beginning November 20 at Tibet House US and online.'
+    description: 'A completed four-session teaching series with Gegye Yongyal Rinpoche, held at Tibet House US and online.'
   },
   {
     id: 2,
@@ -98,12 +98,12 @@ const eventGallery = [
   },
   {
     id: 3,
-    category: 'Upcoming Event',
+    category: 'Completed',
+    completed: true,
     title: 'The Three Principal Stages of the Buddhist Path: Lam Rim',
     location: 'Tibet House US, New York & Online',
-    date: 'Nov 19 · 6:30 PM ET',
+    date: 'Nov 19 – Dec 10, 2026',
     image: 'https://shop.thus.org/cdn/shop/files/LAMRIM2-SQUARE_6cc2170b-5412-480c-ba7a-1cc6a5eeca7a_1024x1024.png?v=1793219873',
-    externalUrl: 'https://shop.thus.org/products/the-three-principle-stages-of-the-buddhist-path-lam-rim',
     description: 'A four-session Lam Rim course exploring renunciation, compassion, and wisdom, offered in person and online.'
   }
 ];
@@ -136,7 +136,7 @@ export default function Home() {
   const location = useLocation();
   const [featuredIndex,setFeaturedIndex] = useState(0);
   const featuredEvents = [
-    ...(isFundraiserActive() ? [{label:'World Peace Prayer',title:'7th World Peace Prayer',date:fundraiser.eventDate,image:butterLamp,description:'Lighting 10,000 butter lamps for remembrance, compassion and world peace.',location:fundraiser.eventLocation,url:fundraiser.url,cta:'Discover & Support'},{label:'Bardo Teaching',title:'Bardo: Butterlamp Offering',date:'December 18, 2026',image:bardoPoster4,description:'The final session of the four-part Bardo teaching series with Gegye Yongyal Rinpoche.',location:'Tibet House US & Online',url:eventGallery[0].externalUrl,cta:'View Details & Tickets'}] : []),
+    ...(isFundraiserActive() ? [{label:'World Peace Prayer',title:'7th World Peace Prayer',date:fundraiser.eventDate,image:butterLamp,description:'Lighting 10,000 butter lamps for remembrance, compassion and world peace.',location:fundraiser.eventLocation,url:fundraiser.url,cta:'Discover & Support'}] : []),
     {label:'Morning Meditation',title:'Weekly Morning Meditation',date:'Launching January 2027',image:weeklyMeditationMorning,description:eventGallery[1].description,location:'Online',cta:'Explore Programmes'}
   ];
   const featured = featuredEvents[featuredIndex] || featuredEvents[0];
@@ -232,36 +232,34 @@ export default function Home() {
       {/* Main Content Body */}
       <div className="max-w-6xl mx-auto px-6 space-y-20">
         
-        {/* Featured teaching promotion placed directly below community reflections */}
+        {/* Completed teaching series archive */}
         <section
           aria-labelledby="bardo-teaching-promo-heading"
           className="mx-auto grid w-full max-w-5xl gap-4 rounded-xl border border-amber-200/80 bg-amber-50/70 px-5 py-5 shadow-sm sm:px-7 md:grid-cols-[1fr_auto] md:items-center"
         >
           <div className="space-y-2">
             <span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-buddhist-gold">
-              <Calendar size={13} /> Featured Teaching Series
+              <Calendar size={13} /> Completed Teaching Series
             </span>
             <h2 id="bardo-teaching-promo-heading" className="font-serif text-xl font-semibold text-buddhist-burgundy sm:text-2xl">
               Bardo: After Life & Reincarnation
             </h2>
             <p className="text-sm leading-relaxed text-stone-600">
-              Join Gegye Yongyal Rinpoche for a four-session exploration of the art of dying, the Bardo, Phowa, and the Butterlamp Offering.
+              This completed four-session series with Gegye Yongyal Rinpoche explored the art of dying, the Bardo, Phowa, and the Butterlamp Offering.
             </p>
             <p className="text-xs font-semibold text-stone-500">
               November 20, December 4, 11 & 18, 2026 · Tibet House US & Online
             </p>
           </div>
-          <a
-            href="https://shop.thus.org/products/bardo-after-life-reincarnation-with-gegye-yongyal-rinpoche"
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            to="/events"
             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-buddhist-burgundy px-5 py-3 text-xs font-bold uppercase tracking-wider text-amber-50 shadow-md transition-colors hover:bg-red-900"
           >
-            View Details & Tickets <ArrowRight size={14} />
-          </a>
+            View Completed Events <ArrowRight size={14} />
+          </Link>
         </section>
 
-        {/* Four individual Bardo teaching posters — also featured on the Events page */}
+        {/* Four archived Bardo teaching posters */}
         <section aria-labelledby="home-bardo-posters-heading" className="space-y-7">
           <div className="mx-auto max-w-3xl space-y-3 text-center">
             <span className="inline-flex items-center gap-2 text-buddhist-gold text-xs font-bold uppercase tracking-widest">
@@ -271,7 +269,7 @@ export default function Home() {
               Bardo Teaching Series — Event Posters
             </h2>
             <p className="text-sm leading-relaxed text-stone-600 sm:text-base">
-              Explore each session in the four-part teaching series with Gegye Yongyal Rinpoche. Select a poster to view tickets and event details.
+              Explore the posters from the completed four-part teaching series with Gegye Yongyal Rinpoche.
             </p>
           </div>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -281,12 +279,10 @@ export default function Home() {
               { image: bardoPoster3, title: 'Understanding Phowa', date: 'December 11, 2026' },
               { image: bardoPoster4, title: 'Butterlamp Offering', date: 'December 18, 2026' }
             ].map((poster) => (
-              <a
+              <Link
                 key={poster.date}
-                href="https://shop.thus.org/products/bardo-after-life-reincarnation-with-gegye-yongyal-rinpoche"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`View tickets for ${poster.title} on ${poster.date}`}
+                to="/events"
+                aria-label={`View completed event archive: ${poster.title} on ${poster.date}`}
                 className="group flex h-full flex-col overflow-hidden rounded-xl border border-amber-200/80 bg-white shadow-sm transition-all hover:-translate-y-1 hover:shadow-sm focus:outline-none focus:ring-2 focus:ring-buddhist-gold"
               >
                 <div className="aspect-[3/4] overflow-hidden bg-stone-100">
@@ -301,11 +297,11 @@ export default function Home() {
                 <div className="flex flex-1 flex-col gap-2 p-4">
                   <h3 className="font-serif text-base font-bold text-buddhist-burgundy">{poster.title}</h3>
                   <p className="text-xs font-semibold text-stone-500">{poster.date}</p>
-                  <span className="mt-auto inline-flex items-center gap-2 pt-2 text-[10px] font-bold uppercase tracking-wider text-buddhist-gold">
-                    View Details & Tickets <ArrowRight size={13} />
+                  <span className="mt-auto inline-flex items-center gap-2 pt-2 text-[10px] font-bold uppercase tracking-wider text-emerald-700">
+                    Completed <ArrowRight size={13} />
                   </span>
                 </div>
-              </a>
+              </Link>
             ))}
           </div>
         </section>
@@ -401,7 +397,7 @@ export default function Home() {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-stone-950/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                    <span className="absolute top-3 left-3 bg-stone-950/80 backdrop-blur-md text-amber-50 text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider border border-white/10">
+                    <span className={`absolute top-3 left-3 backdrop-blur-md text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider border border-white/10 ${item.completed ? 'bg-emerald-800 text-white' : 'bg-stone-950/80 text-amber-50'}`}>
                       {item.category}
                     </span>
                   </div>
