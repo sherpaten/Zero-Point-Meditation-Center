@@ -16,7 +16,6 @@ export default function FundraisingBanner({ compact = false }) {
               <img src={logo} alt="Zero Point Meditation Center" className="max-h-24 max-w-[70%] object-contain" />
             )}
           </div>
-          {imageAvailable && <figcaption className="mt-2 text-xs leading-relaxed text-stone-500">{monasteryCampaign.imageCredit}</figcaption>}
         </figure>
         <div className={compact ? 'space-y-3 p-5 sm:p-6' : 'space-y-4 p-5 sm:p-8'}>
           <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#825922]"><MapPin size={15} aria-hidden="true"/> {monasteryCampaign.location}</p>
