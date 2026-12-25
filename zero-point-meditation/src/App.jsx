@@ -17,6 +17,7 @@ const FloatingAssistant = lazy(() => import('./components/FloatingAssistant.jsx'
 const Home = lazy(() => import('./pages/Home.jsx'));
 const About = lazy(() => import('./pages/About.jsx'));
 const Teachings = lazy(() => import('./pages/Teachings.jsx'));
+const News = lazy(() => import('./pages/News.jsx'));
 const Events = lazy(() => import('./pages/Events.jsx'));
 const EventRegistration = lazy(() => import('./pages/EventRegistration.jsx'));
 const Merchandise = lazy(() => import('./pages/Merchandise.jsx'));
@@ -99,6 +100,7 @@ function SiteLayout() {
             <Route path="/teachers" element={<Navigate to="/our-people" replace />} />
             <Route path="/teachings" element={<Navigate to="/our-people" replace />} />
             <Route path="/events" element={<Events />} />
+            <Route path="/news" element={<News />} />
             <Route path="/event-registration" element={<EventRegistration />} />
             <Route path="/merchandise" element={<Merchandise />} />
             <Route path="/merchandise-policy" element={<MerchandisePolicy />} />
