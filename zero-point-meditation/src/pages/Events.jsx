@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Calendar, MapPin, Image as ImageIcon, FileText, Newspaper, X, Eye, Handshake, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -475,6 +476,7 @@ export default function Events() {
         <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-buddhist-burgundy">
           Events, News & Partnerships
         </h1>
+        <Link to="/news" className="inline-flex mt-4 rounded-lg border border-buddhist-burgundy px-4 py-2 text-sm font-semibold text-buddhist-burgundy">News &amp; Updates</Link>
         <p className="max-w-3xl text-stone-600 text-sm leading-relaxed">
           Our gatherings bring people together through meditation, Buddhist prayer, learning, and shared moments of community. You are welcome whether you are joining for the first time or returning to a familiar practice.
         </p>
