@@ -35,6 +35,7 @@ const PaymentReceiptsAdmin = lazy(() => import('./pages/PaymentReceiptsAdmin.jsx
 const DonationAdmin = lazy(() => import('./pages/DonationAdmin.jsx'));
 const MerchandiseAdmin = lazy(() => import('./pages/MerchandiseAdmin.jsx'));
 const MerchandisePayment = lazy(() => import('./pages/MerchandisePayment.jsx'));
+const ParticipantAdmin = lazy(() => import('./pages/ParticipantAdmin.jsx'));
 const AdminLogin = lazy(() => import('./pages/AdminLogin.jsx'));
 
 function ScrollToTop() {
@@ -90,6 +91,7 @@ function SiteLayout() {
             <Route path="/membership-registration" element={<MembershipRegistration />} />
             <Route path="/membership-checkin" element={<MembershipCheckin />} />
             <Route path="/admin-login" element={<AdminLogin />} />
+            <Route path="/participant-admin" element={<ParticipantAdmin />} />
             <Route path="/membership-admin" element={<MembershipAdmin />} />
             <Route path="/payment-receipts-admin" element={<PaymentReceiptsAdmin paymentType="membership" />} />
             <Route path="/donation-admin" element={<DonationAdmin />} />
