@@ -7,10 +7,10 @@ import BookingModal from '../components/BookingModal.jsx';
 const registrationOptions = [
   {
     service: 'Members Weekly Morning Meditation',
-    eyebrow: 'Members only · Weekly',
-    title: 'Weekly Morning Meditation',
-    description: 'Members have access to weekly guided meditation online: Saturday in Nepali and Sunday in English.',
-    details: ['6:30–7:15 AM US Eastern Time', 'Online via Zoom', 'Starts January 2027 · dates to be announced'],
+    eyebrow: 'Members only · Monthly',
+    title: 'Members’ Meditation',
+    description: 'Members have access to six guided meditation sessions per month.',
+    details: ['Dates and times to be announced', 'Online via Zoom', 'Starts January 2027 · dates to be announced'],
     icon: Flower2,
     action: 'Member access',
     memberOnly: true,
@@ -20,7 +20,7 @@ const registrationOptions = [
     eyebrow: 'Non-members · Monthly',
     title: 'Free Monthly Community Class',
     description: 'Non-members are welcome to one free online meditation session at the end of each month.',
-    details: ['Once monthly · end of the month', 'Starts January 2027', 'Date and time confirmed by ZPMC'],
+    details: ['Two sessions monthly · Nepali and English', 'Starts January 2027', 'Date and time confirmed by ZPMC'],
     icon: Users,
     action: 'Register interest',
   },
