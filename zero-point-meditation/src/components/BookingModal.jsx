@@ -29,6 +29,7 @@ export default function BookingModal({ open, onClose, initialType = 'event', ini
   const [message, setMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [paymentPreference, setPaymentPreference] = useState('zelle');
+  const [reminderConsent, setReminderConsent] = useState(false);
   const [website, setWebsite] = useState('');
   const [membershipPromptOpen, setMembershipPromptOpen] = useState(false);
   const [membershipPrefill, setMembershipPrefill] = useState({ full_name: '', email: '', phone: '' });
@@ -43,6 +44,7 @@ export default function BookingModal({ open, onClose, initialType = 'event', ini
       setDate(sessionsFor(nextService)[0]?.value || '');
       setMessage('');
       setPaymentPreference('zelle');
+      setReminderConsent(false);
       setWebsite('');
     }
   }, [open, initialType, initialService, initialTeacher]);
@@ -97,6 +99,7 @@ export default function BookingModal({ open, onClose, initialType = 'event', ini
           place: form.place.trim(),
           profession: form.profession.trim(),
           paymentPreference: showPayment ? paymentPreference : 'not_applicable',
+          reminderConsent: reminderConsent && type === 'event' && workflow === 'standard' && [monthlyClass, '2027 Monthly Live Teaching Interest'].includes(service),
           website
         })
       });
@@ -212,6 +215,7 @@ export default function BookingModal({ open, onClose, initialType = 'event', ini
             <div><label htmlFor="booking-place" className="text-sm font-semibold text-stone-800">Place / city / country *</label><input id="booking-place" className={fieldClass} name="place" autoComplete="address-level2" value={form.place} onChange={update} maxLength={120} required /></div>
             <div className="sm:col-span-2"><label htmlFor="booking-profession" className="text-sm font-semibold text-stone-800">Profession *</label><input id="booking-profession" className={fieldClass} name="profession" autoComplete="organization-title" value={form.profession} onChange={update} maxLength={120} required /></div>
           </div>
+          {type === 'event' && workflow === 'standard' && [monthlyClass, '2027 Monthly Live Teaching Interest'].includes(service) && <label className="flex items-start gap-2 text-sm text-stone-700"><input type="checkbox" checked={reminderConsent} onChange={e=>setReminderConsent(e.target.checked)} className="mt-1 accent-amber-800"/> I agree to receive optional email reminders about this programme. Registration does not require consent.</label>}
           {showPayment && <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-stone-700 space-y-3">
             <p className="flex items-center gap-2 font-semibold text-buddhist-burgundy"><CreditCard size={17}/> Payment preference</p>
             <p>The center will review your request and confirm availability and the final amount. If payment is required, the team will email you the authorised Zelle details. Please do not pay before receiving that email.</p>
