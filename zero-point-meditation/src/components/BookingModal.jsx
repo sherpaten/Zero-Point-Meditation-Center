@@ -56,7 +56,8 @@ export default function BookingModal({ open, onClose, initialType = 'event', ini
 
   if (!open) return null;
 
-  const freeEventNames = [...legacyClasses, monthlyClass, 'Free Event', 'Free Events'];
+  const isLiveInterest = type === 'event' && service === '2027 Monthly Live Teaching Interest';
+  const freeEventNames = [...legacyClasses, monthlyClass, '2027 Monthly Live Teaching Interest', 'Free Event', 'Free Events'];
   const isMonthly = type === 'event' && service === monthlyClass;
   const isExternalEvent = type === 'event' && service === 'Free Events';
   const isFree = type === 'event' && freeEventNames.includes(service);
@@ -116,8 +117,10 @@ export default function BookingModal({ open, onClose, initialType = 'event', ini
           ? 'Thank you — we have emailed you the official registration link and event dates. Please complete your registration through the event organiser.'
         : isFree && result.confirmed
         ? `Your registration for ${service} is confirmed! No payment is required. The Zoom link and meeting ID for your selected session have been sent to your email.`
+        : isLiveInterest
+          ? 'Thank you — your live teaching interest has been received. ZPMC will share confirmed details. No payment has been collected.'
         : isMonthly
-          ? 'Thank you — your interest in the free monthly community class has been received. ZPMC will contact you with the end-of-month date and joining details. No payment is required.'
+          ? 'Thank you — your interest in the free monthly community class has been received. ZPMC will contact you with confirmed dates and joining details. No payment is required.'
           : isFree
           ? `Thank you — your registration for ${service} has been sent. Please check your email for confirmation details.`
           : type === 'event'
@@ -196,7 +199,7 @@ export default function BookingModal({ open, onClose, initialType = 'event', ini
             </select>
             <p className="mt-2">Each option is a multi-session package. We will email you the official registration link and all session dates.</p>
           </div>}
-          {isMonthly && <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-stone-700"><p className="flex items-center gap-2 font-semibold text-buddhist-burgundy"><CalendarDays size={17}/> Free monthly class for non-members</p><p className="mt-1">One online class at the end of each month, beginning January 2027. Register your interest and ZPMC will share the confirmed date, time and joining details. No payment is required.</p></div>}
+          {isMonthly && <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-stone-700"><p className="flex items-center gap-2 font-semibold text-buddhist-burgundy"><CalendarDays size={17}/> Free monthly class for non-members</p><p className="mt-1">Two online classes per month, in Nepali and English, beginning January 2027. Register your interest and ZPMC will share the confirmed date, time and joining details. No payment is required.</p></div>}
           {requiresDate && <div className="rounded-xl bg-amber-50 p-4 text-sm text-stone-700">
             <p className="flex items-center gap-2 font-semibold text-buddhist-burgundy"><CalendarDays size={17}/> Members’ weekly sessions</p>
             <p className="mt-1">Weekly classes are reserved for members: Saturday in Nepali and Sunday in English, 6:30–7:15 AM Eastern Time. Public class registration is for the free monthly session.</p>
@@ -226,8 +229,8 @@ export default function BookingModal({ open, onClose, initialType = 'event', ini
           </div>}
           {message && <p role="status" className={(message.startsWith('Thank you') || message.startsWith('Your registration')) ? 'rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm leading-6 text-emerald-950' : 'rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm leading-6 text-amber-950'}>{(message.startsWith('Thank you') || message.startsWith('Your registration')) && <CheckCircle2 size={17} className="inline mr-2" />}{message}</p>}
           {(message.startsWith('Thank you') || message.startsWith('Your registration')) && <a href="https://wa.me/16464560843" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-600 px-5 py-3 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">Questions? Contact us on WhatsApp</a>}
-          <button type="submit" disabled={submitting || !hasAvailableDate} className="flex w-full items-center justify-center gap-2 rounded-xl bg-buddhist-burgundy px-5 py-3.5 font-semibold text-white transition hover:bg-buddhist-burgundy-hover disabled:cursor-wait disabled:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">{submitting && <LoaderCircle size={18} className="animate-spin" />}{submitting ? 'Sending…' : workflow === 'inquiry' ? 'Send enquiry' : workflow === 'booking' ? 'Send booking request' : isMonthly ? 'Register interest' : isFree ? 'Register for free session' : type === 'service' ? 'Send booking enquiry' : 'Send event enquiry'}</button>
-          <p className="flex items-start gap-2 text-xs leading-5 text-stone-500"><ShieldCheck size={15} className="mt-0.5 shrink-0"/> {workflow === 'inquiry' ? 'Your enquiry will be sent to the information team. No payment method or payment is required.' : isExternalEvent ? 'We will email the official external registration link. Your place is not reserved until you complete registration with the event organiser.' : isMonthly ? 'This is an interest registration, not a confirmed reservation. No payment is needed. ZPMC will contact you with the confirmed session details.' : isFree ? 'No payment is required for a free event.' : 'Your booking request will be sent to the bookings team. It is not confirmed until the center reviews and approves it. Do not pay before receiving authorised instructions.'}</p>
+          <button type="submit" disabled={submitting || !hasAvailableDate} className="flex w-full items-center justify-center gap-2 rounded-xl bg-buddhist-burgundy px-5 py-3.5 font-semibold text-white transition hover:bg-buddhist-burgundy-hover disabled:cursor-wait disabled:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700">{submitting && <LoaderCircle size={18} className="animate-spin" />}{submitting ? 'Sending…' : workflow === 'inquiry' ? 'Send enquiry' : workflow === 'booking' ? 'Send booking request' : (isMonthly || isLiveInterest) ? 'Register interest' : isFree ? 'Register for free session' : type === 'service' ? 'Send booking enquiry' : 'Send event enquiry'}</button>
+          <p className="flex items-start gap-2 text-xs leading-5 text-stone-500"><ShieldCheck size={15} className="mt-0.5 shrink-0"/> {workflow === 'inquiry' ? 'Your enquiry will be sent to the information team. No payment method or payment is required.' : isExternalEvent ? 'We will email the official external registration link. Your place is not reserved until you complete registration with the event organiser.' : isLiveInterest ? 'Interest only, not a confirmed reservation. No payment is collected.' : isMonthly ? 'This is an interest registration, not a confirmed reservation. No payment is needed. ZPMC will contact you with the confirmed session details.' : isFree ? 'No payment is required for a free event.' : 'Your booking request will be sent to the bookings team. It is not confirmed until the center reviews and approves it. Do not pay before receiving authorised instructions.'}</p>
         </form>
       </section>
       {typeof document !== 'undefined' && createPortal(
