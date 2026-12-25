@@ -13,6 +13,18 @@ export default async function handler(req,res) {
  if(error || !data?.user) return res.status(401).json({error:'Invalid session'});
  const admin=await db.from('admin_users').select('user_id').eq('user_id',data.user.id).maybeSingle();
  if(admin.error || !admin.data) return res.status(403).json({error:'Administrator access required'});
+ if(req.method==='GET' && req.query?.report==='programme'){
+ const programmes=['member_meditation','public_meditation','live_teaching'];
+ const count=async(table,filters)=>{let q=db.from(table).select('*',{count:'exact',head:true});for(const [k,v] of filters)q=q.eq(k,v);const r=await q;if(r.error||r.count===null)throw Error('Report unavailable');return r.count;};
+ const metrics=await Promise.all(programmes.map(async programme=>{
+ const [registrations,confirmed,consented]=await Promise.all([
+ count('participant_registrations',[['programme',programme]]),
+ count('participant_registrations',[['programme',programme],['status','confirmed']]),
+ count('participant_registrations',[['programme',programme],['reminder_consent',true]])]);
+ return {programme,registrations,confirmed,consented};
+ }));
+ return res.status(200).json({metrics,scope:'all_time',generatedAt:new Date().toISOString()});
+ }
  if(req.method==='POST'){
  const {id,status}=req.body || {};
  if(typeof id!=='string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id) || !['interest','confirmed','cancelled'].includes(status)) return res.status(400).json({error:'Invalid update'});
