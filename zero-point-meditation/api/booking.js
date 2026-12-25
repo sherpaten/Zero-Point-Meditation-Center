@@ -1,3 +1,4 @@
+import { createClient } from '@supabase/supabase-js';
 import { createHmac } from 'node:crypto';
 
 const allowedTypes = new Set(['event', 'service']);
@@ -101,6 +102,27 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Monthly class dates have not been announced yet. Register interest without selecting a date.' });
   }
 
+  // Store programme interest only; this does not grant membership or reserve a seat.
+  const programme = type === 'event' && intent === 'standard' ? ({
+    'Free Monthly Community Meditation':'public_meditation',
+    '2027 Monthly Live Teaching Interest':'live_teaching'
+  })[service] : null;
+  if (programme) {
+    const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!url || !key) return res.status(503).json({error:'Registration storage unavailable. Please contact the center.'});
+    try {
+      const db = createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+      const consent = body.reminderConsent === true;
+      const {error} = await db.from('participant_registrations').insert({
+        full_name:name,email:email.toLowerCase(),programme,status:'interest',
+        reminder_consent:consent,reminder_consent_at:consent ? new Date().toISOString() : null
+      });
+      if(error) throw error;
+    } catch {
+      return res.status(503).json({error:'Registration could not be saved. Please contact the center.'});
+    }
+  }
   const requiresApproval = !autoConfirm && !externalEventLinkSent && intent !== 'inquiry';
   const token = !requiresApproval ? '' : approvalToken({
     name, email, service, date: type === 'event' ? date : '',

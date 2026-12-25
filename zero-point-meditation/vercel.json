@@ -26,7 +26,7 @@
       ]
     },
     {
-      "source": "/:route(admin-login|membership-admin|payment-receipts-admin|donation-admin|merchandise-admin|merchandise-payment-receipts|merchandise-payment|membership-checkin|membership)",
+      "source": "/:route(participant-admin|admin-login|membership-admin|payment-receipts-admin|donation-admin|merchandise-admin|merchandise-payment-receipts|merchandise-payment|membership-checkin|membership)",
       "headers": [
         {
           "key": "X-Robots-Tag",
@@ -36,6 +36,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/api/admin-participants",
+      "destination": "/api/admin-payment-receipts?view=participants"
+    },
     {
       "source": "/(.*)",
       "destination": "/index.html"
