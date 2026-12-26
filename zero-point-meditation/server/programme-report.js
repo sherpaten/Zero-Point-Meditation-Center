@@ -62,7 +62,9 @@ async function attendanceReport(db, range) {
   }));
 }
 
-async function membershipReport(db, range) {
+async function membershipReport(db, range, membersDb) {
+  // Membership access must use the authenticated administrator's RLS policy.
+  if (!membersDb) throw new Error('Membership access unavailable');
   // Exclude administrator profiles, matching MembershipAdmin. Refuse partial allowlists.
   const { data, error, count } = await db.from('admin_users').select('user_id', { count: 'exact' }).limit(200);
   if (error || !Array.isArray(data) || count !== data.length ||
@@ -71,7 +73,7 @@ async function membershipReport(db, range) {
   }
   const ids = data.map(row => row.user_id);
   const base = () => {
-    let q = db.from('members').select('id', { count: 'exact', head: true });
+    let q = membersDb.from('members').select('id', { count: 'exact', head: true });
     if (ids.length) q = q.not('id', 'in', '(' + ids.join(',') + ')');
     return dateFilter(q, 'created_at', range);
   };
@@ -79,9 +81,9 @@ async function membershipReport(db, range) {
   return Object.fromEntries(['total', ...MEMBER_STATUSES].map((key, index) => [key, results[index]]));
 }
 
-export async function buildProgrammeReport(db, range) {
+export async function buildProgrammeReport(db, range, membersDb = db) {
   const results = await Promise.allSettled([
-    registrationReport(db, range), attendanceReport(db, range), membershipReport(db, range),
+    registrationReport(db, range), attendanceReport(db, range), membershipReport(db, range, membersDb),
   ]);
   const [registrations, attendance, membership] = results.map(result => result.status === 'fulfilled' ? result.value : null);
   return { metrics: registrations, attendance, membership, range: { from: range.startDate, to: range.endDate },

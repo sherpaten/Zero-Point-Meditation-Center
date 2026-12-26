@@ -25,6 +25,15 @@ const registrationOptions = [
     action: 'Register interest',
   },
   {
+    service: '2027 Monthly Live Teaching Interest',
+    eyebrow: 'January–June 2027 · Monthly',
+    title: 'Monthly Live Discussion & Teaching',
+    description: 'Register interest in the separate monthly live teaching series hosted by Bini Bhattarai.',
+    details: ['Facebook, YouTube and Zoom', 'Dates, speakers and joining details to be confirmed', 'No payment collected at this stage'],
+    icon: Globe2,
+    action: 'Register interest',
+  },
+  {
     service: 'Special Events',
     eyebrow: 'Special teachings',
     title: 'Special Events & Teaching Series',

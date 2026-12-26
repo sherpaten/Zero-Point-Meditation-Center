@@ -18,7 +18,14 @@ export default async function handler(req,res) {
  let range;
  try { range = parseReportRange(req.query); }
  catch (error) { return res.status(400).json({error:error.message}); }
- const report = await buildProgrammeReport(db, range);
+ // The production members table intentionally grants SELECT to authenticated
+ // administrators through RLS, not to service_role. Never broaden table grants.
+ const publicKey = process.env.VITE_SUPABASE_ANON_KEY || process.env.SUPABASE_ANON_KEY;
+ const membersDb = publicKey ? createClient(url, publicKey, {
+   global: { headers: { Authorization: 'Bearer ' + token } },
+   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+ }) : null;
+ const report = await buildProgrammeReport(db, range, membersDb);
  if (!report.metrics && !report.attendance && !report.membership) return res.status(503).json({error:'Analytics data is unavailable'});
  return res.status(200).json(report);
  }

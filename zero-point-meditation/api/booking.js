@@ -61,11 +61,14 @@ export default async function handler(req, res) {
   }
   const monthlyClass = 'Free Monthly Community Meditation';
   const isMonthly = type === 'event' && service === monthlyClass;
+  const isLiveInterest = type === 'event' && service === '2027 Monthly Live Teaching Interest';
+  const isProgrammeInterest = (isMonthly || isLiveInterest) && intent === 'standard';
+  if (isLiveInterest && (date || intent !== 'standard' || !['','not_applicable'].includes(paymentPreference))) return res.status(400).json({error: 'Register interest without a date or payment request.'});
   const legacyClasses = ['Free Morning Meditation', 'Free Weekend Community Classes', 'Free Meditation Class'];
   if (type === 'event' && legacyClasses.includes(service)) {
     return res.status(400).json({ error: 'Weekly meditation is reserved for members. Non-members can register interest in the free monthly community class.' });
   }
-  const freeEventNames = new Set([monthlyClass, 'Free Event', 'Free Events']);
+  const freeEventNames = new Set([monthlyClass, '2027 Monthly Live Teaching Interest', 'Free Event', 'Free Events']);
   const externalEventDetails = {
     'lam-rim': {
       title: 'The Three Principle Stages of the Buddhist Path: Lam Rim',
@@ -87,7 +90,7 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Please choose a payment preference.' });
   }
 
-  const paymentLabel = paymentPreference === 'zelle' ? 'Zelle (centre will email authorised payment instructions after confirming the booking)' : 'Not applicable — free event';
+  const paymentLabel = !isProgrammeInterest && paymentPreference === 'zelle' ? 'Zelle (centre will email authorised payment instructions after confirming the booking)' : 'Not applicable — free event';
 
   const autoConfirmedFreeEvents = new Set(['Free Event']);
   const autoConfirm = type === 'event' && autoConfirmedFreeEvents.has(service);
@@ -123,7 +126,7 @@ export default async function handler(req, res) {
       return res.status(503).json({error:'Registration could not be saved. Please contact the center.'});
     }
   }
-  const requiresApproval = !autoConfirm && !externalEventLinkSent && intent !== 'inquiry';
+  const requiresApproval = !isProgrammeInterest && !autoConfirm && !externalEventLinkSent && intent !== 'inquiry';
   const token = !requiresApproval ? '' : approvalToken({
     name, email, service, date: type === 'event' ? date : '',
     exp: Date.now() + 7 * 24 * 60 * 60 * 1000
@@ -134,7 +137,7 @@ export default async function handler(req, res) {
     autoConfirm ? 'New automatically confirmed free class registration' : intent === 'inquiry' ? 'New website service enquiry' : 'New website booking request',
     '',
     'Request type: ' + (intent === 'inquiry' ? 'General service enquiry — no payment requested' : 'Booking request'),
-    'Booking status: ' + (isMonthly ? 'Interest received — end-of-month class date and time to be confirmed' : externalEventLinkSent ? 'External registration link emailed — visitor must register with the organiser' : autoConfirm ? 'Confirmed automatically — no staff approval required' : intent === 'inquiry' ? 'Enquiry received — response required' : 'Awaiting center review'),
+    'Booking status: ' + (isLiveInterest ? 'Live teaching interest received — dates and terms to be confirmed' : isMonthly ? 'Interest received — end-of-month class date and time to be confirmed' : externalEventLinkSent ? 'External registration link emailed — visitor must register with the organiser' : autoConfirm ? 'Confirmed automatically — no staff approval required' : intent === 'inquiry' ? 'Enquiry received — response required' : 'Awaiting center review'),
     '',
     'Type: ' + type,
     'Service or event: ' + service,
@@ -160,7 +163,7 @@ export default async function handler(req, res) {
       ? 'The free class registration is already confirmed. No payment is required and no staff approval is needed.'
       : intent === 'inquiry'
         ? 'This is an information enquiry only. No booking or payment has been requested.'
-        : 'This is a booking request only. The booking is not confirmed and no payment has been collected.',
+        : isProgrammeInterest ? 'Review registration in Participant Management. Interest is not a confirmed reservation; no payment is collected.' : 'This is a booking request only. The booking is not confirmed and no payment has been collected.',
     '',
     ...(requiresApproval ? [
       'After checking availability and details, open this link to review and approve the booking:',
@@ -174,7 +177,7 @@ export default async function handler(req, res) {
     'Hello ' + name + ',',
     '',
     intent === 'inquiry' ? 'Thank you for contacting Zero Point Meditation Center.' : 'Thank you for registering with Zero Point Meditation Center.',
-    isMonthly
+    isLiveInterest ? 'Your interest in the 2027 monthly live teaching series has been received. Dates and joining details will be shared when confirmed.' : isMonthly
       ? 'Your interest in the free monthly community meditation class is recorded. The center will share the end-of-month date, time and joining details once confirmed.'
       : externalEventLinkSent
       ? 'This is a multi-session event package. Please use the official organiser link below to complete your registration.'
@@ -188,7 +191,7 @@ export default async function handler(req, res) {
     'Teacher: ' + (teacher || 'Not specified'),
     'Requested date: ' + (date || 'Not specified'),
     '',
-    ...(isMonthly
+    ...(isLiveInterest ? ['This is interest only, not a confirmed reservation. No payment has been collected.'] : isMonthly
       ? ['This is an interest registration, not a confirmed reservation. No payment is required.']
       : externalEventLinkSent
       ? ['Event package: ' + selectedExternalEvent.title, 'Session dates: ' + selectedExternalEvent.dates, 'Register through the official event organiser:', selectedExternalEvent.url, 'Your place is not reserved until you complete registration on the organiser website.']

@@ -89,3 +89,13 @@ test('existing pure aggregation excludes excused from denominator', () => {
   const result = programmeAnalytics([{ id:'p',programme:'live_teaching',status:'confirmed',reminder_consent:true }], [{participant_id:'p',status:'excused'}]);
   assert.equal(result[2].attendanceRate, null);
 });
+
+
+test('membership uses authenticated scoped client, not service role grant', async () => {
+  const serviceDb = fakeDb(['members']);
+  const report = await buildProgrammeReport(serviceDb, parseReportRange(), fakeDb());
+  assert.equal(report.membership.total, 2);
+  const noAuthenticatedClient = await buildProgrammeReport(serviceDb, parseReportRange(), null);
+  assert.equal(noAuthenticatedClient.membership, null);
+  assert.ok(noAuthenticatedClient.metrics);
+});
