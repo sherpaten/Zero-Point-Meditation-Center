@@ -140,7 +140,7 @@ export default async function handler(req, res) {
     autoConfirm ? 'New automatically confirmed free class registration' : intent === 'inquiry' ? 'New website service enquiry' : 'New website booking request',
     '',
     'Request type: ' + (intent === 'inquiry' ? 'General service enquiry — no payment requested' : 'Booking request'),
-    'Booking status: ' + (isLiveInterest ? 'Live teaching interest received — dates and terms to be confirmed' : isMonthly ? 'Interest received — end-of-month class date and time to be confirmed' : externalEventLinkSent ? 'External registration link emailed — visitor must register with the organiser' : autoConfirm ? 'Confirmed automatically — no staff approval required' : intent === 'inquiry' ? 'Enquiry received — response required' : 'Awaiting center review'),
+    'Booking status: ' + (isLiveInterest ? 'Live teaching interest received — dates and terms to be confirmed' : isMonthly ? 'Interest received — class dates and times to be confirmed' : externalEventLinkSent ? 'External registration link emailed — visitor must register with the organiser' : autoConfirm ? 'Confirmed automatically — no staff approval required' : intent === 'inquiry' ? 'Enquiry received — response required' : 'Awaiting center review'),
     '',
     'Type: ' + type,
     'Service or event: ' + service,
@@ -181,7 +181,7 @@ export default async function handler(req, res) {
     '',
     intent === 'inquiry' ? 'Thank you for contacting Zero Point Meditation Center.' : 'Thank you for registering with Zero Point Meditation Center.',
     isLiveInterest ? 'Your interest in the 2027 monthly live teaching series has been received. Dates and joining details will be shared when confirmed.' : isMonthly
-      ? 'Your interest in the free monthly community meditation class is recorded. The center will share the end-of-month date, time and joining details once confirmed.'
+      ? 'Your interest in the free monthly community meditation class is recorded. The center will share confirmed dates, times and joining details once confirmed.'
       : externalEventLinkSent
       ? 'This is a multi-session event package. Please use the official organiser link below to complete your registration.'
       : autoConfirm

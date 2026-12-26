@@ -19,7 +19,7 @@ const registrationOptions = [
     service: 'Free Monthly Community Meditation',
     eyebrow: 'Non-members · Monthly',
     title: 'Free Monthly Community Class',
-    description: 'Non-members are welcome to one free online meditation session at the end of each month.',
+    description: 'Non-members are welcome to two free online meditation sessions each month, in Nepali and English.',
     details: ['Two sessions monthly · Nepali and English', 'Starts January 2027', 'Date and time confirmed by ZPMC'],
     icon: Users,
     action: 'Register interest',

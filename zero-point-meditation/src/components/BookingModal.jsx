@@ -123,7 +123,7 @@ export default function BookingModal({ open, onClose, initialType = 'event', ini
         : isLiveInterest
           ? 'Thank you — your live teaching interest has been received. ZPMC will share confirmed details. No payment has been collected.'
         : isMonthly
-          ? 'Thank you — your interest in the free monthly community class has been received. ZPMC will contact you with the end-of-month date and joining details. No payment is required.'
+          ? 'Thank you — your interest in the free monthly community class has been received. ZPMC will contact you with the confirmed dates and joining details. No payment is required.'
           : isFree
           ? `Thank you — your registration for ${service} has been sent. Please check your email for confirmation details.`
           : type === 'event'
@@ -204,7 +204,7 @@ export default function BookingModal({ open, onClose, initialType = 'event', ini
             </select>
             <p className="mt-2">Each option is a multi-session package. We will email you the official registration link and all session dates.</p>
           </div>}
-          {isMonthly && <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-stone-700"><p className="flex items-center gap-2 font-semibold text-buddhist-burgundy"><CalendarDays size={17}/> Free monthly class for non-members</p><p className="mt-1">One online class at the end of each month, beginning January 2027. Register your interest and ZPMC will share the confirmed date, time and joining details. No payment is required.</p></div>}
+          {isMonthly && <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-stone-700"><p className="flex items-center gap-2 font-semibold text-buddhist-burgundy"><CalendarDays size={17}/> Free monthly class for non-members</p><p className="mt-1">Two online classes per month, in Nepali and English, beginning January 2027. Register your interest and ZPMC will share the confirmed dates, times and joining details. No payment is required.</p></div>}
           {isLiveInterest && <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-stone-700"><p className="font-semibold text-buddhist-burgundy">Monthly live discussion &amp; teaching</p><p className="mt-1">January–June 2027. Interest only; dates, speakers and joining details will be confirmed by ZPMC. No payment is collected.</p></div>}
           {requiresDate && <div className="rounded-xl bg-amber-50 p-4 text-sm text-stone-700">
             <p className="flex items-center gap-2 font-semibold text-buddhist-burgundy"><CalendarDays size={17}/> Members’ weekly sessions</p>

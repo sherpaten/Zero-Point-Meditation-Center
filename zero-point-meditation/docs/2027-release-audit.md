@@ -41,3 +41,11 @@ Order 9 preview was manually approved. The stacked feature branches still requir
 
 No production data writes or permission changes were performed in this audit.
 
+
+## Approved phased release — 26 December 2026
+
+- User confirmed 10/10 Order 10 manual preview checks (35/35 automated fixture checks). User approved release of Orders 6–10 with automated reminder delivery, external analytics and paid leaked-password protection deferred.
+- The three approved Supabase migrations were applied and verified: 20261226154743 order10_prevent_duplicate_programme_registrations; 20261226154824 order10_restrict_public_security_definer_execute; 20261226154905 order10_preserve_existing_backend_function_access. Duplicate test rolled back, preserved service-role access and all four programme table protections.
+- Exact production password-recovery redirect was saved and verified in the Supabase dashboard. The existing wildcard and correct ConfirmationURL email template remain in place. Leaked-password protection requires Pro; no upgrade made. Live recovery completion remains to be tested after deploying.
+- Reconciled the previously approved Order 6 public-facing monthly-class copy with the integrated registration feature. Two free sessions monthly in Nepali and English; confirmed dates and times to be announced. No new payment, attendance or reminder behavior.
+- Release as a single integrated production change, not partial intermediate branch deployments. Verify deployed code and live access controls. Authenticated end-to-end tests need an approved test account; do not claim they passed without evidence.
