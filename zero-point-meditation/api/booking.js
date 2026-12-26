@@ -240,13 +240,9 @@ export default async function handler(req, res) {
     ]);
 
     if (!notificationResponse.ok || !receiptResponse.ok) {
-      const notificationDetail = !notificationResponse.ok ? await notificationResponse.text() : '';
-      const receiptDetail = !receiptResponse.ok ? await receiptResponse.text() : '';
       console.error('Resend booking email failed:', {
         notificationStatus: notificationResponse.status,
-        receiptStatus: receiptResponse.status,
-        notificationDetail: notificationDetail.slice(0, 300),
-        receiptDetail: receiptDetail.slice(0, 300)
+        receiptStatus: receiptResponse.status
       });
       return res.status(502).json({
         error: 'We could not send all booking emails. Please contact the center before submitting again.'
@@ -255,7 +251,7 @@ export default async function handler(req, res) {
 
     return res.status(200).json({ ok: true, receiptSent: true, confirmed: autoConfirm, externalEvent: externalEventLinkSent });
   } catch (error) {
-    console.error('Booking email request failed:', error);
+    console.error('Booking email request failed');
     return res.status(502).json({ error: 'We could not send your enquiry right now. Please contact the center directly.' });
   }
 }
