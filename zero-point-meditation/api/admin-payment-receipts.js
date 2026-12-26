@@ -1,3 +1,4 @@
+import participantHandler from '../server/participant-admin.js';
 import { createClient } from '@supabase/supabase-js';
 
 const BUCKET = 'membership-payment-proofs';
@@ -42,6 +43,7 @@ async function sendReceipt(record) {
 }
 
 export default async function handler(req, res) {
+  if (req.query?.view === 'participants') return participantHandler(req, res);
   res.setHeader('Cache-Control', 'no-store');
   if (!['GET','POST'].includes(req.method)) { res.setHeader('Allow','GET, POST'); return res.status(405).json({ error:'Method not allowed.' }); }
   const origin = req.headers.origin;

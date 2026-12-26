@@ -3,6 +3,7 @@ import { zelleQrValue, venmoQrValue, venmoProfile } from '../lib/paymentConfig';
 
 import React, { useEffect, useState } from 'react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { passwordRecoveryRedirect } from '../lib/passwordRecovery.js';
 import PaymentQr from '../components/PaymentQr';
 
 // ========================================
@@ -513,7 +514,7 @@ export default function Membership() {
         await supabase.auth.resetPasswordForEmail(
           resetEmail.trim(),
           {
-            redirectTo: `${window.location.origin}/membership`,
+            redirectTo: passwordRecoveryRedirect,
           }
         );
 
@@ -1571,3 +1572,4 @@ export default function Membership() {
     </section>
   );
 }
+

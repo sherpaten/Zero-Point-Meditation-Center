@@ -35,6 +35,10 @@ const PaymentReceiptsAdmin = lazy(() => import('./pages/PaymentReceiptsAdmin.jsx
 const DonationAdmin = lazy(() => import('./pages/DonationAdmin.jsx'));
 const MerchandiseAdmin = lazy(() => import('./pages/MerchandiseAdmin.jsx'));
 const MerchandisePayment = lazy(() => import('./pages/MerchandisePayment.jsx'));
+const ParticipantAdmin = lazy(() => import('./pages/ParticipantAdmin.jsx'));
+const AnalyticsAdmin = lazy(() => import('./pages/AnalyticsAdmin.jsx'));
+const AttendanceAdmin = lazy(() => import('./pages/AttendanceAdmin.jsx'));
+const PasswordRecovery = lazy(() => import('./pages/PasswordRecovery.jsx'));
 const AdminLogin = lazy(() => import('./pages/AdminLogin.jsx'));
 
 function ScrollToTop() {
@@ -47,7 +51,7 @@ function ScrollToTop() {
 
 function SiteLayout() {
   const { pathname } = useLocation();
-  const isAdminLogin = pathname === '/admin-login';
+  const isAdminLogin = pathname === '/admin-login' || pathname === '/password-recovery';
   const isPublicPage = !isAdminLogin && !pathname.includes('-admin') && !pathname.includes('-receipts') && pathname !== '/membership-checkin';
 
   return (
@@ -90,6 +94,10 @@ function SiteLayout() {
             <Route path="/membership-registration" element={<MembershipRegistration />} />
             <Route path="/membership-checkin" element={<MembershipCheckin />} />
             <Route path="/admin-login" element={<AdminLogin />} />
+            <Route path="/password-recovery" element={<PasswordRecovery />} />
+            <Route path="/attendance-admin" element={<AttendanceAdmin />} />
+            <Route path="/participant-admin" element={<ParticipantAdmin />} />
+            <Route path="/analytics-admin" element={<AnalyticsAdmin />} />
             <Route path="/membership-admin" element={<MembershipAdmin />} />
             <Route path="/payment-receipts-admin" element={<PaymentReceiptsAdmin paymentType="membership" />} />
             <Route path="/donation-admin" element={<DonationAdmin />} />
@@ -131,3 +139,5 @@ export default function App() {
     </HelmetProvider>
   );
 }
+
+

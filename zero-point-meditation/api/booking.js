@@ -1,3 +1,4 @@
+import { createClient } from '@supabase/supabase-js';
 import { createHmac } from 'node:crypto';
 
 const allowedTypes = new Set(['event', 'service']);
@@ -60,11 +61,14 @@ export default async function handler(req, res) {
   }
   const monthlyClass = 'Free Monthly Community Meditation';
   const isMonthly = type === 'event' && service === monthlyClass;
+  const isLiveInterest = type === 'event' && service === '2027 Monthly Live Teaching Interest';
+  const isProgrammeInterest = (isMonthly || isLiveInterest) && intent === 'standard';
+  if (isLiveInterest && (date || intent !== 'standard' || !['','not_applicable'].includes(paymentPreference))) return res.status(400).json({error: 'Register interest without a date or payment request.'});
   const legacyClasses = ['Free Morning Meditation', 'Free Weekend Community Classes', 'Free Meditation Class'];
   if (type === 'event' && legacyClasses.includes(service)) {
     return res.status(400).json({ error: 'Weekly meditation is reserved for members. Non-members can register interest in the free monthly community class.' });
   }
-  const freeEventNames = new Set([monthlyClass, 'Free Event', 'Free Events']);
+  const freeEventNames = new Set([monthlyClass, '2027 Monthly Live Teaching Interest', 'Free Event', 'Free Events']);
   const externalEventDetails = {
     'lam-rim': {
       title: 'The Three Principle Stages of the Buddhist Path: Lam Rim',
@@ -86,7 +90,7 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Please choose a payment preference.' });
   }
 
-  const paymentLabel = paymentPreference === 'zelle' ? 'Zelle (centre will email authorised payment instructions after confirming the booking)' : 'Not applicable — free event';
+  const paymentLabel = !isProgrammeInterest && paymentPreference === 'zelle' ? 'Zelle (centre will email authorised payment instructions after confirming the booking)' : 'Not applicable — free event';
 
   const autoConfirmedFreeEvents = new Set(['Free Event']);
   const autoConfirm = type === 'event' && autoConfirmedFreeEvents.has(service);
@@ -101,7 +105,31 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Monthly class dates have not been announced yet. Register interest without selecting a date.' });
   }
 
-  const requiresApproval = !autoConfirm && !externalEventLinkSent && intent !== 'inquiry';
+  // Store programme interest only; this does not grant membership or reserve a seat.
+  const programme = type === 'event' && intent === 'standard' ? ({
+    'Free Monthly Community Meditation':'public_meditation',
+    '2027 Monthly Live Teaching Interest':'live_teaching'
+  })[service] : null;
+  if (programme) {
+    const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!url || !key) return res.status(503).json({error:'Registration storage unavailable. Please contact the center.'});
+    try {
+      const db = createClient(url,key,{auth:{persistSession:false,autoRefreshToken:false}});
+      const consent = body.reminderConsent === true;
+      const {error} = await db.from('participant_registrations').insert({
+        full_name:name,email:email.toLowerCase(),programme,status:'interest',
+        reminder_consent:consent,reminder_consent_at:consent ? new Date().toISOString() : null
+      });
+      // The reviewed unique programme/email index prevents duplicate interest records.
+      // A duplicate is an indistinguishable acknowledgement: no consent overwrite or repeat email.
+      if(error?.code === '23505') return res.status(200).json({ok:true,confirmed:false,externalEvent:false});
+      if(error) throw error;
+    } catch {
+      return res.status(503).json({error:'Registration could not be saved. Please contact the center.'});
+    }
+  }
+  const requiresApproval = !isProgrammeInterest && !autoConfirm && !externalEventLinkSent && intent !== 'inquiry';
   const token = !requiresApproval ? '' : approvalToken({
     name, email, service, date: type === 'event' ? date : '',
     exp: Date.now() + 7 * 24 * 60 * 60 * 1000
@@ -112,7 +140,7 @@ export default async function handler(req, res) {
     autoConfirm ? 'New automatically confirmed free class registration' : intent === 'inquiry' ? 'New website service enquiry' : 'New website booking request',
     '',
     'Request type: ' + (intent === 'inquiry' ? 'General service enquiry — no payment requested' : 'Booking request'),
-    'Booking status: ' + (isMonthly ? 'Interest received — end-of-month class date and time to be confirmed' : externalEventLinkSent ? 'External registration link emailed — visitor must register with the organiser' : autoConfirm ? 'Confirmed automatically — no staff approval required' : intent === 'inquiry' ? 'Enquiry received — response required' : 'Awaiting center review'),
+    'Booking status: ' + (isLiveInterest ? 'Live teaching interest received — dates and terms to be confirmed' : isMonthly ? 'Interest received — class dates and times to be confirmed' : externalEventLinkSent ? 'External registration link emailed — visitor must register with the organiser' : autoConfirm ? 'Confirmed automatically — no staff approval required' : intent === 'inquiry' ? 'Enquiry received — response required' : 'Awaiting center review'),
     '',
     'Type: ' + type,
     'Service or event: ' + service,
@@ -138,7 +166,7 @@ export default async function handler(req, res) {
       ? 'The free class registration is already confirmed. No payment is required and no staff approval is needed.'
       : intent === 'inquiry'
         ? 'This is an information enquiry only. No booking or payment has been requested.'
-        : 'This is a booking request only. The booking is not confirmed and no payment has been collected.',
+        : isProgrammeInterest ? 'Review registration in Participant Management. Interest is not a confirmed reservation; no payment is collected.' : 'This is a booking request only. The booking is not confirmed and no payment has been collected.',
     '',
     ...(requiresApproval ? [
       'After checking availability and details, open this link to review and approve the booking:',
@@ -152,8 +180,8 @@ export default async function handler(req, res) {
     'Hello ' + name + ',',
     '',
     intent === 'inquiry' ? 'Thank you for contacting Zero Point Meditation Center.' : 'Thank you for registering with Zero Point Meditation Center.',
-    isMonthly
-      ? 'Your interest in the free monthly community meditation class is recorded. The center will share the end-of-month date, time and joining details once confirmed.'
+    isLiveInterest ? 'Your interest in the 2027 monthly live teaching series has been received. Dates and joining details will be shared when confirmed.' : isMonthly
+      ? 'Your interest in the free monthly community meditation class is recorded. The center will share confirmed dates, times and joining details once confirmed.'
       : externalEventLinkSent
       ? 'This is a multi-session event package. Please use the official organiser link below to complete your registration.'
       : autoConfirm
@@ -166,7 +194,7 @@ export default async function handler(req, res) {
     'Teacher: ' + (teacher || 'Not specified'),
     'Requested date: ' + (date || 'Not specified'),
     '',
-    ...(isMonthly
+    ...(isLiveInterest ? ['This is interest only, not a confirmed reservation. No payment has been collected.'] : isMonthly
       ? ['This is an interest registration, not a confirmed reservation. No payment is required.']
       : externalEventLinkSent
       ? ['Event package: ' + selectedExternalEvent.title, 'Session dates: ' + selectedExternalEvent.dates, 'Register through the official event organiser:', selectedExternalEvent.url, 'Your place is not reserved until you complete registration on the organiser website.']
@@ -215,22 +243,22 @@ export default async function handler(req, res) {
     ]);
 
     if (!notificationResponse.ok || !receiptResponse.ok) {
-      const notificationDetail = !notificationResponse.ok ? await notificationResponse.text() : '';
-      const receiptDetail = !receiptResponse.ok ? await receiptResponse.text() : '';
       console.error('Resend booking email failed:', {
         notificationStatus: notificationResponse.status,
-        receiptStatus: receiptResponse.status,
-        notificationDetail: notificationDetail.slice(0, 300),
-        receiptDetail: receiptDetail.slice(0, 300)
+        receiptStatus: receiptResponse.status
       });
+      if (programme) return res.status(200).json({ok:true,confirmed:false,externalEvent:false});
       return res.status(502).json({
         error: 'We could not send all booking emails. Please contact the center before submitting again.'
       });
     }
 
+    if (programme) return res.status(200).json({ok:true,confirmed:false,externalEvent:false});
     return res.status(200).json({ ok: true, receiptSent: true, confirmed: autoConfirm, externalEvent: externalEventLinkSent });
   } catch (error) {
-    console.error('Booking email request failed:', error);
+    console.error('Booking email request failed');
+    if (programme) return res.status(200).json({ok:true,confirmed:false,externalEvent:false});
     return res.status(502).json({ error: 'We could not send your enquiry right now. Please contact the center directly.' });
   }
 }
+
