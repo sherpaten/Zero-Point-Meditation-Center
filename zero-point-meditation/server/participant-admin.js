@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { buildProgrammeReport, parseReportRange } from './programme-report.js';
 export default async function handler(req,res) {
  res.setHeader('Cache-Control','no-store');
  if (!['GET','POST'].includes(req.method)) return res.status(405).json({error:'Method not allowed'});
@@ -14,16 +15,12 @@ export default async function handler(req,res) {
  const admin=await db.from('admin_users').select('user_id').eq('user_id',data.user.id).maybeSingle();
  if(admin.error || !admin.data) return res.status(403).json({error:'Administrator access required'});
  if(req.method==='GET' && req.query?.report==='programme'){
- const programmes=['member_meditation','public_meditation','live_teaching'];
- const count=async(table,filters)=>{let q=db.from(table).select('*',{count:'exact',head:true});for(const [k,v] of filters)q=q.eq(k,v);const r=await q;if(r.error||r.count===null)throw Error('Report unavailable');return r.count;};
- const metrics=await Promise.all(programmes.map(async programme=>{
- const [registrations,confirmed,consented]=await Promise.all([
- count('participant_registrations',[['programme',programme]]),
- count('participant_registrations',[['programme',programme],['status','confirmed']]),
- count('participant_registrations',[['programme',programme],['reminder_consent',true]])]);
- return {programme,registrations,confirmed,consented};
- }));
- return res.status(200).json({metrics,scope:'all_time',generatedAt:new Date().toISOString()});
+ let range;
+ try { range = parseReportRange(req.query); }
+ catch (error) { return res.status(400).json({error:error.message}); }
+ const report = await buildProgrammeReport(db, range);
+ if (!report.metrics && !report.attendance && !report.membership) return res.status(503).json({error:'Analytics data is unavailable'});
+ return res.status(200).json(report);
  }
  if(req.method==='POST'){
  const {id,status}=req.body || {};
@@ -40,3 +37,4 @@ export default async function handler(req,res) {
  return res.status(200).json({records:result.data,count:result.count});
  }catch{return res.status(503).json({error:'Participant management unavailable'});}
 }
+
