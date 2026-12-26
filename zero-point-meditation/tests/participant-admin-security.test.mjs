@@ -4,7 +4,8 @@ import { readFile } from 'node:fs/promises';
 
 const code = (await readFile(new URL('../server/participant-admin.js', import.meta.url), 'utf8'))
   .replace("import { createClient } from '@supabase/supabase-js';", 'const createClient = (...args) => globalThis.__testAdminDb(...args);')
-  .replace("'./programme-report.js'", JSON.stringify(new URL('../server/programme-report.js', import.meta.url).href));
+  .replace("'./programme-report.js'", JSON.stringify(new URL('../server/programme-report.js', import.meta.url).href))
+  .replace("'./attendance-admin.js'", JSON.stringify(new URL('../server/attendance-admin.js', import.meta.url).href));
 const { default: handler } = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));
 const id='00000000-0000-0000-0000-000000000001';
 const token='aaa.bbb.ccc';
@@ -39,7 +40,7 @@ test('participant admin endpoint rejects unsafe requests before reading particip
     await t.test('no token returns 401',async()=>run({method:'GET',headers:{}},401));
     await t.test('malformed authorization returns 401',async()=>run({method:'GET',headers:{authorization:['Bearer '+token]}},401));
     await t.test('invalid JWT returns 401',async()=>{validToken=false;await run({method:'GET',headers},401);validToken=true;});
-    await t.test('signed-in non-admin denied for report and mutation',async()=>{authorized=false;await run({method:'GET',headers,query:{report:'programme'}},403);await run({method:'POST',headers,body:{id,status:'confirmed'}},403);authorized=true;});
+    await t.test('signed-in non-admin denied for report and mutation',async()=>{authorized=false;await run({method:'GET',headers,query:{report:'programme'}},403);await run({method:'POST',headers,body:{id,status:'confirmed'}},403);await run({method:'GET',headers,query:{section:'attendance'}},403);authorized=true;});
     await t.test('unknown report does not fall through to participant names',async()=>run({method:'GET',headers,query:{report:'unknown'}},400));
     await t.test('invalid date returns 400',async()=>run({method:'GET',headers,query:{report:'programme',from:'2027-02-30'}},400));
     await t.test('malformed or oversized page returns 400',async()=>{for(const page of [['1'],'-1','1.2','10001']) await run({method:'GET',headers,query:{page}},400)});
@@ -50,3 +51,4 @@ test('participant admin endpoint rejects unsafe requests before reading particip
     for(const key of envNames) {if(previous[key]===undefined) delete process.env[key];else process.env[key]=previous[key];}
   }
 });
+

@@ -121,6 +121,9 @@ export default async function handler(req, res) {
         full_name:name,email:email.toLowerCase(),programme,status:'interest',
         reminder_consent:consent,reminder_consent_at:consent ? new Date().toISOString() : null
       });
+      // The reviewed unique programme/email index prevents duplicate interest records.
+      // A duplicate is an indistinguishable acknowledgement: no consent overwrite or repeat email.
+      if(error?.code === '23505') return res.status(200).json({ok:true,confirmed:false,externalEvent:false});
       if(error) throw error;
     } catch {
       return res.status(503).json({error:'Registration could not be saved. Please contact the center.'});
@@ -244,14 +247,18 @@ export default async function handler(req, res) {
         notificationStatus: notificationResponse.status,
         receiptStatus: receiptResponse.status
       });
+      if (programme) return res.status(200).json({ok:true,confirmed:false,externalEvent:false});
       return res.status(502).json({
         error: 'We could not send all booking emails. Please contact the center before submitting again.'
       });
     }
 
+    if (programme) return res.status(200).json({ok:true,confirmed:false,externalEvent:false});
     return res.status(200).json({ ok: true, receiptSent: true, confirmed: autoConfirm, externalEvent: externalEventLinkSent });
   } catch (error) {
     console.error('Booking email request failed');
+    if (programme) return res.status(200).json({ok:true,confirmed:false,externalEvent:false});
     return res.status(502).json({ error: 'We could not send your enquiry right now. Please contact the center directly.' });
   }
 }
+

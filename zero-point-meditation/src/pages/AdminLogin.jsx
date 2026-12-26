@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { passwordRecoveryRedirect } from '../lib/passwordRecovery.js';
 
 export default function AdminLogin() {
   const navigate = useNavigate();
@@ -88,7 +89,7 @@ export default function AdminLogin() {
     setNotice('');
 
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/membership`,
+      redirectTo: passwordRecoveryRedirect,
     });
 
     setNotice(error
@@ -132,3 +133,4 @@ export default function AdminLogin() {
     </main>
   );
 }
+

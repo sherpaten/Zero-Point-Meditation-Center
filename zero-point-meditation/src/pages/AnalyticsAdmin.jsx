@@ -83,6 +83,7 @@ export default function AnalyticsAdmin() {
   return <section className="mx-auto max-w-7xl space-y-6 px-4 py-10 sm:px-6">
     <header className="flex flex-wrap items-start justify-between gap-4">
       <div><p className="text-sm font-medium text-buddhist-burgundy">ZPMC · Administrator</p><h1 className="mt-1 font-serif text-4xl font-semibold text-buddhist-burgundy">Marketing &amp; Analytics</h1><p className="mt-2 text-sm text-stone-600">Programme performance, membership and attendance, without personal participant information.</p></div>
+      <Link to="/attendance-admin" className="rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-medium hover:bg-stone-100">Sessions &amp; Attendance</Link>
       <Link to="/membership-admin" className="rounded-lg border border-stone-300 bg-white px-4 py-2 text-sm font-medium hover:bg-stone-100">Membership admin</Link>
     </header>
     {!supabase ? <Missing>Administrator sign-in is not configured in this environment.</Missing> :
@@ -143,3 +144,4 @@ export default function AnalyticsAdmin() {
       </>}
   </section>;
 }
+

@@ -69,7 +69,7 @@ export default function ParticipantAdmin() {
 
   return <section className="mx-auto max-w-6xl space-y-5 p-6">
     <h1 className="font-serif text-3xl text-buddhist-burgundy">Participant Management</h1>
-    <div className="flex flex-wrap gap-4"><Link to="/admin-login" className="underline">Administrator login</Link><Link to="/analytics-admin" className="underline">Marketing &amp; Analytics</Link></div>
+    <div className="flex flex-wrap gap-4"><Link to="/admin-login" className="underline">Administrator login</Link><Link to="/analytics-admin" className="underline">Marketing &amp; Analytics</Link><Link to="/attendance-admin" className="underline">Sessions &amp; Attendance</Link></div>
     {!supabase ? <p role="alert">Administrator sign-in is unavailable.</p> :
       auth.checking ? <p role="status">Checking administrator session…</p> :
       !auth.token ? <p>Administrator sign-in required.</p> :
@@ -96,3 +96,4 @@ export default function ParticipantAdmin() {
       </>}
   </section>;
 }
+

@@ -9,6 +9,7 @@ const { default: booking } = await import('data:text/javascript;base64,' + Buffe
 
 test('programme registration is interest only, with explicit reminder consent', async () => {
   const inserts=[], emails=[];
+  let duplicate=false;
   const previousFetch=globalThis.fetch;
   const keys=['RESEND_API_KEY','BOOKING_FROM_EMAIL','SUPABASE_URL','SUPABASE_SERVICE_ROLE_KEY'];
   const prior=Object.fromEntries(keys.map(k=>[k,process.env[k]]));
@@ -16,12 +17,13 @@ test('programme registration is interest only, with explicit reminder consent', 
   function response() { return {statusCode:0,body:null,setHeader(){},status(n){this.statusCode=n;return this},json(data){this.body=data;return this}}; }
   try {
     for(const k of keys) process.env[k]='fixture-only';
-    globalThis.__mockProgrammeDb=()=>({from(table){assert.equal(table,'participant_registrations');return {insert(record){inserts.push(record);return Promise.resolve({error:null})}}}});
+    globalThis.__mockProgrammeDb=()=>({from(table){assert.equal(table,'participant_registrations');return {insert(record){inserts.push(record);return Promise.resolve({error:duplicate?{code:"23505"}:null})}}}});
     globalThis.fetch=async (url, options)=>{assert.equal(url,'https://api.resend.com/emails');emails.push(JSON.parse(options.body));return {ok:true}};
     let res=response();
     await booking({method:'POST',body},res);
     assert.equal(res.statusCode,200);
     assert.equal(res.body.confirmed,false);
+    const normalResponse=res.body;
     assert.equal(inserts[0].programme,'live_teaching');
     assert.equal(inserts[0].status,'interest');
     assert.equal(inserts[0].reminder_consent,true);
@@ -42,9 +44,17 @@ test('programme registration is interest only, with explicit reminder consent', 
     assert.equal(inserts[1].reminder_consent,false);
     assert.equal(inserts[1].reminder_consent_at,null);
     assert.ok(emails.every(e=>!e.text.includes('/api/booking-approve?token=')));
+    const emailCount=emails.length;
+    duplicate=true;
+    res=response();
+    await booking({method:'POST',body:{...body,reminderConsent:false}},res);
+    assert.equal(res.statusCode,200);
+    assert.deepEqual(res.body,normalResponse);
+    assert.equal(emails.length,emailCount);
   } finally {
     globalThis.fetch=previousFetch;
     delete globalThis.__mockProgrammeDb;
     for(const k of keys) { if(prior[k]===undefined)delete process.env[k];else process.env[k]=prior[k]; }
   }
 });
+

@@ -3,31 +3,42 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- Queue analytics immediately, then load the third-party library after the initial page load. -->
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){window.dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-3TBJRRVRGH');
-      var analyticsLoaded = false;
-      var loadGoogleTag = function () {
-        if (analyticsLoaded || document.getElementById('google-analytics-tag')) return;
-        analyticsLoaded = true;
-        var script = document.createElement('script');
-        script.id = 'google-analytics-tag';
-        script.async = true;
-        script.src = 'https://www.googletagmanager.com/gtag/js?id=G-3TBJRRVRGH';
-        document.head.appendChild(script);
-        ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (eventName) {
-          window.removeEventListener(eventName, loadGoogleTag);
-        });
-      };
-      ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (eventName) {
-        window.addEventListener(eventName, loadGoogleTag, { once: true, passive: true });
-      });
-      // Keep analytics off the critical loading path; load it after 12 seconds if
-      // the visitor does not interact first.
-      window.setTimeout(loadGoogleTag, 12000);
+    <!-- Handle legacy recovery redirects before loading React, auth, or analytics. -->
+    <script id="recovery-route">
+      (() => {
+        const params = new URLSearchParams(location.hash.slice(1));
+        const recovery = params.get('type') === 'recovery';
+        const expired = params.get('error_code') === 'otp_expired';
+        const fallback = ['/', '/home', '/membership', '/admin-login'].includes(location.pathname.replace(/\/$/, '') || '/');
+        if (fallback && (recovery || expired)) {
+          history.replaceState(null, '', '/password-recovery' + location.search + location.hash);
+        }
+      })();
+    </script>
+    <!-- Only load marketing telemetry on public pages, never on recovery or admin landings. -->
+    <script id="public-analytics">
+      (() => {
+        const privatePage = () => /(^|\/)(?:password-recovery|admin-login|[^/]+-admin|[^/]+-receipts|membership|membership-checkin|checkout|merchandise-payment)(?:\/|$)/.test(location.pathname)
+          || /(?:^|[?#&])(?:access_token|refresh_token|token_hash|code|error_code)=/.test(location.search + location.hash);
+        if (privatePage() || location.hostname !== 'www.zeropointmeditationcenter.org') return;
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        window.gtag('js', new Date());
+        window.gtag('config', 'G-3TBJRRVRGH');
+        let analyticsLoaded = false;
+        const loadGoogleTag = () => {
+          if (analyticsLoaded || privatePage() || document.getElementById('google-analytics-tag')) return;
+          analyticsLoaded = true;
+          const script = document.createElement('script');
+          script.id = 'google-analytics-tag';
+          script.async = true;
+          script.src = 'https://www.googletagmanager.com/gtag/js?id=G-3TBJRRVRGH';
+          document.head.appendChild(script);
+          ['pointerdown','keydown','scroll','touchstart'].forEach(name => window.removeEventListener(name, loadGoogleTag));
+        };
+        ['pointerdown','keydown','scroll','touchstart'].forEach(name => window.addEventListener(name, loadGoogleTag, {once:true,passive:true}));
+        window.setTimeout(loadGoogleTag, 12000);
+      })();
     </script>
     <meta name="theme-color" content="#FAF6F0" />
     <link rel="icon" type="image/svg+xml" href="/src/assets/LOGO.svg" />
@@ -53,3 +64,4 @@
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
+

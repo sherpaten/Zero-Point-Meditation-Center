@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { buildProgrammeReport, parseReportRange } from './programme-report.js';
+import { attendanceAdmin } from './attendance-admin.js';
 export default async function handler(req,res) {
  res.setHeader('Cache-Control','no-store');
  if (!['GET','POST'].includes(req.method)) { res.setHeader('Allow','GET, POST'); return res.status(405).json({error:'Method not allowed'}); }
@@ -15,6 +16,8 @@ export default async function handler(req,res) {
  if(error || !data?.user) return res.status(401).json({error:'Invalid session'});
  const admin=await db.from('admin_users').select('user_id').eq('user_id',data.user.id).maybeSingle();
  if(admin.error || !admin.data) return res.status(403).json({error:'Administrator access required'});
+ if(req.query?.section !== undefined && req.query.section !== 'attendance') return res.status(400).json({error:'Invalid section'});
+ if(req.query?.section === 'attendance') return await attendanceAdmin(req,res,db,data.user.id);
  if(req.method==='GET' && req.query?.report !== undefined && req.query.report !== 'programme') return res.status(400).json({error:'Invalid report'});
  if(req.method==='GET' && req.query?.report==='programme'){
  let range;
@@ -51,4 +54,5 @@ export default async function handler(req,res) {
  return res.status(200).json({records:result.data,count:result.count});
  }catch{return res.status(503).json({error:'Participant management unavailable'});}
 }
+
 

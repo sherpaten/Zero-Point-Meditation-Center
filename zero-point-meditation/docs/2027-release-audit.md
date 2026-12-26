@@ -23,13 +23,21 @@ Order 9 preview was manually approved. The stacked feature branches still requir
 - Do not log raw email provider errors containing possible personal data.
 - Add simulated authorization and registration/report regression checks. These are not live authenticated integration tests.
 
+### Second Order 10 development pass
+- Added a dedicated password recovery route, fixed production redirect destination, legacy recovery fallback routing and link-session validation. Recovery landings and private initial routes skip Google Analytics initialization; this does not establish a complete SPA telemetry audit.
+- Added an administrator-only session roster and attendance API under the existing function route. Staff can create/cancel sessions, record attendance, queue/cancel individual reminders and withdraw consent. No mail sender or scheduler is enabled.
+- Added duplicate-registration handling for SQL unique-constraint conflicts, with indistinguishable acknowledgements and no overwrite of prior consent; database unique index is a review-only candidate, not deployed.
+- Audited actual function roles: three trigger helpers, one event-trigger helper, and one authenticated policy helper. Draft SQL in order10-database-review.sql is commented and requires isolated testing/approval.
+- Tests use local fixture clients, not production database writes.
+
 ### Outstanding release gates
 1. Retest corrected Order 9 preview using administrator account and reconcile totals against the database.
-2. Order 8 currently supplies the schema, not the full staff session, attendance and reminder workflow. Build and test staff UI, consent withdrawal, deduplication, safe reminder scheduling and idempotency before activating sending. Do not send live test messages.
+2. Session/attendance/consent/queue interface is implemented; test with an isolated database, approve unique-registration index, and implement atomic claim/consent recheck plus a verified scheduler and sender before activating delivery. Do not send live test messages.
 3. External website/social report APIs are not connected. Leave unavailable rather than fabricate counts; integrate only with approved read-only credentials.
-4. Resolve administrator recovery redirect allowlist: previous preview request fell back to production homepage. Test new reset request from the approved production origin without sharing recovery tokens.
-5. Review five SECURITY DEFINER function grant warnings, including trigger/event-trigger functions and the administrator policy helper. Confirm dependencies before revoking any permissions; preserve authenticated policy execution. Review leaked-password protection availability without activating a paid plan.
+4. Recovery page and canonical redirect are implemented on this branch; add the exact production /password-recovery URL to the Supabase allowlist and test after deployment. Previous preview reset fell back to the production homepage. No tokens or passwords should be shared.
+5. Review-only permission SQL is prepared; test it in an isolated database and approve before applying. Preserve authenticated policy execution and do not modify vendor event-trigger grants without checking platform behavior. Review leaked-password protection availability without activating a paid plan.
 6. Verify unauthenticated and nonadmin restrictions against deployed API, authenticated reports, signup, donation and merchandise flows, and mobile views. Recheck build and deployment health.
 7. Merge dependencies in reviewed order only after the required tests and approval; do not merge this draft to main prematurely.
 
 No production data writes or permission changes were performed in this audit.
+
