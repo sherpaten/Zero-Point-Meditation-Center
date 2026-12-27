@@ -32,7 +32,10 @@ export default async function handler(req, res) {
     : 'bookings@zeropointmeditationcenter.org';
   const fromEmail = process.env.BOOKING_FROM_EMAIL;
 
-  if (!apiKey || !fromEmail) {
+  // Programme interest is persisted independently of optional email delivery.
+  const programmeInterestRequest = intent === 'standard' && clean(body.type, 20) === 'event' &&
+    ['Free Monthly Community Meditation', '2027 Monthly Live Teaching Interest'].includes(clean(body.service, maxLengths.service));
+  if ((!apiKey || !fromEmail) && !programmeInterestRequest) {
     return res.status(503).json({
       error: 'The booking form is being configured. Please contact the center directly for now.'
     });
@@ -128,6 +131,10 @@ export default async function handler(req, res) {
     } catch {
       return res.status(503).json({error:'Registration could not be saved. Please contact the center.'});
     }
+  }
+  if (programme && (!apiKey || !fromEmail)) {
+    console.warn('Programme interest saved; email configuration unavailable');
+    return res.status(200).json({ok:true,confirmed:false,externalEvent:false});
   }
   const requiresApproval = !isProgrammeInterest && !autoConfirm && !externalEventLinkSent && intent !== 'inquiry';
   const token = !requiresApproval ? '' : approvalToken({
