@@ -12,6 +12,9 @@ export default function PaymentReceiptsAdmin({ paymentType = 'all' } = {}) {
   const [loading, setLoading] = useState(false);
   const [workingId, setWorkingId] = useState('');
   const [filter, setFilter] = useState('all');
+  const [search,setSearch]=useState('');
+  const [manualOpen,setManualOpen]=useState(false);
+  const [manual,setManual]=useState({name:'',email:'',amount:'',method:'Bank transfer (ACH)',purpose:'General support for ZPMC',externalReference:'',donationDate:'',message:''});
   const [notice, setNotice] = useState('');
   const [noticeError, setNoticeError] = useState(false);
   const [selected, setSelected] = useState(null);
@@ -44,15 +47,22 @@ export default function PaymentReceiptsAdmin({ paymentType = 'all' } = {}) {
     setLoading(true);
     try {
       const accessToken = await getFreshAccessToken();
-      const response = await fetch('/api/admin-payment-receipts', { headers: { Authorization: `Bearer ${accessToken}` } });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Could not load payment records.');
-      setRecords(result.records || []);
+      let offset=0, all=[];
+      do {
+        const params=new URLSearchParams({offset:String(offset)});
+        if(paymentType!=='all')params.set('type',paymentType);
+        const response=await fetch('/api/admin-payment-receipts?'+params,{headers:{Authorization:'Bearer '+accessToken}});
+        const result=await response.json();
+        if(!response.ok)throw new Error(result.error||'Could not load payment records.');
+        all.push(...(result.records||[]));
+        offset=result.nextOffset;
+      } while(Number.isInteger(offset)&&offset>0);
+      setRecords(all);
     } catch (error) {
       setNotice(error.message || 'Could not load payment records.');
       setNoticeError(true);
     } finally { setLoading(false); }
-  }, [getFreshAccessToken]);
+  }, [getFreshAccessToken,paymentType]);
 
   useEffect(() => {
     if (!supabase) { setAuthLoading(false); return undefined; }
@@ -71,7 +81,8 @@ export default function PaymentReceiptsAdmin({ paymentType = 'all' } = {}) {
   useEffect(() => { if (session) loadRecords(); }, [session, loadRecords]);
 
   async function act(record, action) {
-    if (!session?.access_token) return;
+    if (!session?.access_token || workingId) return;
+    if (action === 'issue' && !window.confirm('Confirm that '+amountLabel(record)+' from '+record.payer_name+' was actually received. Issue the official receipt?')) return;
     if (action === 'reject' && !window.confirm('Reject this payment record? No paid receipt will be issued.')) return;
     setWorkingId(record.id); setNotice(''); setNoticeError(false);
     try {
@@ -96,6 +107,21 @@ export default function PaymentReceiptsAdmin({ paymentType = 'all' } = {}) {
     finally { setWorkingId(''); }
   }
 
+  async function addDonation(event) {
+    event.preventDefault();
+    if(workingId)return;
+    setWorkingId('manual');setNotice('');setNoticeError(false);
+    try {
+      const accessToken=await getFreshAccessToken();
+      const response=await fetch('/api/admin-payment-receipts',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+accessToken},body:JSON.stringify({action:'add_donation',...manual})});
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(result.error||'Could not record donation.');
+      setManualOpen(false);setManual({name:'',email:'',amount:'',method:'Bank transfer (ACH)',purpose:'General support for ZPMC',externalReference:'',donationDate:'',message:''});
+      setFilter('all');setSearch('');setNotice('Donation saved as pending. Verify it against your actual payment records before issuing a receipt.');
+      await loadRecords();
+    } catch(error){setNotice(error.message||'Could not record donation.');setNoticeError(true);}
+    finally{setWorkingId('');}
+  }
   async function signOut() {
     if (!supabase) return;
     try {
@@ -108,7 +134,10 @@ export default function PaymentReceiptsAdmin({ paymentType = 'all' } = {}) {
   }
 
   const scopedRecords = records.filter((record) => paymentType === 'all' || record.payment_type === paymentType);
-  const visible = scopedRecords.filter((record) => filter === 'all' || record.status === filter);
+  const term=search.trim().toLowerCase();
+  const visible = scopedRecords.filter((record) => (filter === 'all' || record.status === filter) && (!term || [record.payer_name,record.payer_email,record.purpose,record.payment_method,record.receipt_number,record.external_reference,record.source_ref,record.donor_message].some(value=>String(value||'').toLowerCase().includes(term))));
+  const paidTotals=scopedRecords.filter(record=>record.status==='paid').reduce((acc,record)=>{const currency=record.currency||'USD';acc[currency]=(acc[currency]||0)+Number(record.amount||0);return acc;},{});
+  const totalLabel=Object.entries(paidTotals).map(([currency,total])=>currency+' '+total.toFixed(2)).join(' · ')||'USD 0.00';
   const pendingCount = scopedRecords.filter((record) => record.status === 'pending').length;
   const paidCount = scopedRecords.filter((record) => record.status === 'paid').length;
   const isDonationView = paymentType === 'donation';
@@ -120,25 +149,35 @@ export default function PaymentReceiptsAdmin({ paymentType = 'all' } = {}) {
   return (
     <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <style>{'@media print { body * { visibility:hidden !important; } #zpmc-print-receipt, #zpmc-print-receipt * { visibility:visible !important; } .receipt-overlay { position:static !important; display:block !important; inset:auto !important; padding:0 !important; background:#fff !important; } .receipt-dialog { max-height:none !important; overflow:visible !important; width:100% !important; max-width:none !important; margin:0 !important; padding:0 !important; border:0 !important; box-shadow:none !important; } #zpmc-print-receipt { position:absolute; inset:0; width:100%; margin:0; padding:24px; } .no-print { display:none !important; } }'}</style>
-      <header className="no-print relative z-[60] pointer-events-auto mb-8 flex flex-wrap items-center justify-between gap-4">
+      <header className="no-print mb-6 flex flex-wrap items-start justify-between gap-4">
         <div><p className="text-sm font-semibold tracking-widest text-amber-800">ZERO POINT MEDITATION CENTER</p><h1 className="mt-2 font-serif text-3xl font-bold text-buddhist-burgundy">{isDonationView ? 'Donation Management' : isMerchandiseView ? 'Merchandise Payment Receipts' : paymentType === 'membership' ? 'Membership Payment Receipts' : 'Donations & Payment Receipts'}</h1><p className="mt-2 text-sm text-gray-600">{isDonationView ? 'Review donations separately, verify contributions received, and issue official donation receipts.' : isMerchandiseView ? 'Verify merchandise payments and issue official merchandise purchase receipts.' : 'Review payment records, verify funds received, and issue official receipts.'}</p></div>
-        <div className="flex flex-wrap gap-2">{!isDonationView && <a href="/donation-admin" className="rounded-lg border border-amber-700 px-4 py-2 text-sm font-semibold text-amber-900">Donation Management</a>}<a href="/merchandise-admin" className="rounded-lg border border-amber-700 px-4 py-2 text-sm font-semibold text-amber-900">Merchandise Orders</a><a href="/membership-admin" className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold">Membership Admin</a><button type="button" onClick={() => loadRecords()} disabled={loading} className="pointer-events-auto relative z-[61] cursor-pointer rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold hover:bg-gray-50 disabled:cursor-wait disabled:opacity-60">{loading ? 'Refreshing…' : 'Refresh'}</button><button type="button" onClick={signOut} className="pointer-events-auto relative z-[61] cursor-pointer rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold hover:bg-gray-50">Sign Out</button></div>
+        <div className="flex flex-wrap gap-2">{isDonationView&&<button type="button" onClick={()=>setManualOpen(!manualOpen)} className="rounded-lg bg-buddhist-burgundy px-4 py-2.5 text-sm font-semibold text-white">{manualOpen?'Cancel entry':'+ Record donation'}</button>}<button type="button" onClick={loadRecords} disabled={loading} className="rounded-lg border border-stone-300 bg-white px-4 py-2.5 text-sm font-semibold hover:bg-gray-50 disabled:opacity-60">{loading?'Refreshing…':'Refresh'}</button></div>
       </header>
-      <div className="no-print mb-6 rounded-xl border bg-white p-4"><p className="text-xs text-gray-500">Signed in as</p><p className="font-semibold">{session.user?.email}</p></div>
+      <p className="no-print mb-5 break-all text-xs text-stone-500">Signed in as {session.user?.email}</p>
       {notice && <div role="status" className={`no-print mb-5 rounded-lg p-4 text-sm ${noticeError ? 'bg-red-50 text-red-800' : 'bg-green-50 text-green-800'}`}>{notice}</div>}
-      <section className="no-print mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
-        {[['Pending verification',pendingCount],['Verified / paid',paidCount],['All records',scopedRecords.length]].map(([label,value]) => <div key={label} className="rounded-xl border bg-white p-5"><p className="text-sm text-gray-500">{label}</p><p className="mt-2 text-3xl font-bold text-buddhist-burgundy">{value}</p></div>)}
+      <section className="no-print mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {[['Received — verified',totalLabel],['Pending verification',pendingCount],['Verified / paid',paidCount],['All records',scopedRecords.length]].map(([label,value]) => <div key={label} className="min-w-0 rounded-xl border border-stone-200 bg-white p-4"><p className="text-sm text-gray-500">{label}</p><p className="mt-2 break-words text-2xl font-bold text-buddhist-burgundy">{value}</p></div>)}
       </section>
-      <section className="no-print rounded-2xl border bg-white p-4 shadow-sm sm:p-6">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-semibold">{isDonationView ? "Donation records" : "Payment records"}</h2><select value={filter} onChange={(event) => setFilter(event.target.value)} className="rounded-lg border px-3 py-2 text-sm"><option value="pending">Pending verification</option><option value="paid">Paid / receipts issued</option><option value="rejected">Rejected</option><option value="all">All records</option></select></div>
-        {loading ? <p className="py-8 text-center text-gray-500">Loading payment records…</p> : visible.length === 0 ? <p className="py-8 text-center text-gray-500">No records in this view. Refresh the page or change the status filter if you expected a record.</p> : (
+      {isDonationView&&manualOpen&&<section className="no-print mb-6 rounded-xl border border-stone-200 bg-white p-5">
+        <h2 className="font-semibold text-buddhist-burgundy">Record an external donation</h2><p className="mt-1 text-sm text-stone-600">Enter a donation received through your mailbox, bank or external platform. Check the ledger first to avoid entering the same contribution twice.</p>
+        <form onSubmit={addDonation} className="mt-4 grid gap-4 sm:grid-cols-2">
+          {[['name','Donor name','text',true],['email','Donor email (optional)','email',false],['amount','Amount in USD','number',true],['donationDate','Donation date','date',true],['purpose','Purpose','text',true],['externalReference','Unique transaction / email reference','text',true]].map(([key,label,type,required])=><label key={key} className="min-w-0 text-sm font-medium text-stone-700">{label}<input type={type} required={required} min={type==='number'?'0.01':undefined} step={type==='number'?'0.01':undefined} value={manual[key]} onChange={e=>setManual({...manual,[key]:e.target.value})} className="mt-1 block w-full min-w-0 rounded-lg border border-stone-300 p-2.5"/></label>)}
+          <label className="text-sm font-medium text-stone-700">Payment method<select value={manual.method} onChange={e=>setManual({...manual,method:e.target.value})} className="mt-1 block w-full rounded-lg border border-stone-300 p-2.5">{['Zelle','Venmo','Bank transfer (ACH)','GoFundMe','Cash','Cheque','Other'].map(method=><option key={method}>{method}</option>)}</select></label>
+          <label className="text-sm font-medium text-stone-700">Message / dedication<textarea value={manual.message} onChange={e=>setManual({...manual,message:e.target.value})} rows="2" maxLength="1500" className="mt-1 block w-full rounded-lg border border-stone-300 p-2.5"/></label>
+          <div className="sm:col-span-2 flex flex-wrap gap-2"><button disabled={workingId==='manual'} className="rounded-lg bg-buddhist-burgundy px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">{workingId==='manual'?'Saving…':'Save pending donation'}</button><button type="button" onClick={()=>setManualOpen(false)} className="rounded-lg border border-stone-300 px-4 py-2 text-sm">Cancel</button></div>
+        </form>
+        {noticeError&&notice&&<p role="alert" className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700">{notice}</p>}
+      </section>}
+      <section className="no-print rounded-xl border border-stone-200 bg-white p-4 shadow-sm sm:p-6">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-semibold">{isDonationView ? "Donor directory" : "Payment records"}</h2><div className="flex w-full flex-wrap gap-2 sm:w-auto"><input type="search" aria-label="Search records" value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search name, email, reference…" className="min-w-0 flex-1 rounded-lg border border-stone-300 px-3 py-2 text-sm"/><select aria-label="Payment status" value={filter} onChange={(event) => setFilter(event.target.value)} className="rounded-lg border px-3 py-2 text-sm"><option value="pending">Pending verification</option><option value="paid">Paid / receipts issued</option><option value="rejected">Rejected</option><option value="all">All records</option></select></div></div>
+        {loading ? <p className="py-8 text-center text-gray-500">Loading payment records…</p> : visible.length === 0 ? <p className="py-8 text-center text-gray-500">No matching records. Try changing your search or status filter.</p> : (
           <div className="space-y-4">{visible.map((record) => <article key={record.id} className="rounded-xl border border-gray-200 p-4">
-            <div className="flex flex-wrap items-start justify-between gap-3"><div><div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-semibold uppercase">{record.payment_type}</span><span className={`rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${record.status === 'paid' ? 'bg-green-100 text-green-800' : record.status === 'rejected' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-900'}`}>{record.status}</span></div><h3 className="mt-2 text-lg font-semibold">{record.payer_name}</h3><p className="text-sm text-gray-600">{record.payer_email}</p><p className="mt-2 text-sm text-gray-600">{record.membership_plan || record.purpose || '—'} · {record.payment_method}</p><p className="mt-1 text-xs text-gray-500">Submitted: {dateLabel(record.created_at)}</p>{record.receipt_number && <p className="mt-1 text-sm font-semibold text-green-800">Receipt: {record.receipt_number}</p>}</div><p className="text-xl font-bold text-buddhist-burgundy">{amountLabel(record)}</p></div>
+            <div className="flex flex-wrap items-start justify-between gap-3"><div className="min-w-0 flex-1 break-words"><div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-stone-100 px-2.5 py-1 text-xs font-semibold uppercase">{record.payment_type}</span><span className={`rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${record.status === 'paid' ? 'bg-green-100 text-green-800' : record.status === 'rejected' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-900'}`}>{record.status==='pending'&&isDonationView&&!record.payment_proof_path&&!record.external_reference&&['Zelle','Venmo'].includes(record.payment_method)?'Awaiting receipt':record.status}</span></div><h3 className="mt-2 text-lg font-semibold">{record.payer_name}</h3><p className="break-all text-sm text-gray-600">{record.payer_email?<a className="underline decoration-stone-300 hover:text-buddhist-burgundy" href={'mailto:'+record.payer_email}>{record.payer_email}</a>:'Email not provided'}</p><p className="mt-2 text-sm text-gray-600">{record.membership_plan || record.purpose || '—'} · {record.payment_method}</p><p className="mt-1 text-xs text-gray-500">{record.donation_date?'Donation date: '+record.donation_date:'Submitted: '+dateLabel(record.created_at)}{record.verified_at?' · Verified: '+dateLabel(record.verified_at):''}</p>{isDonationView&&<><p className="mt-1 break-all text-xs text-stone-500">Source: {record.external_reference?'External / manual':'Website'} · Reference: {record.external_reference||record.source_ref?.replace('donation:','')}</p>{record.donor_message&&<p className="mt-2 whitespace-pre-wrap text-sm text-stone-600">Message: {record.donor_message}</p>}</>}{record.receipt_number && <p className="mt-1 text-sm font-semibold text-green-800">Receipt: {record.receipt_number}</p>}</div><p className="text-xl font-bold text-buddhist-burgundy">{amountLabel(record)}</p></div>
             <div className="mt-4 flex flex-wrap gap-2">
               {record.payment_proof_path && <button disabled={workingId===record.id} onClick={() => act(record,'proof')} className={`${button} border border-amber-800 text-amber-900`}>View payment proof</button>}
               {proofLinks[record.id] && <a href={proofLinks[record.id]} target="_blank" rel="noreferrer" className={`${button} bg-amber-50 text-amber-900 underline`}>Open proof (60 sec)</a>}
               {record.status === 'pending' && <><button disabled={workingId===record.id} onClick={() => act(record,'issue')} className={`${button} bg-green-700 text-white`}>{workingId===record.id?'Working…':'Verify payment & issue receipt'}</button><button disabled={workingId===record.id} onClick={() => act(record,'reject')} className={`${button} border border-red-300 text-red-700`}>Reject</button></>}
-              {record.status === 'paid' && <><button onClick={() => setSelected(record)} className={`${button} border border-gray-300`}>View / Print receipt</button><button disabled={workingId===record.id} onClick={() => act(record,'resend')} className={`${button} bg-amber-800 text-white`}>Resend receipt email</button></>}
+              {record.status === 'paid' && <><button onClick={() => setSelected(record)} className={`${button} border border-gray-300`}>View / Print receipt</button>{record.payer_email&&<button disabled={workingId===record.id} onClick={() => act(record,'resend')} className={`${button} bg-amber-800 text-white`}>Resend receipt email</button>}</>}
             </div>
           </article>)}</div>
         )}
