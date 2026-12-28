@@ -33,7 +33,7 @@ export default function AdminLogin() {
         if (!active) return;
 
         if (!error && admin) {
-          navigate('/membership-admin', { replace: true });
+          navigate('/admin-dashboard', { replace: true });
           return;
         }
       }
@@ -76,7 +76,7 @@ export default function AdminLogin() {
       return;
     }
 
-    navigate('/membership-admin', { replace: true });
+    navigate('/admin-dashboard', { replace: true });
   }
 
   async function handlePasswordReset() {

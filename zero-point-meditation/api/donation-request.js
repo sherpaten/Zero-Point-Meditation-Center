@@ -22,10 +22,10 @@ function clean(value, maxLength) {
 function validEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
-async function sendEmail(apiKey, payload) {
+async function sendEmail(apiKey, payload, idempotencyKey) {
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
-    headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+    headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json', 'Idempotency-Key':idempotencyKey },
     body: JSON.stringify(payload)
   });
   if (!response.ok) throw new Error('Email provider rejected a donation email.');
@@ -51,14 +51,17 @@ export default async function handler(req, res) {
   const paymentMethod = clean(body.paymentMethod, 30);
   const message = clean(body.message, 1500);
   const paymentProofPath = clean(body.paymentProofPath, 300);
-  if (name.length < 2 || !validEmail(email) || !/^\d{1,8}(\.\d{1,2})?$/.test(amount) || Number(amount) <= 0 || !purposes.has(purpose) || !['bank_transfer', 'zelle', 'venmo'].includes(paymentMethod) || (['zelle', 'venmo'].includes(paymentMethod) && (!paymentProofPath.startsWith('donations/') || paymentProofPath.includes('..')))) {
+  const action = body.action || 'submit';
+  const donationId = body.donationId || randomUUID();
+  if (!['start','submit'].includes(action) || typeof donationId!=='string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(donationId)) return res.status(400).json({error:'Invalid donation reference.'});
+  if (name.length < 2 || !validEmail(email) || !/^\d{1,8}(\.\d{1,2})?$/.test(amount) || Number(amount) <= 0 || !purposes.has(purpose) || !['bank_transfer', 'zelle', 'venmo'].includes(paymentMethod) || (action==='submit' && ['zelle', 'venmo'].includes(paymentMethod) && (!paymentProofPath.startsWith('donations/') || paymentProofPath.includes('..')))) {
     return res.status(400).json({ error: 'Please provide a valid name, email, amount, and donation purpose.' });
   }
 
   const apiKey = process.env.RESEND_API_KEY;
   const fromEmail = process.env.BOOKING_FROM_EMAIL;
   const teamEmails = ['admin@zeropointmeditationcenter.org'];
-  if (!apiKey || !fromEmail) return res.status(503).json({ error: 'Donation email service is not configured. Please contact info@zeropointmeditationcenter.org.' });
+
 
   const bankDetails = clean(process.env.DONATION_BANK_DETAILS, 5000);
   const zelleDetails = clean(process.env.DONATION_ZELLE_DETAILS, 2000);
@@ -101,38 +104,38 @@ export default async function handler(req, res) {
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
     if (!supabaseUrl || !serviceKey) throw new Error('Secure payment record storage is not configured.');
     const supabase = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
-    const donationId = randomUUID();
-    const { error: recordError } = await supabase.from('payment_records').insert({
-      source_ref: 'donation:' + donationId,
-      payment_type: 'donation',
-      payer_name: name,
-      payer_email: email,
-      amount: Number(amount),
-      currency: 'USD',
-      payment_method: paymentLabel,
-      purpose,
-      payment_proof_path: ['zelle', 'venmo'].includes(paymentMethod) ? paymentProofPath : null,
-      status: 'pending'
-    });
-    if (recordError) { console.error('Donation payment ledger insert failed:', recordError.message); return res.status(503).json({ error: 'Your donation request could not be recorded securely. Please contact ZPMC before trying again.' }); }
-    let paymentProofLink = '';
-    if (['zelle', 'venmo'].includes(paymentMethod)) {
-      const { data: proofData, error: proofError } = await supabase.storage.from('membership-payment-proofs').createSignedUrl(paymentProofPath, 7 * 24 * 60 * 60);
-      if (proofError || !proofData?.signedUrl) throw proofError || new Error('Could not create donation proof link.');
-      paymentProofLink = proofData.signedUrl;
+    const sourceRef='donation:'+donationId;
+    const record={source_ref:sourceRef,payment_type:'donation',payer_name:name,payer_email:email.toLowerCase(),amount:Number(amount),currency:'USD',payment_method:paymentLabel,purpose,donor_message:message||null,status:'pending'};
+    const {error:recordError}=await supabase.from('payment_records').upsert(record,{onConflict:'source_ref',ignoreDuplicates:true});
+    if(recordError) throw recordError;
+    const {data:saved,error:readError}=await supabase.from('payment_records').select('id,payer_name,payer_email,amount,payment_method,purpose,donor_message,payment_proof_path,status').eq('source_ref',sourceRef).maybeSingle();
+    if(readError) throw readError;
+    if(!saved||saved.payer_name!==record.payer_name||saved.payer_email.toLowerCase()!==record.payer_email||Number(saved.amount)!==record.amount||saved.payment_method!==record.payment_method||saved.purpose!==record.purpose||saved.donor_message!==record.donor_message) return res.status(409).json({error:'The donation reference does not match these details. Contact ZPMC before paying again.'});
+    if(saved.status!=='pending') return res.status(409).json({error:'This donation has already been processed. Please contact ZPMC.'});
+    if(action==='start')return res.status(200).json({ok:true,donationId});
+    let paymentProofLink='';
+    if(['zelle','venmo'].includes(paymentMethod)){
+      const {data:proofData,error:proofError}=await supabase.storage.from('membership-payment-proofs').createSignedUrl(paymentProofPath,7*24*60*60);
+      if(proofError||!proofData?.signedUrl)return res.status(400).json({error:'Receipt could not be verified. Your donation reference is saved; upload the receipt again without repeating payment.',donationId});
+      paymentProofLink=proofData.signedUrl;
+      const {data:updated,error:updateError}=await supabase.from('payment_records').update({payment_proof_path:paymentProofPath}).eq('id',saved.id).eq('status','pending').select('id').maybeSingle();
+      if(updateError||!updated)return res.status(503).json({error:'Your donation reference is saved, but the receipt could not be linked. Contact ZPMC; do not pay again.',donationId});
     }
+    if(!apiKey||!fromEmail)return res.status(200).json({ok:true,donationId,warning:'Your request is saved. Email delivery is unavailable; contact ZPMC if you need instructions.'});
+    try {
     const teamEmailText = teamText + (paymentProofLink ? '\nPayment proof (private link, expires in 7 days): ' + paymentProofLink : '\nPayment proof: Not applicable — bank transfer instructions requested.');
-    await sendEmail(apiKey, { from: fromEmail, to: teamEmails, reply_to: email, subject: 'Donation request — USD ' + amount + ' — ' + name, text: teamEmailText });
+    await sendEmail(apiKey, { from: fromEmail, to: teamEmails, reply_to: email, subject: 'Donation request — USD ' + amount + ' — ' + name, text: teamEmailText + '\nDonation reference: '+donationId },'zpmc-donation-team/'+donationId);
     const donorEmail = {
       from: fromEmail,
       to: [email],
       subject: 'Thank you for supporting Zero Point Meditation Center',
       text: donorText
     };
-    await sendEmail(apiKey, donorEmail);
+    await sendEmail(apiKey, donorEmail,'zpmc-donation-donor/'+donationId);
     return res.status(200).json({ ok: true, donationId });
+    } catch (mailError) { console.error('Donation email failed:',mailError.message); return res.status(200).json({ok:true,donationId,warning:'Your donation request is saved, but email delivery could not be confirmed. Contact ZPMC if you need instructions; do not pay again.'}); }
   } catch (error) {
     console.error('Donation email send failed:', error.message);
-    return res.status(502).json({ error: 'We could not send your donation email right now. Please try again or contact info@zeropointmeditationcenter.org.' });
+    return res.status(502).json({ error: 'We could not confirm your donation record right now. Please contact ZPMC before making or repeating payment.' });
   }
 }

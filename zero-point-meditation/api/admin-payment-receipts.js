@@ -1,5 +1,6 @@
 import participantHandler from '../server/participant-admin.js';
 import { createClient } from '@supabase/supabase-js';
+import { createHash } from 'node:crypto';
 
 const BUCKET = 'membership-payment-proofs';
 const allowedOrigins = new Set(['https://www.zeropointmeditationcenter.org','https://zeropointmeditationcenter.org','https://zero-point-meditation-center.vercel.app']);
@@ -90,14 +91,33 @@ export default async function handler(req, res) {
         if (error) throw error;
         return res.status(200).json({ orders:data || [] });
       }
-      const { data, error } = await supabase.from('payment_records').select('id, source_ref, payment_type, payer_name, payer_email, amount, currency, payment_method, purpose, membership_plan, member_id, payment_proof_path, status, receipt_number, admin_notes, created_at, verified_at, receipt_email_sent_at').order('created_at', { ascending:false }).limit(250);
-      if (error) throw error;
-      return res.status(200).json({ records:data || [] });
+      const type=clean(req.query?.type,30);
+      if(type && !['donation','membership','merchandise'].includes(type)) return res.status(400).json({error:'Invalid payment type.'});
+      const offset=Number(req.query?.offset||0);
+      if(!Number.isSafeInteger(offset)||offset<0) return res.status(400).json({error:'Invalid page offset.'});
+      let query=supabase.from('payment_records').select('id, source_ref, payment_type, payer_name, payer_email, amount, currency, payment_method, purpose, membership_plan, member_id, payment_proof_path, status, receipt_number, admin_notes, donor_message, external_reference, donation_date, created_at, verified_at, receipt_email_sent_at');
+      if(type) query=query.eq('payment_type',type);
+      const {data,error}=await query.order('created_at',{ascending:false}).order('id',{ascending:false}).range(offset,offset+249);
+      if(error) throw error;
+      return res.status(200).json({records:data||[],nextOffset:data?.length===250?offset+250:null});
     }
 
     const body = typeof req.body === 'string' ? (() => { try { return JSON.parse(req.body); } catch { return {}; } })() : (req.body || {});
     const id = clean(body.id, 50);
     const action = clean(body.action, 20);
+    if (action === 'add_donation') {
+      const name=clean(body.name,120),email=clean(body.email,254).toLowerCase(),method=clean(body.method,50),purpose=clean(body.purpose,150),reference=clean(body.externalReference,150),donationDate=clean(body.donationDate,10);
+      const amount=String(body.amount??'').trim();
+      if(name.length<2|| (email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))||!/^\d{1,8}(\.\d{1,2})?$/.test(amount)||Number(amount)<=0||!['Zelle','Venmo','Bank transfer (ACH)','GoFundMe','Cash','Cheque','Other'].includes(method)||!purpose||!reference||!/^\d{4}-\d{2}-\d{2}$/.test(donationDate)||!Number.isFinite(Date.parse(donationDate+'T00:00:00Z'))||new Date(donationDate+'T00:00:00Z').toISOString().slice(0,10)!==donationDate) return res.status(400).json({error:'Enter the donor name, positive USD amount, method, purpose, date and unique external reference.'});
+      const sourceRef='donation:manual:'+createHash('sha256').update(method+'|'+reference.toLowerCase()).digest('hex');
+      const {data:existing,error:lookupError}=await supabase.from('payment_records').select('id').eq('source_ref',sourceRef).maybeSingle();
+      if(lookupError)throw lookupError;
+      if(existing)return res.status(409).json({error:'A donation with this payment reference already exists. Review the existing record.'});
+      const {data:record,error}=await supabase.from('payment_records').insert({source_ref:sourceRef,payment_type:'donation',payer_name:name,payer_email:email,amount:Number(amount),currency:'USD',payment_method:method,purpose,external_reference:reference,donation_date:donationDate,donor_message:clean(body.message,1500)||null,status:'pending'}).select('*').single();
+      if(error?.code==='23505')return res.status(409).json({error:'A donation with this payment reference already exists.'});
+      if(error)throw error;
+      return res.status(201).json({record});
+    }
     if (action === 'order_update') {
       const orderId = clean(body.orderId,50);
       if (!/^[0-9a-f-]{36}$/i.test(orderId)) return res.status(400).json({error:'A valid merchandise order is required.'});
@@ -144,7 +164,7 @@ export default async function handler(req, res) {
 
     if (action === 'reject') {
       if (current.status === 'paid') return res.status(409).json({ error:'A paid receipt cannot be rejected. Contact the administrator responsible for financial records.' });
-      const { data, error } = await supabase.from('payment_records').update({ status:'rejected', admin_notes:clean(body.notes,1000) || null }).eq('id',id).select('*').single();
+      const { data, error } = await supabase.from('payment_records').update({ status:'rejected', admin_notes:clean(body.notes,1000) || current.admin_notes || null }).eq('id',id).select('*').single();
       if (error) throw error;
       if (current.payment_type === 'merchandise' && current.source_ref?.startsWith('merchandise:')) await supabase.from('merchandise_orders').update({status:'rejected',updated_at:new Date().toISOString()}).eq('id',current.source_ref.slice('merchandise:'.length));
       return res.status(200).json({ record:data });
@@ -156,7 +176,7 @@ export default async function handler(req, res) {
       if (current.status !== 'paid') {
         const now = new Date().toISOString();
         const receiptNumber = 'ZPMC-' + now.slice(0,10).replace(/-/g,'') + '-' + id.slice(0,8).toUpperCase();
-        const { data, error } = await supabase.from('payment_records').update({ status:'paid', verified_at:now, receipt_number:receiptNumber, admin_notes:clean(body.notes,1000) || null }).eq('id',id).eq('status','pending').select('*').maybeSingle();
+        const { data, error } = await supabase.from('payment_records').update({ status:'paid', verified_at:now, receipt_number:receiptNumber, admin_notes:clean(body.notes,1000) || current.admin_notes || null }).eq('id',id).eq('status','pending').select('*').maybeSingle();
         if (error) throw error;
         if (!data) {
           const { data: refreshed, error: refreshError } = await supabase.from('payment_records').select('*').eq('id',id).single();
@@ -167,6 +187,7 @@ export default async function handler(req, res) {
     }
     if (record.status !== 'paid' || !record.receipt_number) return res.status(409).json({ error:'Only verified payments can receive an official receipt.' });
     if (record.payment_type === 'merchandise' && record.source_ref?.startsWith('merchandise:')) await supabase.from('merchandise_orders').update({status:'paid',fulfillment_status:'processing',updated_at:new Date().toISOString()}).eq('id',record.source_ref.slice('merchandise:'.length));
+    if (!record.payer_email) return res.status(200).json({record,emailSent:false,warning:'Payment marked paid. No donor email was supplied; use View / Print receipt.'});
     try {
       await sendReceipt(record);
       const { data: updated, error: updateError } = await supabase.from('payment_records').update({ receipt_email_sent_at:new Date().toISOString() }).eq('id',id).select('*').single();

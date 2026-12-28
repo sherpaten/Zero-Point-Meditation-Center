@@ -1,0 +1,1 @@
+alter table public.payment_records add column if not exists donor_message text, add column if not exists external_reference text, add column if not exists donation_date date;
