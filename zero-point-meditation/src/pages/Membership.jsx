@@ -1,7 +1,7 @@
 import PaymentMethodPicker from '../components/PaymentMethodPicker';
 import { zelleQrValue, venmoQrValue, venmoProfile } from '../lib/paymentConfig';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { passwordRecoveryRedirect } from '../lib/passwordRecovery.js';
 import PaymentQr from '../components/PaymentQr';
@@ -37,6 +37,8 @@ export default function Membership() {
   const [paymentProof, setPaymentProof] = useState(null);
   const [paymentProofPath, setPaymentProofPath] = useState('');
   const [proofUploading, setProofUploading] = useState(false);
+  const signupInFlight = useRef(false);
+  const receiptInputRef = useRef(null);
   const [paymentMethod,setPaymentMethod] = useState('Zelle');
   const [zelleQrOpen, setZelleQrOpen] = useState(false);
 
@@ -246,35 +248,36 @@ export default function Membership() {
     setMessage('');
   };
 
-  const handleUploadPaymentProof = async () => {
-    setError('');
-    setMessage('');
-    if (!paymentProof) return setError('Please choose your payment receipt first.');
-    if (!['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].includes(paymentProof.type)) return setError('Upload a JPG, PNG, WebP, or PDF receipt.');
-    if (paymentProof.size <= 0 || paymentProof.size > 10 * 1024 * 1024) return setError('Your payment proof must be smaller than 10 MB.');
-    if (!isSupabaseConfigured) return setError('Secure payment upload is not configured yet.');
+  const uploadPaymentProof = async (file) => {
+    if (!file) throw new Error('Please choose your payment receipt first.');
+    // Some mobile and in-app browsers provide an empty or generic MIME type.
+    const extension = file.name.split('.').pop()?.toLowerCase();
+    const inferredType = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', pdf: 'application/pdf' }[extension];
+    const contentType = !file.type || file.type === 'application/octet-stream' ? inferredType : file.type;
+    if (!['image/jpeg', 'image/png', 'image/webp', 'application/pdf'].includes(contentType)) throw new Error('Choose a JPG, PNG, WebP, or PDF receipt.');
+    if (file.size <= 0 || file.size > 10 * 1024 * 1024) throw new Error('Choose a non-empty payment receipt of 10 MB or less.');
 
     setProofUploading(true);
     try {
       const urlResponse = await fetch('/api/membership-proof-upload-url', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contentType: paymentProof.type, size: paymentProof.size }),
+        body: JSON.stringify({ contentType, size: file.size }),
       });
       const uploadDetails = await urlResponse.json().catch(() => ({}));
-      if (!urlResponse.ok) throw new Error(uploadDetails.error || 'Could not prepare the secure upload.');
+      if (!urlResponse.ok || !uploadDetails.path || !uploadDetails.token) throw new Error(uploadDetails.error || 'Could not prepare the secure upload.');
       const { error: uploadError } = await supabase.storage
         .from('membership-payment-proofs')
-        .uploadToSignedUrl(uploadDetails.path, uploadDetails.token, paymentProof, {
-          contentType: paymentProof.type,
+        .uploadToSignedUrl(uploadDetails.path, uploadDetails.token, file.type === contentType ? file : file.slice(0, file.size, contentType), {
+          contentType,
           upsert: false,
         });
       if (uploadError) throw uploadError;
       setPaymentProofPath(uploadDetails.path);
-      setMessage('Payment proof uploaded securely. You can now create your membership.');
+      return uploadDetails.path;
     } catch (uploadError) {
       setPaymentProofPath('');
-      setError(uploadError.message || 'Payment proof upload failed. Please try again.');
+      throw new Error(`Receipt upload failed: ${uploadError.message || 'Please try again.'} Your payment does not need to be repeated.`);
     } finally {
       setProofUploading(false);
     }
@@ -286,6 +289,7 @@ export default function Membership() {
 
   const handleSignup = async (event) => {
     event.preventDefault();
+    if (signupInFlight.current) return;
     setError('');
     setMessage('');
 
@@ -299,8 +303,8 @@ export default function Membership() {
       return;
     }
 
-    if (!paymentProofPath) {
-      setError('Please upload your payment proof before creating your membership.');
+    if (!paymentProof && !paymentProofPath) {
+      setError('Please choose your payment receipt before creating your membership.');
       return;
     }
 
@@ -314,9 +318,11 @@ export default function Membership() {
       return;
     }
 
+    signupInFlight.current = true;
     setLoading(true);
 
     try {
+      const proofPath = paymentProofPath || await uploadPaymentProof(paymentProof);
       const { data: signupData, error: signupError } = await supabase.auth.signUp({
         email: form.email.trim(),
         password: form.password,
@@ -327,7 +333,7 @@ export default function Membership() {
             phone: form.phone.trim(),
             country: form.country.trim(),
             membership_plan: membershipPlan,
-            payment_method: paymentMethod, payment_proof_path: paymentProofPath,
+            payment_method: paymentMethod, payment_proof_path: proofPath,
           },
         },
       });
@@ -366,6 +372,7 @@ export default function Membership() {
 
       setPaymentProof(null);
       setPaymentProofPath('');
+      if (receiptInputRef.current) receiptInputRef.current.value = '';
       setForm({
         full_name: '',
         email: '',
@@ -377,6 +384,7 @@ export default function Membership() {
     } catch (err) {
       setError(err.message || 'Registration failed. Please try again.');
     } finally {
+      signupInFlight.current = false;
       setLoading(false);
     }
   };
@@ -611,6 +619,7 @@ export default function Membership() {
   // ========================================
 
   const switchMode = (nextMode) => {
+    if (loading) return;
     setMode(nextMode);
     setError('');
     setMessage('');
@@ -1047,7 +1056,7 @@ export default function Membership() {
                 </div>
               )}
 
-              {error && (
+              {error && mode !== 'signup' && (
                 <div
                   role="alert"
                   className="mb-5 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"
@@ -1056,7 +1065,7 @@ export default function Membership() {
                 </div>
               )}
 
-              {message && (
+              {message && mode !== 'signup' && (
                 <div
                   role="status"
                   className="mb-5 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800"
@@ -1073,7 +1082,8 @@ export default function Membership() {
                     Membership Registration
                   </h2>
 
-                  <form onSubmit={handleSignup} className="space-y-5">
+                  <form onSubmit={handleSignup} aria-busy={loading}>
+                    <fieldset disabled={loading} className="min-w-0 space-y-5">
                     <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4">
                       <label htmlFor="membership-plan" className="mb-2 block text-sm font-semibold text-buddhist-burgundy">Choose your membership plan</label>
                       <select id="membership-plan" value={membershipPlan} onChange={event => setMembershipPlan(event.target.value)} className="w-full rounded-lg border border-stone-300 bg-white px-4 py-3 text-stone-900 outline-none focus:border-buddhist-gold focus:ring-2 focus:ring-amber-100">
@@ -1081,7 +1091,7 @@ export default function Membership() {
                         <option value="benefactor">Benefactor Membership — $500/year</option>
                         <option value="lifetime">Lifetime Membership — $3,000 one-time</option>
                       </select>
-                      <p className="mt-2 text-xs text-stone-600">Pay using Zelle or Venmo, then upload your receipt before creating your membership.</p>
+                      <p className="mt-2 text-xs text-stone-600">Pay using Zelle or Venmo, then select your receipt below. Already paid? Do not pay again.</p>
                       <PaymentMethodPicker value={paymentMethod} onChange={setPaymentMethod} disabled={proofUploading||Boolean(paymentProofPath)}/><button type="button" onClick={() => setZelleQrOpen(true)} className="mt-4 rounded-lg border border-buddhist-burgundy px-4 py-2.5 text-sm font-semibold text-buddhist-burgundy transition hover:bg-buddhist-burgundy hover:text-white">View {paymentMethod} Payment QR</button>
                     </div>
                     <div>
@@ -1215,27 +1225,29 @@ export default function Membership() {
                     </div>
 
                     <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4">
-                      <h3 className="font-semibold text-buddhist-burgundy">Upload Payment Proof *</h3>
-                      <p className="mt-1 text-sm text-stone-600">Upload a screenshot, receipt photo, or bank statement. Accepted: JPG, PNG, WebP, or PDF. Maximum size: 10 MB.</p>
-                      <input id="membership-payment-proof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={handlePaymentProofSelection} className="block w-full rounded-xl border border-dashed border-stone-400 bg-buddhist-bg p-4 text-sm text-stone-700 file:mr-3 file:rounded-lg file:border-0 file:bg-buddhist-burgundy file:px-4 file:py-2 file:font-semibold file:text-white" required />
+                      <label htmlFor="membership-payment-proof" className="block font-semibold text-buddhist-burgundy">Payment Receipt *</label>
+                      <p className="mt-1 text-sm text-stone-600">Choose a screenshot, receipt photo, or bank statement. Your receipt will upload automatically when you create your membership. JPG, PNG, WebP, or PDF, up to 10 MB.</p>
+                      <input id="membership-payment-proof" ref={receiptInputRef} type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={handlePaymentProofSelection} className="block w-full rounded-xl border border-dashed border-stone-400 bg-buddhist-bg p-4 text-sm text-stone-700 file:mr-3 file:rounded-lg file:border-0 file:bg-buddhist-burgundy file:px-4 file:py-2 file:font-semibold file:text-white" />
                       {paymentProof && <p className="mt-2 break-all text-xs text-stone-600">Selected: {paymentProof.name}</p>}
-                      <button type="button" onClick={handleUploadPaymentProof} disabled={!paymentProof || proofUploading || Boolean(paymentProofPath)} className="mt-3 rounded-lg border border-buddhist-burgundy px-4 py-2.5 text-sm font-semibold text-buddhist-burgundy disabled:cursor-not-allowed disabled:opacity-50">
-                        {proofUploading ? 'Uploading Receipt…' : paymentProofPath ? 'Payment Proof Uploaded' : 'Upload Payment Proof'}
-                      </button>
-                      {paymentProofPath && <p className="mt-2 text-sm font-semibold text-green-700">Your receipt is securely uploaded.</p>}
+                      {paymentProofPath && <p role="status" className="mt-2 text-sm font-semibold text-green-700">Your receipt is securely uploaded. You can retry registration without uploading it again.</p>}
+                      {paymentProof && !paymentProofPath && !proofUploading && <p className="mt-2 text-sm text-stone-600">Receipt selected. Select Create Membership below to upload it and submit your application.</p>}
+                      {proofUploading && <p role="status" className="mt-2 text-sm font-semibold text-buddhist-burgundy">Uploading your payment receipt securely…</p>}
                     </div>
 
                     <p className="text-xs leading-relaxed text-stone-500">
-                      Fields marked * are required. Your membership account will be created after your payment proof has uploaded successfully. You will then receive an email verification link.
+                      Your receipt is uploaded securely before your account is created. Please check your email for verification and allow the ZPMC team to review your payment.
                     </p>
 
                     <button
                       type="submit"
-                      disabled={loading || !paymentProofPath || proofUploading}
+                      disabled={loading}
                       className="w-full rounded-lg bg-buddhist-burgundy px-6 py-3.5 font-semibold text-white transition hover:bg-buddhist-burgundy/90 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      {loading ? 'Creating Membership…' : 'Create Membership'}
+                      {proofUploading ? 'Uploading Receipt…' : loading ? 'Creating Membership…' : 'Create Membership'}
                     </button>
+                    </fieldset>
+                    {error && <div role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}<p className="mt-2">Already paid? Please do not pay again. If the issue continues, contact <a className="font-semibold underline" href="mailto:bookings@zeropointmeditationcenter.org">bookings@zeropointmeditationcenter.org</a>.</p></div>}
+                    {message && <div role="status" className="mt-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">{message}</div>}
                   </form>
                 </>
               )}
