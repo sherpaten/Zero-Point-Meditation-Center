@@ -1,6 +1,6 @@
 import PaymentMethodPicker from '../components/PaymentMethodPicker';
 import { zelleQrValue, venmoQrValue, venmoProfile } from '../lib/paymentConfig';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { monasteryCampaign } from '../lib/monasteryCampaign.js';
 import FundraisingBanner from '../components/FundraisingBanner.jsx';
@@ -31,6 +31,10 @@ export default function Donation() {
     return () => cancelAnimationFrame(frame);
   }, [monasterySelected, hash]);
   const [status, setStatus] = useState('idle');
+  const referenceRef=useRef(null);
+  const inFlight=useRef(false);
+  const [donationReference,setDonationReference]=useState('');
+  const [warning,setWarning]=useState('');
   const [error, setError] = useState('');
   const [zelleQrOpen, setZelleQrOpen] = useState(false);
   const isVenmo = form.paymentMethod === 'venmo';
@@ -60,23 +64,34 @@ export default function Donation() {
   };
 
 
+  const saveDonation = async (action) => {
+    const details={name:form.name.trim(),email:form.email.trim(),amount:String(amount),purpose:form.purpose,paymentMethod:form.paymentMethod,message:form.message.trim(),website:form.website};
+    if(details.name.length<2||!/^\d{1,8}(\.\d{1,2})?$/.test(details.amount)||Number(details.amount)<=0||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(details.email))throw new Error('Enter your full name, email and a valid donation amount before payment.');
+    const signature=JSON.stringify(details);
+    if(referenceRef.current?.signature!==signature)referenceRef.current={signature,id:crypto.randomUUID()};
+    const donationId=referenceRef.current.id;
+    const response=await fetch('/api/donation-request',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...details,action,donationId,paymentProofPath:proofPath})});
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok||result.donationId!==donationId)throw new Error(result.error||'Could not save your donation. Please do not repeat payment.');
+    setDonationReference(donationId);
+    setWarning(result.warning||'');
+    return result;
+  };
+  const openPayment=async()=>{
+    if(inFlight.current)return;
+    inFlight.current=true;setStatus('sending');setError('');
+    try{await saveDonation('start');setZelleQrOpen(true);}
+    catch(err){setError(err.message||'Could not save your donation. Please try again before paying.');}
+    finally{inFlight.current=false;setStatus('idle');}
+  };
   const submit = async (event) => {
     event.preventDefault();
-    setStatus('sending');
-    setError('');
-    try {
-      const response = await fetch('/api/donation-request', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, amount, paymentProofPath: proofPath })
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Unable to submit your donation request.');
-      setStatus('success');
-    } catch (err) {
-      setError(err.message || 'Something went wrong. Please email info@zeropointmeditationcenter.org.');
-      setStatus('idle');
-    }
+    if(inFlight.current)return;
+    if(isDirect&&!proofPath){setError('Please choose and upload your existing payment receipt. Do not pay again.');return;}
+    inFlight.current=true;setStatus('sending');setError('');
+    try{await saveDonation('submit');setStatus('success');}
+    catch(err){setError(err.message||'Could not submit your donation. Please contact ZPMC before repeating payment.');setStatus('idle');}
+    finally{inFlight.current=false;}
   };
 
   return (
@@ -116,7 +131,9 @@ export default function Donation() {
             <div className="flex min-h-80 flex-col items-center justify-center text-center">
               <CheckCircle2 size={48} className="text-emerald-600"/>
               <h2 className="mt-4 font-serif text-2xl font-semibold text-buddhist-burgundy">Thank you for your generosity</h2>
-              <p className="mt-3 max-w-sm text-sm leading-relaxed text-stone-600">{isDirect ? 'Thank you for your generosity. Your donation submission has been received. We are grateful for your support of Zero Point Meditation Center.' : 'Your donation request has been received. We will email the bank transfer instructions so you can complete your contribution.'}</p>
+              <p className="mt-3 max-w-sm text-sm leading-relaxed text-stone-600">{isDirect ? 'Your donation submission has been saved for administrator verification.' : 'Your donation request has been saved. Bank transfer instructions will be sent by email when available.'}</p>
+              {donationReference && <p className="mt-4 break-all text-xs font-mono">Donation reference: {donationReference}</p>}
+              {warning && <p role="status" className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">{warning}</p>}
             </div>
           ) : (
             <form onSubmit={submit} className="min-w-0 space-y-5">
@@ -143,8 +160,8 @@ export default function Donation() {
                 <PaymentMethodPicker lowercase bankTransfer value={form.paymentMethod} disabled={proofStatus==='uploading'} onChange={value=>{setForm({...form,paymentMethod:value});setProofFile(null);setProofPath('');setProofStatus('idle');setProofError('');}}/>
                 {isDirect && (
                   <div className="rounded-2xl border border-purple-200 bg-purple-50 p-4 text-center">
-                    <p className="text-sm text-stone-700">Pay using {methodLabel}. Open the QR code when you are ready to scan.</p>
-                    <button type="button" onClick={() => setZelleQrOpen(true)} className="mt-3 inline-flex items-center justify-center rounded-xl border border-purple-300 bg-white px-5 py-3 text-sm font-bold text-purple-900 shadow-sm transition hover:bg-purple-100 focus:outline-none focus:ring-2 focus:ring-purple-500">Pay Using {methodLabel} QR</button>
+                    <p className="text-sm text-stone-700">Your donation details will be saved before the QR opens. If you already paid, upload your receipt below instead.</p>
+                    <button type="button" onClick={openPayment} disabled={status==='sending'} className="mt-3 inline-flex items-center justify-center rounded-xl border border-purple-300 bg-white px-5 py-3 text-sm font-bold text-purple-900 shadow-sm transition hover:bg-purple-100 focus:outline-none focus:ring-2 focus:ring-purple-500">Save Donation & View {methodLabel} QR</button>
                   </div>
                 )}
                 {zelleQrOpen && (
@@ -159,11 +176,9 @@ export default function Donation() {
                       </div>
                       <div className="mx-auto mt-4 inline-flex max-w-full items-center justify-center rounded-xl bg-white p-3"><PaymentQr value={isVenmo ? venmoQrValue : zelleQrValue}/></div>
                       {isVenmo && <a href={venmoProfile} target="_blank" rel="noopener noreferrer" className="mt-3 block font-bold text-blue-700 underline">Open Venmo</a>}
+                      {donationReference && <p className="mt-2 break-all rounded-lg bg-amber-50 p-2 text-xs font-mono">Donation reference: {donationReference}</p>}
                       <p className="mt-3 text-sm font-semibold text-stone-800">Recipient: {isVenmo ? '@Mimilama' : 'ZERO POINT MEDITATION CENTER INC.'}</p>
-                      <div role="alert" className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4 text-left text-sm leading-relaxed text-amber-950">
-                        <p className="font-bold">Important — Verify Before Sending</p>
-                        <p className="mt-1">Carefully check the recipient name and all payment details before sending money. Confirm the recipient is <strong>{isVenmo ? '@Mimilama' : 'ZERO POINT MEDITATION CENTER INC.'}</strong> before completing your {methodLabel} payment. If anything looks incorrect, do not proceed.</p>
-                      </div>
+                      
                     </div>
                   </div>
                 )}
@@ -180,10 +195,11 @@ export default function Donation() {
                 </div>
               )}
               <input tabIndex="-1" autoComplete="off" aria-hidden="true" className="absolute -left-[9999px]" value={form.website} onChange={(e)=>setForm({...form,website:e.target.value})}/>
+              {donationReference && <p className="break-all text-xs text-stone-600">Saved donation reference: {donationReference}</p>}
               {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
-              <button disabled={status==='sending' || (isDirect && proofStatus!=='success')} type="submit" className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-buddhist-burgundy px-5 py-3.5 text-sm font-bold text-white transition hover:bg-red-900 disabled:cursor-wait disabled:opacity-60">{status==='sending'?'Submitting…':form.paymentMethod==='bank_transfer'?'Request bank transfer instructions':`I've paid with ${methodLabel} — Submit donation`} <ArrowRight size={16}/></button>
+              <button disabled={status==='sending' || proofStatus==='uploading'} type="submit" className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-buddhist-burgundy px-5 py-3.5 text-sm font-bold text-white transition hover:bg-red-900 disabled:cursor-wait disabled:opacity-60">{status==='sending'?'Submitting…':form.paymentMethod==='bank_transfer'?'Request bank transfer instructions':`I've paid with ${methodLabel} — Submit donation`} <ArrowRight size={16}/></button>
               {isDirect ? (
-                <p className="break-words text-center text-xs leading-relaxed text-stone-600">Please scan the QR code, complete your {methodLabel} payment, upload your receipt, and then submit your donation.</p>
+                <p className="break-words text-center text-xs leading-relaxed text-stone-600">Save your details, scan the QR code if you have not paid, then upload your existing receipt and submit your donation.</p>
               ) : (
                 <p className="break-words text-center text-xs leading-relaxed text-stone-600">Click above to request the bank transfer instructions. We will email the ACH details so you can complete your donation.</p>
               )}
