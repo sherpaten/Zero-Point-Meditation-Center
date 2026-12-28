@@ -8,6 +8,7 @@ import {
 } from 'react-router-dom';
 import { Helmet, HelmetProvider } from 'react-helmet-async';
 
+import AdminShell, { AdminOverview, adminRoutes } from './components/AdminShell.jsx';
 import Footer from './components/Footer.jsx'; // Eager render prevents the footer from shifting after initial paint.
 
 const MembershipPromotionPopup = lazy(() => import('./components/MembershipPromotionPopup.jsx'));
@@ -52,7 +53,8 @@ function ScrollToTop() {
 function SiteLayout() {
   const { pathname } = useLocation();
   const isAdminLogin = pathname === '/admin-login' || pathname === '/password-recovery';
-  const isPublicPage = !isAdminLogin && !pathname.includes('-admin') && !pathname.includes('-receipts') && pathname !== '/membership-checkin';
+  const isAdminArea = adminRoutes.includes(pathname.replace(/\/$/, ''));
+  const isPublicPage = !isAdminLogin && !isAdminArea;
 
   return (
     <div
@@ -66,13 +68,21 @@ function SiteLayout() {
         </Suspense>
       )}
 
-      {!isAdminLogin && (
+      {isPublicPage && (
         <Suspense fallback={null}>
           <Navbar />
         </Suspense>
       )}
 
-      <main tabIndex={-1} id="main-content" className={isPublicPage ? 'grow zpmc-public' : 'grow'}>
+      {isAdminArea ? <div tabIndex={-1} id="main-content" className="grow"><AdminShell><PageRoutes /></AdminShell></div> : <main tabIndex={-1} id="main-content" className={isPublicPage ? 'grow zpmc-public' : 'grow'}><PageRoutes /></main>}
+      {isPublicPage && <Footer />}
+      {isPublicPage && <Suspense fallback={null}><FloatingAssistant /></Suspense>}
+    </div>
+  );
+}
+
+function PageRoutes() {
+  return (
         <Suspense
           fallback={
             <div
@@ -94,6 +104,7 @@ function SiteLayout() {
             <Route path="/membership-registration" element={<MembershipRegistration />} />
             <Route path="/membership-checkin" element={<MembershipCheckin />} />
             <Route path="/admin-login" element={<AdminLogin />} />
+            <Route path="/admin-dashboard" element={<AdminOverview />} />
             <Route path="/password-recovery" element={<PasswordRecovery />} />
             <Route path="/attendance-admin" element={<AttendanceAdmin />} />
             <Route path="/participant-admin" element={<ParticipantAdmin />} />
@@ -116,16 +127,6 @@ function SiteLayout() {
             <Route path="*" element={<Navigate to="/home" replace />} />
           </Routes>
         </Suspense>
-      </main>
-
-      {!isAdminLogin && <Footer />}
-
-      {!isAdminLogin && (
-        <Suspense fallback={null}>
-          <FloatingAssistant />
-        </Suspense>
-      )}
-    </div>
   );
 }
 
