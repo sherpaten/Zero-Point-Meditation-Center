@@ -27,6 +27,10 @@ export default function MembershipAdmin() {
   const [isAdmin, setIsAdmin] = useState(false);
 
   const [members, setMembers] = useState([]);
+  const [attempts, setAttempts] = useState([]);
+  const [attemptsLoading, setAttemptsLoading] = useState(false);
+  const [attemptsError, setAttemptsError] = useState('');
+  const [attemptReceipt, setAttemptReceipt] = useState(null);
   const [membersLoading, setMembersLoading] = useState(false);
   const [memberEmailAvailable, setMemberEmailAvailable] = useState(true);
   const [emailVerificationAvailable, setEmailVerificationAvailable] = useState(true);
@@ -151,6 +155,44 @@ export default function MembershipAdmin() {
   // ========================================
   // LOAD MEMBERS
   // ========================================
+
+  const loadAttempts = useCallback(async () => {
+    if (!supabase) return;
+    setAttemptsLoading(true);
+    setAttemptsError('');
+    setAttemptReceipt(null);
+    try {
+      const {data,error} = await supabase.from('membership_registration_attempts')
+        .select('id,full_name,email,phone,country,membership_plan,payment_method,proof_path,created_at')
+        .is('completed_at',null).order('created_at',{ascending:false}).limit(100);
+      if (error) throw error;
+      setAttempts(data || []);
+    } catch (error) {
+      setAttempts([]);
+      setAttemptsError(error.message || 'Could not load incomplete applications.');
+    } finally {
+      setAttemptsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isAdmin && user) loadAttempts();
+  }, [isAdmin, user?.id, loadAttempts]);
+
+  const viewAttemptReceipt = async (attemptId) => {
+    setAttemptReceipt({id:attemptId,loading:true});
+    try {
+      const {data} = await supabase.auth.getSession();
+      const token = data?.session?.access_token;
+      if (!token) throw new Error('Sign in again to view the receipt.');
+      const response = await fetch('/api/membership-proof-upload-url',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({action:'admin-receipt',attemptId})});
+      const result = await response.json().catch(()=>({}));
+      if (!response.ok || !result.url) throw new Error(result.error || 'Receipt unavailable.');
+      setAttemptReceipt({id:attemptId,url:result.url});
+    } catch (error) {
+      setAttemptReceipt({id:attemptId,error:error.message || 'Receipt unavailable.'});
+    }
+  };
 
   const loadMembers = useCallback(async () => {
     if (!supabase) return;
@@ -829,6 +871,28 @@ export default function MembershipAdmin() {
             </p>
           </div>
         ))}
+      </section>
+
+      <section className="mb-8 rounded-2xl border border-amber-200 bg-white p-5 shadow-sm sm:p-7">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-semibold text-gray-900">Incomplete Membership Applications</h2>
+            <p className="mt-1 text-sm text-gray-600">Saved before payment or receipt upload. These are not confirmed payments or active members. Contact applicants if they need help completing registration.</p>
+          </div>
+          <button type="button" onClick={loadAttempts} disabled={attemptsLoading} className={buttonClass}>{attemptsLoading?'Loading…':'Refresh Applications'}</button>
+        </div>
+        {attemptsError ? <p role="alert" className="text-sm text-red-700">{attemptsError}</p> : attemptsLoading ? <p className="text-sm text-gray-500">Loading applications…</p> : attempts.length===0 ? <p className="text-sm text-gray-500">No incomplete applications.</p> :
+          <div className="overflow-x-auto"><table className="w-full min-w-[780px] text-left text-sm">
+            <thead className="border-b bg-gray-50 text-gray-600"><tr><th className="p-3">Applicant / reference</th><th className="p-3">Contact</th><th className="p-3">Plan / method</th><th className="p-3">Started</th><th className="p-3">Receipt</th></tr></thead>
+            <tbody>{attempts.map(attempt=><tr key={attempt.id} className="border-b align-top">
+              <td className="p-3"><strong>{attempt.full_name}</strong><p className="mt-1 font-mono text-xs text-gray-500">{attempt.id}</p></td>
+              <td className="p-3"><a className="text-buddhist-burgundy underline" href={'mailto:'+attempt.email}>{attempt.email}</a><p>{attempt.phone} · {attempt.country}</p></td>
+              <td className="p-3 capitalize">{attempt.membership_plan} · {attempt.payment_method}</td>
+              <td className="p-3">{formatDate(attempt.created_at)}</td>
+              <td className="p-3">{attempt.proof_path ? <><button type="button" className="text-buddhist-burgundy underline" onClick={()=>viewAttemptReceipt(attempt.id)} disabled={attemptReceipt?.id===attempt.id && attemptReceipt.loading}>Check receipt</button>
+                {attemptReceipt?.id===attempt.id && <div className="mt-1">{attemptReceipt.loading?'Checking…':attemptReceipt.url?<a href={attemptReceipt.url} target="_blank" rel="noopener noreferrer" className="font-semibold text-buddhist-burgundy underline">Open private receipt</a>:<span role="alert" className="text-red-700">{attemptReceipt.error}</span>}</div>}</>:<span className="text-gray-500">Not submitted</span>}</td>
+            </tr>)}</tbody>
+          </table><p className="mt-3 text-xs text-gray-500">Showing up to 100 latest incomplete applications.</p></div>}
       </section>
 
       {/* MEMBER DIRECTORY */}
