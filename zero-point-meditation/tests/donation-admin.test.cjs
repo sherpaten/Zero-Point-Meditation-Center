@@ -1,0 +1,30 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {readFileSync}=require('node:fs');
+const {randomUUID,createHash}=require('node:crypto');
+const source=(file)=>readFileSync(__dirname+'/'+file,'utf8').replace(/^import .*;$/gm,'').replace('export default async function handler','async function handler');
+const origin='https://www.zeropointmeditationcenter.org';
+function fixture({mailFails=false}={}){
+ const rows=[],sent=[];
+ const db={auth:{getUser:async token=>({data:{user:{id:token==='admin.token.jwt'?'admin':'member'}}})},storage:{from:()=>({createSignedUrl:async path=>path.includes('missing')?{error:new Error('missing')}: {data:{signedUrl:'https://example.invalid/proof'},error:null}})},from(table){
+   let filters={},update,newRow,range;
+   const matches=row=>Object.entries(filters).every(([k,v])=>row[k]===v);
+   const q={eq(k,v){filters[k]=v;return q},select(){return q},order(){return q},range(a,b){range=[a,b];return q},update(v){update=v;return q},insert(v){newRow={id:randomUUID(),...v};if(rows.some(r=>r.source_ref===v.source_ref))return{select:()=>({single:async()=>({error:{code:'23505'}})})};rows.push(newRow);return q},upsert:async v=>{if(!rows.some(r=>r.source_ref===v.source_ref))rows.push({id:randomUUID(),payment_proof_path:null,...v});return{error:null}},maybeSingle:async()=>{if(table==='admin_users')return{data:filters.user_id==='admin'?{user_id:'admin'}:null,error:null};const row=rows.find(matches);if(row&&update)Object.assign(row,update);return{data:row||null,error:null}},single:async()=>({data:newRow||rows.find(matches),error:null}),then(resolve){let data=rows.filter(matches);if(range)data=data.slice(range[0],range[1]+1);resolve({data,error:null})}};return q;
+ }};
+ const fetch=async(_url,options)=>{sent.push(JSON.parse(options.body));return{ok:!mailFails}};
+ const process={env:{SUPABASE_URL:'mock',SUPABASE_SERVICE_ROLE_KEY:'mock',RESEND_API_KEY:'mock',BOOKING_FROM_EMAIL:'mock',DONATION_BANK_DETAILS:'mock'}};
+ const api=new Function('createClient','randomUUID','createHash','fetch','process','participantHandler',source('../api/donation-request.js')+';return handler')(()=>db,randomUUID,createHash,fetch,process,()=>{});
+ const admin=new Function('createClient','randomUUID','createHash','fetch','process','participantHandler',source('../api/admin-payment-receipts.js')+';return handler')(()=>db,randomUUID,createHash,fetch,process,()=>{});
+ const request=async(handler,body={},token='admin.token.jwt',method='POST',query={})=>{const res={code:null,body:null,setHeader(){},status(code){this.code=code;return this},json(body){this.body=body;return this}};await handler({method,body,query,headers:{origin,authorization:'Bearer '+token}},res);return res};
+ return{rows,sent,donate:b=>request(api,b),admin:(b,token,method,query)=>request(admin,b,token,method,query)};
+}
+const donation=()=>({donationId:randomUUID(),name:'Test Donor',email:'test@example.invalid',amount:'50',purpose:'General support for ZPMC',paymentMethod:'zelle',message:'Test dedication'});
+test('starting QR saves pending donor before receipt and does not send email',async()=>{const f=fixture(),d=donation();let r=await f.donate({...d,action:'start'});assert.equal(r.code,200);assert.equal(f.rows.length,1);assert.equal(f.rows[0].status,'pending');assert.equal(f.rows[0].donor_message,d.message);assert.equal(f.sent.length,0);r=await f.donate({...d,action:'start'});assert.equal(r.code,200);assert.equal(f.rows.length,1)});
+test('direct receipt updates same pending record and email failure preserves it',async()=>{const f=fixture({mailFails:true}),d=donation();await f.donate({...d,action:'start'});const r=await f.donate({...d,action:'submit',paymentProofPath:'donations/receipt.jpg'});assert.equal(r.code,200);assert.ok(r.body.warning);assert.equal(f.rows.length,1);assert.equal(f.rows[0].status,'pending');assert.equal(f.rows[0].payment_proof_path,'donations/receipt.jpg')});
+test('unavailable receipt never marks paid or sends mail',async()=>{const f=fixture(),d=donation();await f.donate({...d,action:'start'});const r=await f.donate({...d,action:'submit',paymentProofPath:'donations/missing.jpg'});assert.equal(r.code,400);assert.equal(f.rows[0].payment_proof_path,null);assert.equal(f.sent.length,0)});
+test('mismatched reference cannot overwrite donor',async()=>{const f=fixture(),d=donation();await f.donate({...d,action:'start'});const r=await f.donate({...d,name:'Different',action:'start'});assert.equal(r.code,409);assert.equal(f.rows[0].payer_name,d.name)});
+test('bank transfer request is recorded and notification sent',async()=>{const f=fixture(),d=donation();const r=await f.donate({...d,paymentMethod:'bank_transfer',action:'submit'});assert.equal(r.code,200);assert.equal(f.rows[0].status,'pending');assert.equal(f.sent.length,2)});
+const manual={action:'add_donation',name:'Offline Donor',email:'',amount:'75.50',method:'GoFundMe',purpose:'General support',donationDate:'2026-12-26',externalReference:'tx-123',message:'Private dedication'};
+test('non-admin cannot add a donation or view directory',async()=>{const f=fixture();assert.equal((await f.admin(manual,'member.token.jwt')).code,403);assert.equal((await f.admin({},'member.token.jwt','GET',{type:'donation'})).code,403);assert.equal(f.rows.length,0)});
+test('authorized manual entry is pending and duplicate reference rejected',async()=>{const f=fixture();let r=await f.admin(manual);assert.equal(r.code,201);assert.equal(f.rows[0].status,'pending');assert.equal(f.rows[0].external_reference,'tx-123');assert.equal(f.rows[0].payer_email,'');r=await f.admin(manual);assert.equal(r.code,409);assert.equal(f.rows.length,1)});
+test('directory scopes and paginates donation records',async()=>{const f=fixture();await f.admin(manual);f.rows.push({id:randomUUID(),payment_type:'membership'});const r=await f.admin({},undefined,'GET',{type:'donation',offset:'0'});assert.equal(r.code,200);assert.equal(r.body.records.length,1);assert.equal(r.body.records[0].payer_name,'Offline Donor');assert.equal(r.body.nextOffset,null)});
