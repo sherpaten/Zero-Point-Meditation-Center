@@ -39,6 +39,10 @@ export default function Membership() {
   const [proofUploading, setProofUploading] = useState(false);
   const signupInFlight = useRef(false);
   const receiptInputRef = useRef(null);
+  const attemptRef = useRef(null);
+  const uploadedAttemptRef = useRef(null);
+  const [applicationReference, setApplicationReference] = useState('');
+  const [paymentStartError, setPaymentStartError] = useState('');
   const [paymentMethod,setPaymentMethod] = useState('Zelle');
   const [zelleQrOpen, setZelleQrOpen] = useState(false);
 
@@ -248,7 +252,44 @@ export default function Membership() {
     setMessage('');
   };
 
-  const uploadPaymentProof = async (file) => {
+  const saveApplication = async () => {
+    const details = {name:form.full_name.trim(),email:form.email.trim().toLowerCase(),phone:form.phone.trim(),country:form.country.trim(),plan:membershipPlan,method:paymentMethod};
+    if (details.name.length<2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(details.email) || !details.phone || !details.country) {
+      throw new Error('Enter your full name, email, phone number, and country first.');
+    }
+    const signature = JSON.stringify(details);
+    if (attemptRef.current?.signature !== signature) {
+      attemptRef.current = {id:crypto.randomUUID(),signature,saved:false};
+      setApplicationReference('');
+    }
+    const reference = attemptRef.current;
+    if (!reference.saved) {
+      const response = await fetch('/api/membership-proof-upload-url',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'start',attemptId:reference.id,...details})});
+      const result = await response.json().catch(()=>({}));
+      if (!response.ok || result.attemptId !== reference.id) throw new Error(result.error || 'Could not save your application. Please try again before paying.');
+      reference.saved = true;
+    }
+    setApplicationReference(reference.id);
+    return reference.id;
+  };
+
+  const openPayment = async () => {
+    if (signupInFlight.current) return;
+    signupInFlight.current = true;
+    setLoading(true);
+    setPaymentStartError('');
+    try {
+      await saveApplication();
+      setZelleQrOpen(true);
+    } catch (err) {
+      setPaymentStartError(err.message || 'Could not save your application. Please do not pay until this is resolved.');
+    } finally {
+      signupInFlight.current = false;
+      setLoading(false);
+    }
+  };
+
+  const uploadPaymentProof = async (file, attemptId) => {
     if (!file) throw new Error('Please choose your payment receipt first.');
     // Some mobile and in-app browsers provide an empty or generic MIME type.
     const extension = file.name.split('.').pop()?.toLowerCase();
@@ -262,7 +303,7 @@ export default function Membership() {
       const urlResponse = await fetch('/api/membership-proof-upload-url', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contentType, size: file.size }),
+        body: JSON.stringify({ action:'upload', attemptId, email:form.email.trim().toLowerCase(), contentType, size: file.size }),
       });
       const uploadDetails = await urlResponse.json().catch(() => ({}));
       if (!urlResponse.ok || !uploadDetails.path || !uploadDetails.token) throw new Error(uploadDetails.error || 'Could not prepare the secure upload.');
@@ -273,6 +314,7 @@ export default function Membership() {
           upsert: false,
         });
       if (uploadError) throw uploadError;
+      uploadedAttemptRef.current = attemptId;
       setPaymentProofPath(uploadDetails.path);
       return uploadDetails.path;
     } catch (uploadError) {
@@ -303,11 +345,6 @@ export default function Membership() {
       return;
     }
 
-    if (!paymentProof && !paymentProofPath) {
-      setError('Please choose your payment receipt before creating your membership.');
-      return;
-    }
-
     if (form.password.length < 8) {
       setError('Your password must contain at least 8 characters.');
       return;
@@ -322,7 +359,8 @@ export default function Membership() {
     setLoading(true);
 
     try {
-      const proofPath = paymentProofPath || await uploadPaymentProof(paymentProof);
+      const attemptId = await saveApplication();
+      const proofPath = paymentProofPath && uploadedAttemptRef.current === attemptId ? paymentProofPath : await uploadPaymentProof(paymentProof, attemptId);
       const { data: signupData, error: signupError } = await supabase.auth.signUp({
         email: form.email.trim(),
         password: form.password,
@@ -333,12 +371,13 @@ export default function Membership() {
             phone: form.phone.trim(),
             country: form.country.trim(),
             membership_plan: membershipPlan,
-            payment_method: paymentMethod, payment_proof_path: proofPath,
+            payment_method: paymentMethod, payment_proof_path: proofPath, membership_attempt_id: attemptId,
           },
         },
       });
 
       if (signupError) throw signupError;
+      if (!signupData?.user || (Array.isArray(signupData.user.identities) && signupData.user.identities.length === 0)) throw new Error('An account may already exist for this email. Please sign in or contact ZPMC with your application reference. Do not pay again.');
 
       let notificationWarning = '';
       try {
@@ -366,12 +405,14 @@ export default function Membership() {
 
       setMessage(
         notificationWarning
-          ? notificationWarning
+          ? 'Your application was saved. Team email notification could not be confirmed. Please keep your reference and do not register or pay again. ' + notificationWarning
           : 'Your application and payment proof have been received. Your membership is pending payment verification by the ZPMC team. We will email you after your payment has been reviewed and your membership is approved. Please also check your email for the account verification link.'
       );
 
       setPaymentProof(null);
       setPaymentProofPath('');
+      attemptRef.current = null;
+      uploadedAttemptRef.current = null;
       if (receiptInputRef.current) receiptInputRef.current.value = '';
       setForm({
         full_name: '',
@@ -1091,8 +1132,8 @@ export default function Membership() {
                         <option value="benefactor">Benefactor Membership — $500/year</option>
                         <option value="lifetime">Lifetime Membership — $3,000 one-time</option>
                       </select>
-                      <p className="mt-2 text-xs text-stone-600">Pay using Zelle or Venmo, then select your receipt below. Already paid? Do not pay again.</p>
-                      <PaymentMethodPicker value={paymentMethod} onChange={setPaymentMethod} disabled={proofUploading||Boolean(paymentProofPath)}/><button type="button" onClick={() => setZelleQrOpen(true)} className="mt-4 rounded-lg border border-buddhist-burgundy px-4 py-2.5 text-sm font-semibold text-buddhist-burgundy transition hover:bg-buddhist-burgundy hover:text-white">View {paymentMethod} Payment QR</button>
+                      <p className="mt-2 text-xs text-stone-600">Enter your details first so ZPMC can save your application before payment. Already paid? Do not pay again; use your existing receipt.</p>
+                      <PaymentMethodPicker value={paymentMethod} onChange={setPaymentMethod} disabled={proofUploading||Boolean(paymentProofPath)}/>
                     </div>
                     <div>
                       <label
@@ -1180,6 +1221,14 @@ export default function Membership() {
                       </div>
                     </div>
 
+                    <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4">
+                      <h3 className="font-semibold text-buddhist-burgundy">Payment instructions</h3>
+                      <p className="mt-1 text-sm text-stone-600">Save your contact details before paying. If you have already paid, continue directly to your receipt below.</p>
+                      <button type="button" onClick={openPayment} disabled={loading} className="mt-3 rounded-lg border border-buddhist-burgundy px-4 py-2.5 text-sm font-semibold text-buddhist-burgundy disabled:opacity-60">
+                        {loading && !proofUploading ? 'Please wait…' : 'Save Application & View ' + paymentMethod + ' QR'}
+                      </button>
+                      {paymentStartError && <p role="alert" className="mt-2 text-sm text-red-700">{paymentStartError}</p>}
+                    </div>
                     <div>
                       <label
                         htmlFor="password"
@@ -1246,6 +1295,7 @@ export default function Membership() {
                       {proofUploading ? 'Uploading Receipt…' : loading ? 'Creating Membership…' : 'Create Membership'}
                     </button>
                     </fieldset>
+                    {applicationReference && <div className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-stone-700"><strong>Application reference:</strong> <span className="break-all font-mono">{applicationReference}</span><p className="mt-1">Keep this reference if you need registration assistance. It is not a payment confirmation.</p></div>}
                     {error && <div role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}<p className="mt-2">Already paid? Please do not pay again. If the issue continues, contact <a className="font-semibold underline" href="mailto:bookings@zeropointmeditationcenter.org">bookings@zeropointmeditationcenter.org</a>.</p></div>}
                     {message && <div role="status" className="mt-4 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">{message}</div>}
                   </form>
@@ -1575,7 +1625,8 @@ export default function Membership() {
             <div className="my-5 flex justify-center rounded-xl bg-white p-3">
               <PaymentQr value={paymentMethod==='Venmo'?venmoQrValue:zelleQrValue}/>
             </div>
-            <p className="text-xs text-stone-500">Scan this QR code with your selected payment app to make your membership payment.</p>
+            <p className="text-xs text-stone-500">Scan this QR code with your selected payment app. Include the application reference in the payment note if possible. If you have already paid, close this window and use your existing receipt.</p>
+            {applicationReference && <p className="mt-3 break-all rounded-lg bg-amber-50 p-2 text-xs font-mono">Application reference: {applicationReference}</p>}
             {paymentMethod==='Venmo' && <a href={venmoProfile} target="_blank" rel="noopener noreferrer" className="mt-3 block font-semibold text-blue-700 underline">Open Venmo</a>}<button type="button" onClick={() => setZelleQrOpen(false)} className="mt-5 w-full rounded-lg bg-buddhist-burgundy px-5 py-3 font-semibold text-white">Close</button>
           </div>
         </div>

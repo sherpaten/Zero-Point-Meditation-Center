@@ -24,7 +24,7 @@ export default async function handler(req,res) {
 
   const apiKey=process.env.RESEND_API_KEY, fromEmail=process.env.BOOKING_FROM_EMAIL;
   const supabaseUrl=process.env.SUPABASE_URL||process.env.VITE_SUPABASE_URL, serviceKey=process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if(!apiKey||!fromEmail||!supabaseUrl||!serviceKey) return res.status(503).json({error:'Membership payment records or email are not configured.'});
+  if(!supabaseUrl||!serviceKey) return res.status(503).json({error:'Membership notification verification is not configured.'});
 
   let recordSaved = false;
   try{
@@ -50,6 +50,7 @@ export default async function handler(req,res) {
       return res.status(403).json({error:'The Supabase account email did not match this application (AUTH_EMAIL_MISMATCH). Please contact ZPMC.'});
     }
     const metadata=authUser.user_metadata||{};
+    if (metadata.membership_plan !== clean(body.membershipPlan,30)) return res.status(400).json({error:'The membership plan does not match the account.'});
     const proofPath=clean(metadata.payment_proof_path,300);
     if(!proofPath.startsWith('applications/')||proofPath.includes('..')) return res.status(400).json({error:'The membership payment proof is missing.'});
 
@@ -80,6 +81,7 @@ export default async function handler(req,res) {
       return res.status(409).json({ok:false,recordSaved:true,error:message});
     }
     recordSaved = true;
+    if (!apiKey || !fromEmail) return res.status(503).json({ok:false,recordSaved:true,error:'Payment record saved, but team email notification is not configured.'});
 
     const text=[
       'New ZPMC community membership application','','Applicant name: '+name,'Applicant email: '+email,
@@ -88,7 +90,7 @@ export default async function handler(req,res) {
       'Payment status: Pending administrator verification','','Review membership and payment records:',
       'https://www.zeropointmeditationcenter.org/payment-receipts-admin','','Zero Point Meditation Center'
     ].join('\n');
-    const response=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json'},body:JSON.stringify({from:fromEmail,to:recipients,reply_to:email,subject:'New ZPMC membership application: '+name,text})});
+    const response=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json','Idempotency-Key':'membership-application/'+memberId},body:JSON.stringify({from:fromEmail,to:recipients,reply_to:email,subject:'New ZPMC membership application: '+name,text})});
     if(!response.ok){const detail=await response.text();console.error('Resend membership notification failed:',response.status,detail.slice(0,300));return res.status(502).json({ok:false,recordSaved:true,error:'Payment record saved, but the team notification email could not be sent.'});}
     return res.status(200).json({ok:true});
   }catch(error){console.error('Membership payment record or notification failed:',error);return res.status(502).json({ok:false,recordSaved,error:recordSaved ? 'Payment record saved, but the team notification could not be completed.' : 'Could not confirm that the payment record was saved. Please do not register again. Contact ZPMC so the team can check your application.'});}
