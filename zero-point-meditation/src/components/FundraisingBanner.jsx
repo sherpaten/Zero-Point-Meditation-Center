@@ -1,4 +1,3 @@
-import React from 'react';
 import { ArrowUpRight, HeartHandshake } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { fundraiser, isFundraiserActive } from '../lib/fundraiser.js';
