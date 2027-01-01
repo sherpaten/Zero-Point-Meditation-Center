@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CheckCircle2, Users, X } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { QRCodeSVG } from 'qrcode.react';
