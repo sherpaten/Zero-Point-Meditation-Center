@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { MessageCircle, X, Sparkles } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import AssistantChat from './AssistantChat';
