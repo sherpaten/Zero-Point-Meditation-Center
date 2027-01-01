@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { X, HeartHandshake, ArrowUpRight } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { fundraiser, isFundraiserActive } from '../lib/fundraiser.js';
